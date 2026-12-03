@@ -88,6 +88,12 @@ async function dbReady() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     published_at TIMESTAMPTZ
   )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS article_views(
+    id BIGSERIAL PRIMARY KEY,
+    article_slug TEXT NOT NULL,
+    viewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS article_views_slug_viewed_idx ON article_views(article_slug, viewed_at DESC)`);
   await pool.query(`UPDATE articles SET category = CASE
     WHEN LOWER(TRIM(category)) IN ('technology','tech','tech/ai','tech ai','science') THEN 'Tech/AI'
     WHEN LOWER(TRIM(category)) IN ('sport','sports') THEN 'Sports'
@@ -232,6 +238,33 @@ app.get('/api/articles',async(req,res)=>{
       ORDER BY COALESCE(published_at,created_at) DESC`,params);
     res.json({articles:rows});
   } catch(e){res.status(500).json({error:'Could not load articles'});}
+});
+// Trending stories are ranked by recorded article views from the last 7 days.
+app.get('/api/articles/trending',async(req,res)=>{
+  if(!pool) return res.json({articles:[]});
+  try {
+    const limit=Math.min(10,Math.max(1,Number.parseInt(req.query.limit,10)||5));
+    const {rows}=await pool.query(`
+      SELECT a.id,a.slug,a.title,a.summary,a.category,a.author,a.image_url,a.created_at,a.published_at,
+             COUNT(v.id)::int AS views
+      FROM articles a
+      JOIN article_views v ON v.article_slug=a.slug
+      WHERE a.status='published' AND v.viewed_at >= NOW() - INTERVAL '7 days'
+      GROUP BY a.id
+      ORDER BY views DESC, COALESCE(a.published_at,a.created_at) DESC
+      LIMIT $1
+    `,[limit]);
+    res.json({articles:rows});
+  } catch(e){ console.error('Trending articles failed:',e.message); res.status(500).json({error:'Could not load trending articles'}); }
+});
+app.post('/api/articles/:slug/view',async(req,res)=>{
+  if(!pool) return res.status(503).json({error:'Database is not configured'});
+  try {
+    const {rowCount}=await pool.query(`INSERT INTO article_views(article_slug)
+      SELECT slug FROM articles WHERE slug=$1 AND status='published'`,[req.params.slug]);
+    if(!rowCount) return res.status(404).json({error:'Article not found'});
+    res.status(202).json({ok:true});
+  } catch(e){ console.error('Article view recording failed:',e.message); res.status(500).json({error:'Could not record article view'}); }
 });
 app.get('/api/articles/:slug',async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Database is not configured yet'});
