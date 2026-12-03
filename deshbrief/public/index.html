@@ -16,9 +16,59 @@
 .footer{background:#080808;color:#fff;padding:30px max(18px,calc((100vw - 1240px)/2));font-size:12px}.footer p{color:#aaa}.footerlinks{display:flex;flex-wrap:wrap;gap:18px;margin:15px 0}.footerlinks a{color:#eee}
 @media(max-width:760px){.articles{grid-template-columns:repeat(2,minmax(0,1fr))}.article img{height:145px}}
 @media(max-width:560px){.mast{padding:13px}.logo{font-size:30px}.tools select{max-width:100px}.tools a{display:none}.wrap{padding:15px 13px 40px}.articles{grid-template-columns:1fr}.article{display:grid;grid-template-columns:112px 1fr;gap:0 12px}.article img{grid-row:1/5;height:105px}.article .tag{margin-top:0}.article h3{font-size:17px;margin:3px 0}.article p{font-size:11px;margin:4px 0}.meta{font-size:9px}.date span:last-child{display:none}}
+
+.market-watch{background:#f4f4f1;border-bottom:1px solid #dedede;border-top:1px solid #dedede;padding:17px 16px 13px}
+.market-inner{max-width:1240px;margin:0 auto}
+.market-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:11px}
+.market-heading h2{font-size:18px;line-height:1.1;margin:4px 0 0;text-transform:uppercase;letter-spacing:.2px}
+.market-kicker{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d92730}
+.market-source{font-size:10px;color:#686868}
+#deshbrief-market-ticker{min-height:46px;width:100%;overflow:hidden}
+#deshbrief-market-ticker .tradingview-widget-container__widget{width:100%}
+.market-fallback{font-size:12px;color:#686868;padding:12px 0}
+.market-disclaimer{font-size:9px;line-height:1.4;color:#777;margin:7px 0 0}
+@media(max-width:560px){.market-watch{padding:14px 13px 11px}.market-heading h2{font-size:16px}.market-source{font-size:9px}}
+
 </style></head><body>
 <header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="tools"><select id="lang" aria-label="Choose language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav"><a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a><a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a><a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/category/health">Health</a><a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a></nav>
+
+<section class="market-watch" aria-label="Market Watch">
+  <div class="market-inner">
+    <div class="market-heading">
+      <div>
+        <span class="market-kicker">MARKETS AT A GLANCE</span>
+        <h2>Market Watch</h2>
+      </div>
+      <span class="market-source">Market data by TradingView</span>
+    </div>
+    <div class="tradingview-widget-container" id="deshbrief-market-ticker">
+      <div class="tradingview-widget-container__widget"></div>
+      <div class="market-fallback">Loading market quotes…</div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols": [
+          {"proName":"NSE:NIFTY","title":"NIFTY 50"},
+          {"proName":"BSE:SENSEX","title":"SENSEX"},
+          {"proName":"FX_IDC:USDINR","title":"USD / INR"},
+          {"proName":"TVC:GOLD","title":"GOLD"},
+          {"proName":"TVC:USOIL","title":"CRUDE OIL"},
+          {"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},
+          {"proName":"NASDAQ:NDX","title":"NASDAQ 100"},
+          {"proName":"BINANCE:BTCUSDT","title":"BITCOIN"}
+        ],
+        "showSymbolLogo": true,
+        "colorTheme": "light",
+        "isTransparent": false,
+        "displayMode": "adaptive",
+        "locale": "en"
+      }
+      </script>
+    </div>
+    <p class="market-disclaimer">Quotes are supplied by TradingView and may be delayed depending on the exchange and data entitlement. DeshBrief does not provide investment advice.</p>
+  </div>
+</section>
+
 <main class="wrap"><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div>
 <div class="heading"><h2>Latest news · All categories</h2><a href="/admin">PUBLISH A STORY ↗</a></div>
 <div id="allArticles" class="articles"><div class="empty">Loading the latest published articles…</div></div>
