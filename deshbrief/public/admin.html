@@ -4,13 +4,15 @@
 <section class="panel" id="login"><h1>Administrator sign in</h1><p class="muted">Use the ADMIN_EMAIL and ADMIN_PASSWORD configured in your hosting environment.</p><form id="loginForm"><div class="formgrid"><div><label>Email</label><input name="email" type="email" required autocomplete="username"></div><div><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div></div><p><button>Sign in</button></p></form><div id="loginMsg"></div></section>
 <section class="hidden" id="dashboard"><div class="row" style="justify-content:space-between"><h1>Publishing desk</h1><button class="light" id="logout">Sign out</button></div><div class="panel"><h2 id="formTitle">Create article</h2><form id="articleForm"><input type="hidden" name="id"><div class="formgrid"><div class="wide"><label>Headline</label><input name="title" required maxlength="240"></div><div><label>URL slug (optional)</label><input name="slug" placeholder="auto-generated-from-headline"></div><div><label>Category</label><select name="category"><option>India</option><option>World</option><option>Sports</option><option>Cricket</option><option>Tech/AI</option><option>Business</option><option>Health</option><option>Politics</option><option>Auto</option></select></div><div><label>Author / desk</label><input name="author" value="DeshBrief Editorial Desk"></div><div><label>Lead image URL</label><input name="image_url" type="url" placeholder="https://…"></div><div class="wide"><label>Short summary</label><textarea name="summary" style="min-height:70px"></textarea></div><div class="wide"><label>Article body</label><textarea name="body" required placeholder="Write the full article here. Plain text is supported; separate paragraphs with blank lines."></textarea></div><div><label>Publishing status</label><select name="status"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></div></div><p class="row"><button class="red">Save article</button><button type="button" class="light" id="clear">Clear form</button></p></form><div id="saveMsg"></div></div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h2>Articles</h2><button class="light" id="refresh">Refresh</button></div><div id="articles">Loading…</div></div>
+
+<div class="panel"><div class="row" style="justify-content:space-between"><h2>Newsletter subscribers</h2><div class="row"><a href="/api/admin/newsletter/export.csv" style="text-decoration:none"><button type="button" class="light">Export active emails (CSV)</button></a><button type="button" class="light" id="refreshSubscribers">Refresh</button></div></div><p class="muted">Email addresses are visible only to signed-in administrators. Remove a subscriber when they request to unsubscribe.</p><div id="subscriberCount" class="muted">Loading subscribers…</div><div id="subscribers"></div></div>
 <div class="panel"><h2>Regional translation</h2><p class="muted">Translation uses Azure AI Translator when AZURE_TRANSLATOR_KEY and AZURE_TRANSLATOR_REGION are configured. Translations must be reviewed before publishing.</p><div class="formgrid"><div><label>Target language</label><select id="target"><option value="te">Telugu</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="or">Odia</option><option value="ur">Urdu</option></select></div><div><label>Text to translate</label><textarea id="sourceText" style="min-height:90px"></textarea></div><div class="wide"><button type="button" id="translate">Translate text</button><textarea id="translated" class="wide" placeholder="Translation will appear here" style="margin-top:10px"></textarea><div id="translateMsg" class="muted"></div></div></div></div></section>
 </main><script>
 const $=s=>document.querySelector(s);let editing=null;
 async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d}
 function msg(el,text,bad=true){el.innerHTML=`<div class="msg" style="${bad?'':'color:#176b3a;background:#effaf2'}">${text}</div>`}
-async function check(){try{await api('/api/admin/me');$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');list()}catch{}}
-$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/admin/login',{method:'POST',body:JSON.stringify(Object.fromEntries(f))});$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');list()}catch(err){msg($('#loginMsg'),err.message)}};
+async function check(){try{await api('/api/admin/me');$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');list();loadSubscribers()}catch{}}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/admin/login',{method:'POST',body:JSON.stringify(Object.fromEntries(f))});$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');list();loadSubscribers()}catch(err){msg($('#loginMsg'),err.message)}};
 $('#logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST'});location.reload()};
 function clearForm(){editing=null;$('#articleForm').reset();$('#articleForm [name=id]').value='';$('#articleForm [name=author]').value='DeshBrief Editorial Desk';$('#formTitle').textContent='Create article'}
 $('#clear').onclick=clearForm;
@@ -22,5 +24,19 @@ window.removeArticle=async id=>{if(!confirm('Permanently delete this article?'))
 $('#refresh').onclick=list;
 $('#translate').onclick=async()=>{try{const d=await api('/api/admin/translate',{method:'POST',body:JSON.stringify({text:$('#sourceText').value,target:$('#target').value})});$('#translated').value=d.translatedText;$('#translateMsg').textContent='Translation complete. Please review before publication.'}catch(e){$('#translateMsg').textContent=e.message}};
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function loadSubscribers(){
+  try{
+    const d=await api('/api/admin/newsletter');
+    $('#subscriberCount').textContent=d.subscribers.length+' subscriber record(s) (showing up to 2,000).';
+    $('#subscribers').innerHTML=d.subscribers.length?d.subscribers.map(s=>`<div class="item"><div><strong>${esc(s.email)}</strong><small>${new Date(s.consented_at).toLocaleString()} · <span class="pill">${esc(s.status)}</span></small></div><div class="row"><button class="light" onclick="removeSubscriber(${Number(s.id)})">Remove</button></div></div>`).join(''):'No subscribers yet.';
+  }catch(e){$('#subscriberCount').textContent=e.message;}
+}
+window.removeSubscriber=async id=>{
+  if(!confirm('Remove this email address from the DeshBrief newsletter list?'))return;
+  try{await api('/api/admin/newsletter/'+id,{method:'DELETE'});loadSubscribers()}catch(e){alert(e.message)}
+};
+$('#refreshSubscribers').onclick=loadSubscribers;
+
 check();
 </script></body></html>
