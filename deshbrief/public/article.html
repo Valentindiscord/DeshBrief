@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Read the latest reporting and analysis from DeshBrief.">
+  <meta property="og:site_name" content="DeshBrief">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DeshBrief Article">
+  <meta property="og:description" content="Read the latest reporting and analysis from DeshBrief.">
+  <title>DeshBrief Article</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff;color:#111;font:16px/1.65 Georgia,serif}
+    .head{background:#050505;color:#fff;padding:18px max(20px,calc((100vw - 980px)/2));font:bold 30px Arial}
+    .head span{color:#e3262e}
+    .wrap{max-width:920px;margin:36px auto;padding:0 22px 60px}
+    .tag{font:bold 11px Arial;color:#e3262e;text-transform:uppercase;letter-spacing:1px;margin:0 0 22px}
+    .title{font:bold 44px/1.1 Arial, sans-serif;letter-spacing:-1.2px;margin:0 0 22px}
+    .meta{font:13px/1.5 Arial,sans-serif;color:#777}
+    .hero{display:block;width:100%;max-height:520px;object-fit:cover;margin:26px 0}
+    .summary{font:bold 20px/1.5 Arial,sans-serif;margin:24px 0}
+    .body{white-space:pre-wrap;font-size:19px;line-height:1.85;overflow-wrap:anywhere}
+    .article-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:26px 0 22px;padding:16px;background:#f5f5f5;border:1px solid #e5e5e5;font:13px Arial,sans-serif}
+    .article-tools strong{margin-right:4px}
+    .share-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 13px;border:1px solid #ccc;background:#fff;color:#111;text-decoration:none;font:bold 13px Arial;cursor:pointer;border-radius:3px}
+    .share-btn:hover{border-color:#e3262e;color:#c91e27}
+    .language-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 24px;padding:14px 16px;background:#f5f5f5;border:1px solid #e5e5e5;font:13px Arial,sans-serif}
+    .language-tools select{max-width:100%;padding:9px 30px 9px 10px;border:1px solid #bbb;background:#fff;font:14px Arial}
+    #language-status{color:#666}
+    .footer-note{border-top:1px solid #ddd;margin-top:38px;padding-top:18px}
+    [dir="rtl"] .body,[dir="rtl"] .title,[dir="rtl"] .summary{text-align:right}
+    @media(max-width:600px){.wrap{margin:25px auto;padding:0 17px 42px}.title{font-size:32px;letter-spacing:-.7px}.head{font-size:27px}.body{font-size:18px}.summary{font-size:18px}.article-tools,.language-tools{gap:8px}}
+  </style>
+</head>
+<body>
+  <header class="head"><a href="/" style="color:white;text-decoration:none">Desh<span>Brief</span></a></header>
+  <main class="wrap" id="article" aria-live="polite">Loading article…</main>
+  <script>
+    const slug=location.pathname.split('/').pop();
+    const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const languageNames={en:'English (original)',te:'తెలుగు',hi:'हिन्दी',ta:'தமிழ்',kn:'ಕನ್ನಡ',ml:'മലയാളം',mr:'मराठी',bn:'বাংলা',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',or:'ଓଡ଼ିଆ',ur:'اردو'};
+
+    fetch('/api/articles/'+encodeURIComponent(slug))
+      .then(r=>r.json().then(d=>{if(!r.ok)throw Error(d.error||'Could not load article');return d.article;}))
+      .then(a=>{
+        document.title=a.title+' | DeshBrief';
+        const articleUrl=location.href;
+        const shareText=()=>document.querySelector('.title')?.textContent||a.title;
+        document.getElementById('article').innerHTML=`
+          <p class="tag">${esc(a.category)}</p>
+          <h1 class="title" id="article-title">${esc(a.title)}</h1>
+          <p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p>
+          ${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="${esc(a.title)}">`:''}
+          <p class="summary" id="article-summary">${esc(a.summary)}</p>
+          <section class="article-tools" aria-label="Share article">
+            <strong>Share this article:</strong>
+            <a class="share-btn" id="share-whatsapp" target="_blank" rel="noopener noreferrer" href="#">WhatsApp</a>
+            <a class="share-btn" id="share-facebook" target="_blank" rel="noopener noreferrer" href="#">Facebook</a>
+            <a class="share-btn" id="share-x" target="_blank" rel="noopener noreferrer" href="#">X</a>
+            <button class="share-btn" id="copy-link" type="button">Copy link</button>
+            <span id="share-status" role="status" aria-live="polite"></span>
+          </section>
+          <section class="language-tools" aria-label="Article language">
+            <label for="lang"><strong>Read this article in:</strong></label>
+            <select id="lang">${Object.entries(languageNames).map(([code,name])=>`<option value="${code}">${name}</option>`).join('')}</select>
+            <span id="language-status" role="status" aria-live="polite"></span>
+          </section>
+          <div class="body" id="article-body">${esc(a.body)}</div>
+          <p class="meta footer-note">DeshBrief · Please refer to original sources linked by the author.</p>`;
+
+        const updateShareLinks=()=>{
+          const url=encodeURIComponent(articleUrl);
+          const title=encodeURIComponent(shareText());
+          document.getElementById('share-whatsapp').href=`https://wa.me/?text=${title}%20${url}`;
+          document.getElementById('share-facebook').href=`https://www.facebook.com/sharer/sharer.php?u=${url}`;
+          document.getElementById('share-x').href=`https://twitter.com/intent/tweet?text=${title}&url=${url}`;
+        };
+        updateShareLinks();
+        document.getElementById('copy-link').addEventListener('click',async()=>{
+          const status=document.getElementById('share-status');
+          try{await navigator.clipboard.writeText(articleUrl);status.textContent='Link copied!';}
+          catch{status.textContent='Copy unavailable. Please copy the page address from your browser.';}
+        });
+
+        document.getElementById('lang').addEventListener('change',e=>{
+          const code=e.target.value;
+          const title=document.getElementById('article-title');
+          const summary=document.getElementById('article-summary');
+          const body=document.getElementById('article-body');
+          const status=document.getElementById('language-status');
+          if(code==='en'){
+            title.textContent=a.title;summary.textContent=a.summary;body.textContent=a.body;
+            document.documentElement.lang='en';document.documentElement.dir='ltr';status.textContent='Showing original English article.';updateShareLinks();return;
+          }
+          const translated=a.translations&&a.translations[code];
+          if(!translated||(!translated.title&&!translated.summary&&!translated.body)){
+            title.textContent=a.title;summary.textContent=a.summary;body.textContent=a.body;
+            status.textContent=`${languageNames[code]} translation is not available for this article yet.`;
+            document.documentElement.lang='en';document.documentElement.dir='ltr';return;
+          }
+          title.textContent=translated.title||a.title;
+          summary.textContent=translated.summary||a.summary;
+          body.textContent=translated.body||a.body;
+          document.documentElement.lang=code;
+          document.documentElement.dir=code==='ur'?'rtl':'ltr';
+          status.textContent=`Showing ${languageNames[code]} translation. Please note that translations may need editorial review.`;
+          updateShareLinks();
+        });
+      })
+      .catch(e=>{document.getElementById('article').textContent=e.message;});
+  </script>
+</body>
+</html>
