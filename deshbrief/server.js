@@ -130,8 +130,12 @@ app.get('/api/config',(_req,res)=>res.json({languages:LANGS,translationConfigure
 app.get('/api/articles',async(req,res)=>{
   if(!pool) return res.json({articles:[]});
   try {
+    const category=String(req.query.category||'').trim();
+    const params=category?[category]:[];
+    const where=category ? `AND LOWER(TRIM(category))=LOWER(TRIM($1))` : '';
     const {rows}=await pool.query(`SELECT id,slug,title,summary,category,author,image_url,created_at,published_at
-      FROM articles WHERE status='published' ORDER BY COALESCE(published_at,created_at) DESC LIMIT 50`);
+      FROM articles WHERE status='published' ${where}
+      ORDER BY COALESCE(published_at,created_at) DESC LIMIT 50`,params);
     res.json({articles:rows});
   } catch(e){res.status(500).json({error:'Could not load articles'});}
 });
@@ -230,6 +234,7 @@ app.post('/api/admin/translate',auth,async(req,res)=>{
 
 app.get('/admin',(_req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
 app.get('/article/:slug',(_req,res)=>res.sendFile(path.join(__dirname,'public','article.html')));
+app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
