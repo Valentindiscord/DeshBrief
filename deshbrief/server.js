@@ -112,6 +112,37 @@ async function dbReady() {
     ELSE 'India' END
     WHERE category IS NOT NULL`);
 }
+
+function emailEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[ch]);
+}
+async function sendDeshBriefEmail({to,subject,html,replyTo}) {
+  if(!process.env.RESEND_API_KEY) throw new Error('Email delivery is not configured');
+  const response=await fetch('https://api.resend.com/emails',{
+    method:'POST',
+    headers:{
+      'Authorization':`Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify({
+      from:'DeshBrief <newsletter@send.deshbriefnews.com>',
+      to:Array.isArray(to)?to:[to],
+      subject,
+      html,
+      ...(replyTo?{reply_to:replyTo}:{})
+    }),
+    signal:AbortSignal.timeout(12000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) {
+    console.error('Resend email failed:',response.status,data?.message||data?.name||'Unknown error');
+    throw new Error('Email could not be sent right now');
+  }
+  return data;
+}
+
 function slugify(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'story';}
 
 function xmlEscape(value) {
@@ -236,8 +267,7 @@ async function translateText(text, source, target) {
 }
 app.get('/api/config',(_req,res)=>res.json({languages:LANGS,categories:CATEGORIES,translationConfigured:translationConfigured()}));
 
-// Newsletter signups are stored for the newsroom to manage.
-// No email campaigns are sent until a mail delivery provider is configured.
+// Newsletter signups are stored in PostgreSQL and receive a welcome email through Resend.
 app.post('/api/newsletter/subscribe',rateLimit({windowMs:60*60*1000,max:5}),async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Newsletter signups are temporarily unavailable'});
   const email=String(req.body?.email||'').trim().toLowerCase();
@@ -246,13 +276,52 @@ app.post('/api/newsletter/subscribe',rateLimit({windowMs:60*60*1000,max:5}),asyn
     return res.status(400).json({error:'Enter a valid email address'});
   if(!consent) return res.status(400).json({error:'Please confirm that you agree to receive DeshBrief newsletter updates'});
   try {
+    const existing=await pool.query('SELECT id,status FROM newsletter_subscribers WHERE email=$1',[email]);
     await pool.query(`INSERT INTO newsletter_subscribers(email,status,consented_at,updated_at)
       VALUES($1,'active',NOW(),NOW())
       ON CONFLICT(email) DO UPDATE SET status='active',consented_at=NOW(),updated_at=NOW()`,[email]);
-    res.status(201).json({ok:true,message:'Thank you. Your email has been added to the DeshBrief newsletter list.'});
+    let message='Thank you. Your email has been added to the DeshBrief newsletter list.';
+    if(!existing.rows[0] || existing.rows[0].status!=='active') {
+      try {
+        await sendDeshBriefEmail({
+          to:email,
+          subject:'Welcome to the DeshBrief newsletter',
+          html:`<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#202124;line-height:1.6"><h1 style="color:#d92730">Welcome to DeshBrief</h1><p>Thank you for subscribing. You’ll receive important headlines and concise news updates from DeshBrief.</p><p>Independent journalism. Clear context. A wider view.</p><p style="font-size:12px;color:#666">You can request removal from the newsletter at any time by contacting contact@deshbriefnews.com.</p><p><a href="https://deshbriefnews.com">Visit DeshBrief</a></p></div>`
+        });
+        message='Thank you for subscribing. A welcome email is on its way.';
+      } catch(emailError) {
+        console.error('Newsletter welcome email could not be delivered:',emailError.message);
+        message='Your subscription was saved, but the welcome email could not be sent. Please try again later if you do not receive it.';
+      }
+    }
+    res.status(201).json({ok:true,message});
   } catch(error) {
     console.error('Newsletter signup failed:',error.message);
     res.status(500).json({error:'Could not save your subscription. Please try again later.'});
+  }
+});
+
+// Reader contact form: send enquiries to the configured newsroom admin email.
+app.post('/api/contact',rateLimit({windowMs:60*60*1000,max:5}),async(req,res)=>{
+  const name=String(req.body?.name||'').trim().slice(0,100);
+  const email=String(req.body?.email||'').trim().toLowerCase().slice(0,254);
+  const subject=String(req.body?.subject||'General enquiry').trim().slice(0,160);
+  const message=String(req.body?.message||'').trim().slice(0,5000);
+  if(name.length<2) return res.status(400).json({error:'Please enter your name'});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({error:'Please enter a valid email address'});
+  if(message.length<10) return res.status(400).json({error:'Please enter a message of at least 10 characters'});
+  if(!process.env.ADMIN_EMAIL) return res.status(503).json({error:'Contact email is not configured'});
+  try {
+    await sendDeshBriefEmail({
+      to:process.env.ADMIN_EMAIL,
+      replyTo:email,
+      subject:`DeshBrief contact: ${subject}`,
+      html:`<div style="font-family:Arial,sans-serif;line-height:1.6;color:#202124"><h2>New message from DeshBrief contact form</h2><p><strong>Name:</strong> ${emailEscape(name)}</p><p><strong>Email:</strong> ${emailEscape(email)}</p><p><strong>Subject:</strong> ${emailEscape(subject)}</p><hr><p style="white-space:pre-wrap">${emailEscape(message)}</p></div>`
+    });
+    res.status(200).json({ok:true,message:'Thank you for contacting DeshBrief. Your message has been sent.'});
+  } catch(error) {
+    console.error('Contact form email failed:',error.message);
+    res.status(502).json({error:'Your message could not be sent right now. Please try again later.'});
   }
 });
 app.get('/api/articles',async(req,res)=>{
