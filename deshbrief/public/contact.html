@@ -69,4 +69,37 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
 })();
 </script>
 
-</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a></header><main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Contact DeshBrief</h1><p>We welcome news tips, reader feedback, correction requests, partnership enquiries and questions about our publication.</p><h2>Editorial enquiries</h2><p>Email: <a href="mailto:editor@deshbriefnews.com">editor@deshbriefnews.com</a></p><h2>Corrections</h2><p>If you believe an article contains a factual error, include the article URL, the passage in question and a reliable source supporting the correction.</p><h2>General enquiries</h2><p>Email: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p><p>These are contact addresses for the site owner to configure and monitor before public launch.</p></main><footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a><div class="links"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><p>© 2026 DeshBrief</p><p class="site-credit" style="font-size:10px;color:#999;margin-top:10px">Built with the help of ChatGPT.</p></footer></body></html>
+</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a></header><main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Contact DeshBrief</h1><p>We welcome news tips, reader feedback, correction requests, partnership enquiries and questions about our publication.</p><h2>Editorial enquiries</h2><p>Email: <a href="mailto:editor@deshbriefnews.com">editor@deshbriefnews.com</a></p><h2>Corrections</h2><p>If you believe an article contains a factual error, include the article URL, the passage in question and a reliable source supporting the correction.</p><h2>General enquiries</h2><p>Email: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p><p>These are contact addresses for the site owner to configure and monitor before public launch.</p>
+<h2>Send us a message</h2>
+<p>Use this form for news tips, feedback, corrections or other enquiries. Your message will be sent to the DeshBrief newsroom.</p>
+<form id="contactForm" style="display:grid;gap:12px;max-width:620px">
+  <label>Your name<br><input name="name" required maxlength="100" autocomplete="name" style="width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font:inherit"></label>
+  <label>Your email<br><input type="email" name="email" required maxlength="254" autocomplete="email" style="width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font:inherit"></label>
+  <label>Subject<br><input name="subject" maxlength="160" placeholder="General enquiry" style="width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font:inherit"></label>
+  <label>Message<br><textarea name="message" required minlength="10" maxlength="5000" rows="6" style="width:100%;padding:12px;border:1px solid #bbb;border-radius:6px;font:inherit;resize:vertical"></textarea></label>
+  <button type="submit" style="justify-self:start;background:#d92730;color:white;border:0;border-radius:6px;padding:12px 22px;font-weight:700;cursor:pointer">Send message</button>
+  <p id="contactMessage" role="status" aria-live="polite"></p>
+</form>
+</main><footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a><div class="links"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><p>© 2026 DeshBrief</p><p class="site-credit" style="font-size:10px;color:#999;margin-top:10px">Built with the help of ChatGPT.</p></footer>
+<script>
+(function(){
+  const form=document.getElementById('contactForm');
+  if(!form)return;
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    const button=form.querySelector('button');
+    const status=document.getElementById('contactMessage');
+    button.disabled=true;button.textContent='Sending…';status.textContent='';
+    try{
+      const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        name:form.name.value,email:form.email.value,subject:form.subject.value,message:form.message.value
+      })});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'Your message could not be sent.');
+      status.style.color='#176b3a';status.textContent=data.message||'Your message has been sent.';form.reset();
+    }catch(error){status.style.color='#b4232b';status.textContent=error.message;}
+    finally{button.disabled=false;button.textContent='Send message';}
+  });
+})();
+</script>
+</body></html>
