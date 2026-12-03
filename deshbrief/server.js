@@ -93,6 +93,15 @@ async function dbReady() {
     article_slug TEXT NOT NULL,
     viewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS newsletter_subscribers(
+    id BIGSERIAL PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','unsubscribed')),
+    consented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS newsletter_subscribers_status_idx
+    ON newsletter_subscribers(status, consented_at DESC)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS article_views_slug_viewed_idx ON article_views(article_slug, viewed_at DESC)`);
   await pool.query(`UPDATE articles SET category = CASE
     WHEN LOWER(TRIM(category)) IN ('technology','tech','tech/ai','tech ai','science') THEN 'Tech/AI'
@@ -226,6 +235,26 @@ async function translateText(text, source, target) {
   throw Error('Translation is not configured. Add Azure Translator credentials in the hosting environment.');
 }
 app.get('/api/config',(_req,res)=>res.json({languages:LANGS,categories:CATEGORIES,translationConfigured:translationConfigured()}));
+
+// Newsletter signups are stored for the newsroom to manage.
+// No email campaigns are sent until a mail delivery provider is configured.
+app.post('/api/newsletter/subscribe',rateLimit({windowMs:60*60*1000,max:5}),async(req,res)=>{
+  if(!pool) return res.status(503).json({error:'Newsletter signups are temporarily unavailable'});
+  const email=String(req.body?.email||'').trim().toLowerCase();
+  const consent=req.body?.consent===true;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length>254)
+    return res.status(400).json({error:'Enter a valid email address'});
+  if(!consent) return res.status(400).json({error:'Please confirm that you agree to receive DeshBrief newsletter updates'});
+  try {
+    await pool.query(`INSERT INTO newsletter_subscribers(email,status,consented_at,updated_at)
+      VALUES($1,'active',NOW(),NOW())
+      ON CONFLICT(email) DO UPDATE SET status='active',consented_at=NOW(),updated_at=NOW()`,[email]);
+    res.status(201).json({ok:true,message:'Thank you. Your email has been added to the DeshBrief newsletter list.'});
+  } catch(error) {
+    console.error('Newsletter signup failed:',error.message);
+    res.status(500).json({error:'Could not save your subscription. Please try again later.'});
+  }
+});
 app.get('/api/articles',async(req,res)=>{
   if(!pool) return res.json({articles:[]});
   try {
@@ -296,6 +325,43 @@ app.get('/api/admin/me',auth,(req,res)=>res.json({email:req.admin.email}));
 app.get('/api/admin/articles',auth,async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
   const {rows}=await pool.query('SELECT * FROM articles ORDER BY updated_at DESC LIMIT 200');res.json({articles:rows});
+});
+
+app.get('/api/admin/newsletter',auth,async(_req,res)=>{
+  if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
+  try {
+    const {rows}=await pool.query(`SELECT id,email,status,consented_at
+      FROM newsletter_subscribers ORDER BY consented_at DESC LIMIT 2000`);
+    res.json({subscribers:rows});
+  } catch(error) {
+    console.error('Newsletter list failed:',error.message);
+    res.status(500).json({error:'Could not load newsletter subscribers'});
+  }
+});
+app.get('/api/admin/newsletter/export.csv',auth,async(_req,res)=>{
+  if(!pool) return res.status(503).send('Database is not configured');
+  try {
+    const {rows}=await pool.query(`SELECT email,consented_at FROM newsletter_subscribers
+      WHERE status='active' ORDER BY consented_at ASC`);
+    const csv=['email,subscribed_at',...rows.map(row=>`"${String(row.email).replace(/"/g,'""')}","${new Date(row.consented_at).toISOString()}"`)].join('\r\n');
+    res.setHeader('Content-Type','text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition','attachment; filename="deshbrief-newsletter-subscribers.csv"');
+    res.send(csv);
+  } catch(error) {
+    console.error('Newsletter export failed:',error.message);
+    res.status(500).send('Could not export newsletter subscribers');
+  }
+});
+app.delete('/api/admin/newsletter/:id',auth,async(req,res)=>{
+  if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
+  try {
+    const result=await pool.query('DELETE FROM newsletter_subscribers WHERE id=$1',[req.params.id]);
+    if(!result.rowCount) return res.status(404).json({error:'Subscriber not found'});
+    res.json({ok:true});
+  } catch(error) {
+    console.error('Newsletter delete failed:',error.message);
+    res.status(500).json({error:'Could not remove subscriber'});
+  }
 });
 app.post('/api/admin/articles',auth,async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
