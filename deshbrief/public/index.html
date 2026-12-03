@@ -17,6 +17,12 @@
 @media(max-width:760px){.articles{grid-template-columns:repeat(2,minmax(0,1fr))}.article img{height:145px}}
 @media(max-width:560px){.mast{padding:13px}.logo{font-size:30px}.tools select{max-width:100px}.tools a{display:none}.wrap{padding:15px 13px 40px}.articles{grid-template-columns:1fr}.article{display:grid;grid-template-columns:112px 1fr;gap:0 12px}.article img{grid-row:1/5;height:105px}.article .tag{margin-top:0}.article h3{font-size:17px;margin:3px 0}.article p{font-size:11px;margin:4px 0}.meta{font-size:9px}.date span:last-child{display:none}}
 
+.trending-section{padding:4px 16px 8px;background:#fff}
+.trending-inner{max-width:1240px;margin:0 auto}
+.trending-note{font-size:10px;color:#777}
+.trending-section .article{padding-top:12px}
+html[data-deshbrief-theme="dark"] .trending-section{background:#111418!important;color:#e8eaed!important}
+@media(max-width:560px){.trending-section{padding:2px 13px 6px}}
 .market-watch{background:#f4f4f1;border-bottom:1px solid #dedede;border-top:1px solid #dedede;padding:17px 16px 13px}
 .market-inner{max-width:1240px;margin:0 auto}
 .market-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:11px}
@@ -140,14 +146,16 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
   </div>
 </section>
 
+<section class="trending-section"><div class="trending-inner"><div class="heading"><h2>Trending News</h2><span class="trending-note">Most-read stories · Last 7 days</span></div><div id="trendingArticles" class="articles"><div class="empty">Loading trending stories…</div></div></div></section>
 <main class="wrap"><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div>
 <div class="heading"><h2>Latest news · All categories</h2><a href="/admin">PUBLISH A STORY ↗</a></div>
 <div id="allArticles" class="articles"><div class="empty">Loading the latest published articles…</div></div>
-</main><footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a><p>Independent journalism. Clear context. A wider view.</p><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><p>© <span id="year"></span> DeshBrief. All rights reserved.</p></footer>
+</main><footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a><p>Independent journalism. Clear context. A wider view.</p><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><p>© <span id="year"></span> DeshBrief. All rights reserved.</p><p class="site-credit" style="font-size:10px;color:#999;margin-top:10px">Built with the help of ChatGPT.</p></footer>
 <script>
 document.getElementById('date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date()).toUpperCase();
 document.getElementById('year').textContent=new Date().getFullYear();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){const el=document.getElementById('allArticles');try{const r=await fetch('/api/articles');const d=await r.json();if(!r.ok)throw Error();if(!d.articles?.length){el.innerHTML='<div class="empty">No published articles yet. New stories will appear here as soon as the newsroom publishes them.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)}</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleDateString()}</div></article>`).join('');}catch{el.innerHTML='<div class="empty">The news feed is temporarily unavailable. Please refresh in a moment.</div>';}}
-document.getElementById('lang').addEventListener('change',e=>{if(e.target.value!=='en')alert('Choose a language on an individual article to view its available translation.');});load();
+async function loadTrending(){const el=document.getElementById('trendingArticles');try{const r=await fetch('/api/articles/trending?limit=5');const d=await r.json();if(!r.ok)throw Error();if(!d.articles?.length){el.innerHTML='<div class="empty">Trending stories will appear here as readers discover articles.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)} · TRENDING</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${Number(a.views).toLocaleString()} reads · ${esc(a.author)}</div></article>`).join('');}catch{el.innerHTML='<div class="empty">Trending stories are temporarily unavailable.</div>';}}
+document.getElementById('lang').addEventListener('change',e=>{if(e.target.value!=='en')alert('Choose a language on an individual article to view its available translation.');});load();loadTrending();
 </script></body></html>
