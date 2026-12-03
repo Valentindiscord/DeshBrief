@@ -238,7 +238,6 @@ app.get('/api/articles/:slug',async(req,res)=>{
   try {
     const {rows}=await pool.query(`SELECT * FROM articles WHERE slug=$1 AND status='published'`,[req.params.slug]);
     if(!rows[0]) return res.status(404).json({error:'Article not found'});
-    if(rows[0].status==='published') notifyIndexNow([articleUrl(rows[0].slug),...(previous.rows[0]&&previous.rows[0].slug!==rows[0].slug?[articleUrl(previous.rows[0].slug)]:[])]);
     res.json({article:rows[0]});
   } catch(e){res.status(500).json({error:'Could not load article'});}
 });
@@ -273,7 +272,6 @@ app.post('/api/admin/articles',auth,async(req,res)=>{
     const {rows}=await pool.query(`INSERT INTO articles(slug,title,summary,body,category,author,image_url,status,translations,published_at)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='published' THEN NOW() ELSE NULL END)
       RETURNING *`,[slug,d.title,d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
-    if(rows[0].status==='published') notifyIndexNow([articleUrl(rows[0].slug),...(previous.rows[0]&&previous.rows[0].slug!==rows[0].slug?[articleUrl(previous.rows[0].slug)]:[])]);
     res.status(201).json({article:rows[0]});
   } catch(e){res.status(400).json({error:e.code==='23505'?'That article URL already exists':'Could not save article'});}
 });
@@ -286,7 +284,6 @@ app.put('/api/admin/articles/:id',auth,async(req,res)=>{
       translations=$10::jsonb,updated_at=NOW(),published_at=CASE WHEN $9='published' THEN COALESCE(published_at,NOW()) ELSE NULL END
       WHERE id=$1 RETURNING *`,[req.params.id,d.title,slugify(d.slug||d.title),d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
     if(!rows[0]) return res.status(404).json({error:'Article not found'});
-    if(rows[0].status==='published') notifyIndexNow([articleUrl(rows[0].slug),...(previous.rows[0]&&previous.rows[0].slug!==rows[0].slug?[articleUrl(previous.rows[0].slug)]:[])]);
     res.json({article:rows[0]});
   } catch(e){res.status(400).json({error:'Could not update article; check that the URL slug is unique'});}
 });
