@@ -21,7 +21,7 @@ The server creates the `articles` table automatically. It does not create a defa
 Use a paid persistent PostgreSQL instance for production. Do not store article data in local JSON files or rely on the web service filesystem.
 
 ## Included
-- Responsive newsroom homepage and category navigation
+- Responsive homepage listing all published articles, canonical category navigation, and dedicated category feeds\n- Weather page with city search, current conditions and a seven-day forecast via Open-Meteo\n- About, Contact and Privacy pages linked from the site footer\n- Automatic IndexNow notifications for newly published and updated articles, plus deleted article URLs
 - Published article feed and article detail pages
 - Admin login, create/edit/publish/draft/delete article workflows
 - PostgreSQL schema initialization

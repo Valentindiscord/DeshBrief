@@ -12,6 +12,21 @@ const pool = process.env.DATABASE_URL ? new Pool({
 }) : null;
 const SECRET = process.env.SESSION_SECRET || 'development-only-change-this-secret';
 const LANGS = ['en','te','hi','ta','kn','ml','mr','bn','gu','pa','or','ur'];
+const CATEGORIES = ['India','World','Sports','Cricket','Tech/AI','Business','Health','Politics','Auto'];
+const CATEGORY_ALIASES = new Map([
+  ['technology','Tech/AI'],['tech','Tech/AI'],['tech ai','Tech/AI'],['tech/ai','Tech/AI'],
+  ['sport','Sports'],['sports','Sports'],['market','Business'],['markets','Business'],
+  ['entertainment','India'],['science','Tech/AI'],['opinion','India']
+]);
+function normalizeCategory(value) {
+  const raw=String(value||'India').trim();
+  const found=CATEGORIES.find(c=>c.toLowerCase()===raw.toLowerCase());
+  return found || CATEGORY_ALIASES.get(raw.toLowerCase()) || 'India';
+}
+function categorySlug(value) {
+  return normalizeCategory(value).toLowerCase().replace('/','-').replace(/[^a-z0-9]+/g,'-');
+}
+
 
 app.use(express.json({limit:'1mb'}));
 app.use(express.static(path.join(__dirname,'public')));
@@ -73,6 +88,14 @@ async function dbReady() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     published_at TIMESTAMPTZ
   )`);
+  await pool.query(`UPDATE articles SET category = CASE
+    WHEN LOWER(TRIM(category)) IN ('technology','tech','tech/ai','tech ai','science') THEN 'Tech/AI'
+    WHEN LOWER(TRIM(category)) IN ('sport','sports') THEN 'Sports'
+    WHEN LOWER(TRIM(category)) IN ('market','markets','business') THEN 'Business'
+    WHEN LOWER(TRIM(category)) IN ('entertainment','opinion') THEN 'India'
+    WHEN LOWER(TRIM(category)) IN ('india','world','cricket','health','politics','auto') THEN INITCAP(LOWER(TRIM(category)))
+    ELSE 'India' END
+    WHERE category IS NOT NULL`);
 }
 function slugify(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'story';}
 
@@ -82,11 +105,49 @@ function xmlEscape(value) {
   })[ch]);
 }
 
+// IndexNow: discover the public key file in /public and notify participating engines.
+let indexNowKeyCache=null;
+function getIndexNowKey() {
+  if(indexNowKeyCache) return indexNowKeyCache;
+  const fs=require('fs');
+  const publicDir=path.join(__dirname,'public');
+  const keyFile=fs.readdirSync(publicDir).find(name=>/^[a-f0-9]{8,128}\\.txt$/i.test(name));
+  if(!keyFile) return null;
+  const key=keyFile.slice(0,-4);
+  try {
+    const contents=fs.readFileSync(path.join(publicDir,keyFile),'utf8').trim();
+    if(contents!==key) { console.warn('IndexNow key filename/content mismatch'); return null; }
+    indexNowKeyCache=key; return key;
+  } catch { return null; }
+}
+async function notifyIndexNow(urls) {
+  const key=getIndexNowKey();
+  if(!key || !Array.isArray(urls) || !urls.length) return;
+  const host=new URL(process.env.SITE_URL || 'https://deshbriefnews.com').host;
+  const keyLocation=`${(process.env.SITE_URL || 'https://deshbriefnews.com').replace(/\/$/,'')}/${key}.txt`;
+  const payload={host,key,keyLocation,urlList:[...new Set(urls)].slice(0,10000)};
+  try {
+    const response=await fetch('https://api.indexnow.org/indexnow',{
+      method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(payload),
+      signal:AbortSignal.timeout(8000)
+    });
+    if(!response.ok && response.status!==202) console.warn('IndexNow notification returned',response.status);
+    else console.log('IndexNow accepted',payload.urlList.length,'URL(s)');
+  } catch(error) { console.warn('IndexNow notification failed:',error.message); }
+}
+function articleUrl(slug) {
+  return `${(process.env.SITE_URL || 'https://deshbriefnews.com').replace(/\/$/,'')}/article/${encodeURIComponent(slug)}`;
+}
+
 // Public XML sitemap: homepage plus published articles only (never drafts).
 app.get('/sitemap.xml', async (_req, res) => {
   const siteUrl = (process.env.SITE_URL || 'https://deshbriefnews.com').replace(/\/$/, '');
   try {
-    const urls = [{ loc: siteUrl + '/', lastmod: new Date().toISOString().slice(0, 10) }];
+    const today=new Date().toISOString().slice(0,10);
+    const urls = [
+      '/', '/weather', '/about', '/contact', '/privacy',
+      ...CATEGORIES.map(category=>'/category/'+categorySlug(category))
+    ].map(route=>({loc:siteUrl+route,lastmod:today}));
     if (pool) {
       const { rows } = await pool.query(`
         SELECT slug, COALESCE(published_at, updated_at, created_at) AS modified_at
@@ -158,16 +219,17 @@ async function translateText(text, source, target) {
   }
   throw Error('Translation is not configured. Add Azure Translator credentials in the hosting environment.');
 }
-app.get('/api/config',(_req,res)=>res.json({languages:LANGS,translationConfigured:translationConfigured()}));
+app.get('/api/config',(_req,res)=>res.json({languages:LANGS,categories:CATEGORIES,translationConfigured:translationConfigured()}));
 app.get('/api/articles',async(req,res)=>{
   if(!pool) return res.json({articles:[]});
   try {
     const category=String(req.query.category||'').trim();
-    const params=category?[category]:[];
-    const where=category ? `AND LOWER(TRIM(category))=LOWER(TRIM($1))` : '';
+    const canonical=category?normalizeCategory(category):'';
+    const params=canonical?[canonical]:[];
+    const where=canonical ? `AND LOWER(TRIM(category))=LOWER(TRIM($1))` : '';
     const {rows}=await pool.query(`SELECT id,slug,title,summary,category,author,image_url,created_at,published_at
       FROM articles WHERE status='published' ${where}
-      ORDER BY COALESCE(published_at,created_at) DESC LIMIT 50`,params);
+      ORDER BY COALESCE(published_at,created_at) DESC`,params);
     res.json({articles:rows});
   } catch(e){res.status(500).json({error:'Could not load articles'});}
 });
@@ -176,6 +238,7 @@ app.get('/api/articles/:slug',async(req,res)=>{
   try {
     const {rows}=await pool.query(`SELECT * FROM articles WHERE slug=$1 AND status='published'`,[req.params.slug]);
     if(!rows[0]) return res.status(404).json({error:'Article not found'});
+    if(rows[0].status==='published') notifyIndexNow([articleUrl(rows[0].slug),...(previous.rows[0]&&previous.rows[0].slug!==rows[0].slug?[articleUrl(previous.rows[0].slug)]:[])]);
     res.json({article:rows[0]});
   } catch(e){res.status(500).json({error:'Could not load article'});}
 });
@@ -209,7 +272,8 @@ app.post('/api/admin/articles',auth,async(req,res)=>{
   try {
     const {rows}=await pool.query(`INSERT INTO articles(slug,title,summary,body,category,author,image_url,status,translations,published_at)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='published' THEN NOW() ELSE NULL END)
-      RETURNING *`,[slug,d.title,d.summary||'',d.body||'',d.category||'India',d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
+      RETURNING *`,[slug,d.title,d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
+    if(rows[0].status==='published') notifyIndexNow([articleUrl(rows[0].slug),...(previous.rows[0]&&previous.rows[0].slug!==rows[0].slug?[articleUrl(previous.rows[0].slug)]:[])]);
     res.status(201).json({article:rows[0]});
   } catch(e){res.status(400).json({error:e.code==='23505'?'That article URL already exists':'Could not save article'});}
 });
@@ -217,16 +281,21 @@ app.put('/api/admin/articles/:id',auth,async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
   const d=req.body||{};
   try {
+    const previous=await pool.query('SELECT slug FROM articles WHERE id=$1',[req.params.id]);
     const {rows}=await pool.query(`UPDATE articles SET title=$2,slug=$3,summary=$4,body=$5,category=$6,author=$7,image_url=$8,status=$9,
       translations=$10::jsonb,updated_at=NOW(),published_at=CASE WHEN $9='published' THEN COALESCE(published_at,NOW()) ELSE NULL END
-      WHERE id=$1 RETURNING *`,[req.params.id,d.title,slugify(d.slug||d.title),d.summary||'',d.body||'',d.category||'India',d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
+      WHERE id=$1 RETURNING *`,[req.params.id,d.title,slugify(d.slug||d.title),d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
     if(!rows[0]) return res.status(404).json({error:'Article not found'});
+    if(rows[0].status==='published') notifyIndexNow([articleUrl(rows[0].slug),...(previous.rows[0]&&previous.rows[0].slug!==rows[0].slug?[articleUrl(previous.rows[0].slug)]:[])]);
     res.json({article:rows[0]});
   } catch(e){res.status(400).json({error:'Could not update article; check that the URL slug is unique'});}
 });
 app.delete('/api/admin/articles/:id',auth,async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
-  await pool.query('DELETE FROM articles WHERE id=$1',[req.params.id]);res.json({ok:true});
+  const found=await pool.query('SELECT slug FROM articles WHERE id=$1',[req.params.id]);
+  await pool.query('DELETE FROM articles WHERE id=$1',[req.params.id]);
+  if(found.rows[0]) notifyIndexNow([articleUrl(found.rows[0].slug)]);
+  res.json({ok:true});
 });
 app.post('/api/admin/articles/:id/translate',auth,async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
@@ -267,6 +336,10 @@ app.post('/api/admin/translate',auth,async(req,res)=>{
 app.get('/admin',(_req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
 app.get('/article/:slug',(_req,res)=>res.sendFile(path.join(__dirname,'public','article.html')));
 app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
+app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weather.html')));
+app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
+app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
+app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
