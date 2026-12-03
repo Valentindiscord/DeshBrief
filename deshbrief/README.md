@@ -28,6 +28,7 @@ Use a paid persistent PostgreSQL instance for production. Do not store article d
 - Signed, HttpOnly admin session cookie
 - Azure AI Translator integration with per-article batch translation saving title, summary and body in 11 regional languages; translations are marked unreviewed
 - Health endpoint
+- Dynamic `/sitemap.xml` listing the homepage and published articles only, plus a `robots.txt` sitemap reference
 
 ## Important before public launch
 This is a functional foundation, not a fully audited publishing platform. Before public launch, add a shared rate-limit store for multi-instance deployments, a full CSRF strategy, audit logs, backups, external image storage, consent/privacy pages, editorial review workflow, and independent security testing. Current login supports bcrypt hashes and has basic same-origin checks and in-process rate limits; this is not a substitute for a security audit. Translation calls incur provider charges. Articles shown in the demo are clearly labelled sample content, not live reporting.

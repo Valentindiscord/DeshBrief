@@ -76,6 +76,38 @@ async function dbReady() {
 }
 function slugify(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'story';}
 
+function xmlEscape(value) {
+  return String(value ?? '').replace(/[<>&'\"]/g, ch => ({
+    '<':'&lt;', '>':'&gt;', '&':'&amp;', "'":'&apos;', '"':'&quot;'
+  })[ch]);
+}
+
+// Public XML sitemap: homepage plus published articles only (never drafts).
+app.get('/sitemap.xml', async (_req, res) => {
+  const siteUrl = (process.env.SITE_URL || 'https://deshbriefnews.com').replace(/\/$/, '');
+  try {
+    const urls = [{ loc: siteUrl + '/', lastmod: new Date().toISOString().slice(0, 10) }];
+    if (pool) {
+      const { rows } = await pool.query(`
+        SELECT slug, COALESCE(published_at, updated_at, created_at) AS modified_at
+        FROM articles
+        WHERE status = 'published'
+        ORDER BY COALESCE(published_at, created_at) DESC
+      `);
+      for (const article of rows) {
+        const loc = siteUrl + '/article/' + encodeURIComponent(article.slug);
+        const date = article.modified_at ? new Date(article.modified_at) : null;
+        urls.push({ loc, lastmod: date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : null });
+      }
+    }
+    const entries = urls.map(item => `  <url>\n    <loc>${xmlEscape(item.loc)}</loc>${item.lastmod ? `\n    <lastmod>${item.lastmod}</lastmod>` : ''}\n  </url>`).join('\n');
+    res.status(200).type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`);
+  } catch (error) {
+    console.error('Sitemap generation failed:', error.message);
+    res.status(503).type('text/plain').send('Sitemap temporarily unavailable');
+  }
+});
+
 app.get('/health',async(_req,res)=>{
   try { if(pool) await pool.query('SELECT 1'); res.json({status:'ok',app:'DeshBrief',database:pool?'connected':'not_configured'}); }
   catch(e){res.status(503).json({status:'error',database:'unavailable'});}
