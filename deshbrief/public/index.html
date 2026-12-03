@@ -29,7 +29,78 @@
 .market-disclaimer{font-size:9px;line-height:1.4;color:#777;margin:7px 0 0}
 @media(max-width:560px){.market-watch{padding:14px 13px 11px}.market-heading h2{font-size:16px}.market-source{font-size:9px}}
 
-</style></head><body>
+
+/* DeshBrief reader theme */
+:root{color-scheme:light}
+html[data-deshbrief-theme="dark"]{color-scheme:dark}
+html[data-deshbrief-theme="dark"] body{background:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] main,
+html[data-deshbrief-theme="dark"] .wrap,
+html[data-deshbrief-theme="dark"] .content,
+html[data-deshbrief-theme="dark"] .article,
+html[data-deshbrief-theme="dark"] .article-body,
+html[data-deshbrief-theme="dark"] .weather-main{background-color:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] section:not(.market-watch),
+html[data-deshbrief-theme="dark"] .card,
+html[data-deshbrief-theme="dark"] .article-card,
+html[data-deshbrief-theme="dark"] .story,
+html[data-deshbrief-theme="dark"] .weather-card,
+html[data-deshbrief-theme="dark"] .panel,
+html[data-deshbrief-theme="dark"] .box{background-color:#1b2027!important;color:#e8eaed!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] h1,
+html[data-deshbrief-theme="dark"] h2,
+html[data-deshbrief-theme="dark"] h3,
+html[data-deshbrief-theme="dark"] h4,
+html[data-deshbrief-theme="dark"] p,
+html[data-deshbrief-theme="dark"] li,
+html[data-deshbrief-theme="dark"] label,
+html[data-deshbrief-theme="dark"] small,
+html[data-deshbrief-theme="dark"] .muted{color:#e0e4e9}
+html[data-deshbrief-theme="dark"] a{color:#f0f2f5}
+html[data-deshbrief-theme="dark"] input,
+html[data-deshbrief-theme="dark"] textarea,
+html[data-deshbrief-theme="dark"] select{background:#20262e!important;color:#f2f4f7!important;border-color:#46505d!important}
+html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] .market-source,
+html[data-deshbrief-theme="dark"] .market-disclaimer{color:#aeb7c2!important}
+#deshbrief-theme-toggle{position:fixed;right:18px;bottom:18px;z-index:99999;border:1px solid #c8cdd3;border-radius:999px;background:#fff;color:#171717;padding:11px 16px;font:600 13px Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;gap:8px}
+#deshbrief-theme-toggle:hover{transform:translateY(-1px)}
+html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;color:#fff;border-color:#596575}
+#deshbrief-theme-toggle:focus-visible{outline:3px solid #d92730;outline-offset:3px}
+@media(max-width:600px){#deshbrief-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
+
+</style>
+<script>
+(function(){
+  var key='deshbrief-reader-theme';
+  var saved='light';
+  try{saved=localStorage.getItem(key)||'light'}catch(e){}
+  function apply(theme){
+    document.documentElement.setAttribute('data-deshbrief-theme',theme);
+    var button=document.getElementById('deshbrief-theme-toggle');
+    if(button){
+      button.innerHTML=theme==='dark'?'☀️ <span>Light mode</span>':'🌙 <span>Dark mode</span>';
+      button.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
+      button.setAttribute('aria-pressed',theme==='dark'?'true':'false');
+    }
+  }
+  apply(saved);
+  document.addEventListener('DOMContentLoaded',function(){
+    var button=document.createElement('button');
+    button.id='deshbrief-theme-toggle';
+    button.type='button';
+    button.addEventListener('click',function(){
+      var next=document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'light':'dark';
+      try{localStorage.setItem(key,next)}catch(e){}
+      apply(next);
+    });
+    document.body.appendChild(button);
+    apply(document.documentElement.getAttribute('data-deshbrief-theme')||saved);
+  });
+})();
+</script>
+
+</head><body>
 <header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="tools"><select id="lang" aria-label="Choose language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav"><a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a><a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a><a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/category/health">Health</a><a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a></nav>
 

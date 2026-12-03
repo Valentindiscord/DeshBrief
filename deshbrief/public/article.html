@@ -1,4 +1,75 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeshBrief Article</title><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#111}.head{background:#050505;color:white;padding:18px max(20px,calc((100vw - 900px)/2));font:bold 30px Arial}.head span{color:#e3262e}.wrap{max-width:850px;margin:35px auto;padding:0 18px}.tag{font:bold 11px Arial;color:#e3262e;text-transform:uppercase;letter-spacing:1px}.title{font:bold 44px/1.08 Arial;letter-spacing:-1px}.meta{font:12px Arial;color:#777}.hero{width:100%;max-height:440px;object-fit:cover;margin:20px 0}.body{white-space:pre-wrap;font-size:19px}.langs{padding:10px;background:#f2f2f2;font:13px Arial}.langs select{padding:7px}@media(max-width:600px){.title{font-size:32px}}.footer{background:#080808;color:white;padding:25px max(18px,calc((100vw - 850px)/2));font:12px Arial}.footer a{color:white}.footerlinks{display:flex;gap:18px;margin-top:12px}</style></head><body><header class="head"><a href="/" style="color:white;text-decoration:none">Desh<span>Brief</span></a></header><main class="wrap" id="article">Loading article…</main><footer class="footer"><a href="/" style="font-size:26px;font-weight:bold;text-decoration:none">Desh<span style="color:#d92730">Brief</span></a><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/weather">Weather</a></div><p>© 2026 DeshBrief</p></footer><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeshBrief Article</title><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#111}.head{background:#050505;color:white;padding:18px max(20px,calc((100vw - 900px)/2));font:bold 30px Arial}.head span{color:#e3262e}.wrap{max-width:850px;margin:35px auto;padding:0 18px}.tag{font:bold 11px Arial;color:#e3262e;text-transform:uppercase;letter-spacing:1px}.title{font:bold 44px/1.08 Arial;letter-spacing:-1px}.meta{font:12px Arial;color:#777}.hero{width:100%;max-height:440px;object-fit:cover;margin:20px 0}.body{white-space:pre-wrap;font-size:19px}.langs{padding:10px;background:#f2f2f2;font:13px Arial}.langs select{padding:7px}@media(max-width:600px){.title{font-size:32px}}.footer{background:#080808;color:white;padding:25px max(18px,calc((100vw - 850px)/2));font:12px Arial}.footer a{color:white}.footerlinks{display:flex;gap:18px;margin-top:12px}
+/* DeshBrief reader theme */
+:root{color-scheme:light}
+html[data-deshbrief-theme="dark"]{color-scheme:dark}
+html[data-deshbrief-theme="dark"] body{background:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] main,
+html[data-deshbrief-theme="dark"] .wrap,
+html[data-deshbrief-theme="dark"] .content,
+html[data-deshbrief-theme="dark"] .article,
+html[data-deshbrief-theme="dark"] .article-body,
+html[data-deshbrief-theme="dark"] .weather-main{background-color:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] section:not(.market-watch),
+html[data-deshbrief-theme="dark"] .card,
+html[data-deshbrief-theme="dark"] .article-card,
+html[data-deshbrief-theme="dark"] .story,
+html[data-deshbrief-theme="dark"] .weather-card,
+html[data-deshbrief-theme="dark"] .panel,
+html[data-deshbrief-theme="dark"] .box{background-color:#1b2027!important;color:#e8eaed!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] h1,
+html[data-deshbrief-theme="dark"] h2,
+html[data-deshbrief-theme="dark"] h3,
+html[data-deshbrief-theme="dark"] h4,
+html[data-deshbrief-theme="dark"] p,
+html[data-deshbrief-theme="dark"] li,
+html[data-deshbrief-theme="dark"] label,
+html[data-deshbrief-theme="dark"] small,
+html[data-deshbrief-theme="dark"] .muted{color:#e0e4e9}
+html[data-deshbrief-theme="dark"] a{color:#f0f2f5}
+html[data-deshbrief-theme="dark"] input,
+html[data-deshbrief-theme="dark"] textarea,
+html[data-deshbrief-theme="dark"] select{background:#20262e!important;color:#f2f4f7!important;border-color:#46505d!important}
+html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] .market-source,
+html[data-deshbrief-theme="dark"] .market-disclaimer{color:#aeb7c2!important}
+#deshbrief-theme-toggle{position:fixed;right:18px;bottom:18px;z-index:99999;border:1px solid #c8cdd3;border-radius:999px;background:#fff;color:#171717;padding:11px 16px;font:600 13px Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;gap:8px}
+#deshbrief-theme-toggle:hover{transform:translateY(-1px)}
+html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;color:#fff;border-color:#596575}
+#deshbrief-theme-toggle:focus-visible{outline:3px solid #d92730;outline-offset:3px}
+@media(max-width:600px){#deshbrief-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
+
+</style>
+<script>
+(function(){
+  var key='deshbrief-reader-theme';
+  var saved='light';
+  try{saved=localStorage.getItem(key)||'light'}catch(e){}
+  function apply(theme){
+    document.documentElement.setAttribute('data-deshbrief-theme',theme);
+    var button=document.getElementById('deshbrief-theme-toggle');
+    if(button){
+      button.innerHTML=theme==='dark'?'☀️ <span>Light mode</span>':'🌙 <span>Dark mode</span>';
+      button.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
+      button.setAttribute('aria-pressed',theme==='dark'?'true':'false');
+    }
+  }
+  apply(saved);
+  document.addEventListener('DOMContentLoaded',function(){
+    var button=document.createElement('button');
+    button.id='deshbrief-theme-toggle';
+    button.type='button';
+    button.addEventListener('click',function(){
+      var next=document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'light':'dark';
+      try{localStorage.setItem(key,next)}catch(e){}
+      apply(next);
+    });
+    document.body.appendChild(button);
+    apply(document.documentElement.getAttribute('data-deshbrief-theme')||saved);
+  });
+})();
+</script>
+
+</head><body><header class="head"><a href="/" style="color:white;text-decoration:none">Desh<span>Brief</span></a></header><main class="wrap" id="article">Loading article…</main><footer class="footer"><a href="/" style="font-size:26px;font-weight:bold;text-decoration:none">Desh<span style="color:#d92730">Brief</span></a><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/weather">Weather</a></div><p>© 2026 DeshBrief</p></footer><script>
 const slug=location.pathname.split('/').pop();const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 fetch('/api/articles/'+encodeURIComponent(slug)).then(r=>r.json().then(d=>{if(!r.ok)throw Error(d.error);return d.article})).then(a=>{document.title=a.title+' | DeshBrief';document.getElementById('article').innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="langs">Read in: <select id="lang"><option value="en">English (original)</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><span id="status"></span></div><div class="body" id="body">${esc(a.body)}</div><p class="meta">DeshBrief · Please refer to original sources linked by the author.</p>`;document.getElementById('lang').onchange=async e=>{const l=e.target.value;if(l==='en'){document.getElementById('body').textContent=a.body;return}const saved=a.translations?.[l];if(saved){document.querySelector('.title').textContent=saved.title||a.title;document.querySelector('.wrap>p[style]').textContent=saved.summary||a.summary;document.getElementById('body').textContent=saved.body||a.body;return}document.querySelector('.title').textContent=a.title;document.querySelector('.wrap>p[style]').textContent=a.summary;document.getElementById('status').textContent=' Translation not available for this article yet.'};}).catch(e=>document.getElementById('article').textContent=e.message);
 </script></body></html>

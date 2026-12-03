@@ -1,6 +1,77 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeshBrief | Category News</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#171717}a{color:inherit;text-decoration:none}a:hover{color:#d92730}.mast,.footer{background:#080808;color:white;padding:20px max(18px,calc((100vw - 1100px)/2))}.logo{font-size:32px;font-weight:800}.logo span{color:#d92730}.nav{display:flex;overflow:auto;white-space:nowrap;background:#191919;color:white;padding:0 max(8px,calc((100vw - 1100px)/2))}.nav a{padding:14px 12px;font-size:11px;text-transform:uppercase;font-weight:bold}.wrap{max-width:1100px;margin:auto;padding:28px 18px 60px}.crumb{font-size:11px;color:#777}.kicker{color:#d92730;font-size:11px;font-weight:bold;letter-spacing:1px;margin-top:22px}h1{font:800 clamp(34px,5vw,52px)/1.05 Georgia,serif;margin:8px 0}.intro{color:#555;line-height:1.6;border-bottom:1px solid #ddd;padding-bottom:20px}.feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.item{padding:18px 0;border-bottom:1px solid #ddd}.item img{width:100%;height:180px;object-fit:cover}.tag{font-size:10px;color:#d92730;font-weight:bold;text-transform:uppercase;margin-top:8px}.item h2{font:700 24px/1.2 Georgia,serif;margin:7px 0}.item p{font-size:13px;line-height:1.55;color:#555}.meta{font-size:10px;color:#777;text-transform:uppercase}.empty{padding:24px;background:#f4f4f1;color:#555;line-height:1.6;grid-column:1/-1}.footer{font-size:12px}.footerlinks{display:flex;gap:18px;margin-top:12px}.footerlinks a{color:white}@media(max-width:620px){.feed{grid-template-columns:1fr}.item img{height:160px}}
-</style></head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a></header>
+
+/* DeshBrief reader theme */
+:root{color-scheme:light}
+html[data-deshbrief-theme="dark"]{color-scheme:dark}
+html[data-deshbrief-theme="dark"] body{background:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] main,
+html[data-deshbrief-theme="dark"] .wrap,
+html[data-deshbrief-theme="dark"] .content,
+html[data-deshbrief-theme="dark"] .article,
+html[data-deshbrief-theme="dark"] .article-body,
+html[data-deshbrief-theme="dark"] .weather-main{background-color:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] section:not(.market-watch),
+html[data-deshbrief-theme="dark"] .card,
+html[data-deshbrief-theme="dark"] .article-card,
+html[data-deshbrief-theme="dark"] .story,
+html[data-deshbrief-theme="dark"] .weather-card,
+html[data-deshbrief-theme="dark"] .panel,
+html[data-deshbrief-theme="dark"] .box{background-color:#1b2027!important;color:#e8eaed!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] h1,
+html[data-deshbrief-theme="dark"] h2,
+html[data-deshbrief-theme="dark"] h3,
+html[data-deshbrief-theme="dark"] h4,
+html[data-deshbrief-theme="dark"] p,
+html[data-deshbrief-theme="dark"] li,
+html[data-deshbrief-theme="dark"] label,
+html[data-deshbrief-theme="dark"] small,
+html[data-deshbrief-theme="dark"] .muted{color:#e0e4e9}
+html[data-deshbrief-theme="dark"] a{color:#f0f2f5}
+html[data-deshbrief-theme="dark"] input,
+html[data-deshbrief-theme="dark"] textarea,
+html[data-deshbrief-theme="dark"] select{background:#20262e!important;color:#f2f4f7!important;border-color:#46505d!important}
+html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] .market-source,
+html[data-deshbrief-theme="dark"] .market-disclaimer{color:#aeb7c2!important}
+#deshbrief-theme-toggle{position:fixed;right:18px;bottom:18px;z-index:99999;border:1px solid #c8cdd3;border-radius:999px;background:#fff;color:#171717;padding:11px 16px;font:600 13px Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;gap:8px}
+#deshbrief-theme-toggle:hover{transform:translateY(-1px)}
+html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;color:#fff;border-color:#596575}
+#deshbrief-theme-toggle:focus-visible{outline:3px solid #d92730;outline-offset:3px}
+@media(max-width:600px){#deshbrief-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
+
+</style>
+<script>
+(function(){
+  var key='deshbrief-reader-theme';
+  var saved='light';
+  try{saved=localStorage.getItem(key)||'light'}catch(e){}
+  function apply(theme){
+    document.documentElement.setAttribute('data-deshbrief-theme',theme);
+    var button=document.getElementById('deshbrief-theme-toggle');
+    if(button){
+      button.innerHTML=theme==='dark'?'☀️ <span>Light mode</span>':'🌙 <span>Dark mode</span>';
+      button.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
+      button.setAttribute('aria-pressed',theme==='dark'?'true':'false');
+    }
+  }
+  apply(saved);
+  document.addEventListener('DOMContentLoaded',function(){
+    var button=document.createElement('button');
+    button.id='deshbrief-theme-toggle';
+    button.type='button';
+    button.addEventListener('click',function(){
+      var next=document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'light':'dark';
+      try{localStorage.setItem(key,next)}catch(e){}
+      apply(next);
+    });
+    document.body.appendChild(button);
+    apply(document.documentElement.getAttribute('data-deshbrief-theme')||saved);
+  });
+})();
+</script>
+
+</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a></header>
 <nav class="nav"><a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a><a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a><a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/category/health">Health</a><a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a></nav>
 <main class="wrap"><div class="crumb"><a href="/">HOME</a> / <span id="crumb">CATEGORY</span></div><div class="kicker">DESHBRIEF · NEWS</div><h1 id="heading">Latest news</h1><p class="intro" id="intro">Latest reporting and analysis from DeshBrief.</p><div id="feed" class="feed"><div class="empty">Loading articles…</div></div></main>
 <footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a><p>Independent journalism. Clear context. A wider view.</p><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><p>© <span id="year"></span> DeshBrief</p></footer>
