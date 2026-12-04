@@ -91,6 +91,7 @@ html[data-deshbrief-theme="dark"] .newsletter-inner p,html[data-deshbrief-theme=
 html[data-deshbrief-theme="dark"] .newsletter-form input{background:#20262e;color:#f2f4f7;border-color:#46505d}
 @media(max-width:560px){.newsletter-form{flex-direction:column}.newsletter-form button{width:100%}}
 
+ .ad-slot{display:none;border:1px dashed #bbb;background:#fafafa;color:#777;text-align:center;padding:18px;margin:18px auto;font:11px Arial;max-width:100%;min-height:70px}
 </style>
 <script>
 (function(){
@@ -163,7 +164,7 @@ html[data-deshbrief-theme="dark"] .newsletter-form input{background:#20262e;colo
 </section>
 
 <section class="trending-section"><div class="trending-inner"><div class="heading"><h2>Trending News</h2><span class="trending-note">Most-read stories · Last 7 days</span></div><div id="trendingArticles" class="articles"><div class="empty">Loading trending stories…</div></div></div></section>
-<main class="wrap"><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div>
+<main class="wrap"><div class="ad-slot" data-ad-position="home">Advertisement</div><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div>
 <div class="heading"><h2>Latest news · All categories</h2><a href="/admin">PUBLISH A STORY ↗</a></div>
 <div id="allArticles" class="articles"><div class="empty">Loading the latest published articles…</div></div>
 </main>
@@ -207,4 +208,4 @@ newsletterForm.addEventListener('submit',async event=>{
   finally{button.disabled=false;button.textContent='Subscribe';}
 });
 
-</script></body></html>
+</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script></body></html>
