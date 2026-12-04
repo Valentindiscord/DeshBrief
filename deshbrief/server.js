@@ -100,6 +100,20 @@ async function dbReady() {
     consented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await pool.query(`ALTER TABLE articles
+    ADD COLUMN IF NOT EXISTS keywords TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS hashtags TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS content_blocks JSONB NOT NULL DEFAULT '[]'::jsonb`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS article_comments(
+    id BIGSERIAL PRIMARY KEY,
+    article_id BIGINT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    comment TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS article_comments_article_status_idx ON article_comments(article_id,status,created_at)`);
   await pool.query(`ALTER TABLE newsletter_subscribers
     ADD COLUMN IF NOT EXISTS unsubscribe_token_hash TEXT`);
   await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS newsletter_unsubscribe_token_hash_idx
@@ -233,6 +247,14 @@ app.get('/news-sitemap.xml', async (_req, res) => {
   }
 });
 
+app.get('/ads.txt',(_req,res)=>{
+  const publisher=String(process.env.ADSENSE_CLIENT||'').match(/^ca-pub-(\d+)$/)?.[1];
+  if(!publisher) return res.status(200).type('text/plain').send('');
+  res.type('text/plain').send(`google.com, pub-${publisher}, DIRECT, f08c47fec0942fa0\n`);
+});
+app.get('/api/public/ads',(_req,res)=>{
+  res.set('Cache-Control','public, max-age=300').json({client:process.env.ADSENSE_CLIENT||'',slots:{home:process.env.ADSENSE_SLOT_HOME||'',category:process.env.ADSENSE_SLOT_CATEGORY||'',articleTop:process.env.ADSENSE_SLOT_ARTICLE_TOP||'',articleMiddle:process.env.ADSENSE_SLOT_ARTICLE_MIDDLE||''}});
+});
 app.get('/health',async(_req,res)=>{
   try { if(pool) await pool.query('SELECT 1'); res.json({status:'ok',app:'DeshBrief',database:pool?'connected':'not_configured'}); }
   catch(e){res.status(503).json({status:'error',database:'unavailable'});}
@@ -393,6 +415,32 @@ app.get('/api/articles/:slug',async(req,res)=>{
     res.json({article:rows[0]});
   } catch(e){res.status(500).json({error:'Could not load article'});}
 });
+// Reader comments are private until approved by an administrator.
+app.post('/api/articles/:slug/comments',rateLimit({windowMs:10*60*1000,max:5}),async(req,res)=>{
+  if(!pool) return res.status(503).json({error:'Comments are temporarily unavailable'});
+  const name=String(req.body?.name||'').trim().slice(0,80);
+  const email=String(req.body?.email||'').trim().toLowerCase().slice(0,254);
+  const comment=String(req.body?.comment||'').trim().slice(0,3000);
+  if(name.length<2) return res.status(400).json({error:'Please enter your name'});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({error:'Please enter a valid email address'});
+  if(comment.length<3) return res.status(400).json({error:'Please enter a comment'});
+  try {
+    const {rows}=await pool.query(`INSERT INTO article_comments(article_id,name,email,comment)
+      SELECT id,$2,$3,$4 FROM articles WHERE slug=$1 AND status='published' RETURNING id`,[req.params.slug,name,email,comment]);
+    if(!rows[0]) return res.status(404).json({error:'Article not found'});
+    res.status(201).json({ok:true,message:'Thank you. Your comment has been sent for review.'});
+  } catch(error) { console.error('Comment submission failed:',error.message); res.status(500).json({error:'Could not submit your comment'}); }
+});
+app.get('/api/articles/:slug/comments',async(req,res)=>{
+  if(!pool) return res.json({comments:[]});
+  try {
+    const {rows}=await pool.query(`SELECT c.id,c.name,c.comment,c.created_at FROM article_comments c
+      JOIN articles a ON a.id=c.article_id WHERE a.slug=$1 AND a.status='published' AND c.status='approved'
+      ORDER BY c.created_at ASC LIMIT 100`,[req.params.slug]);
+    res.json({comments:rows});
+  } catch(error) { console.error('Comments load failed:',error.message); res.status(500).json({error:'Could not load comments'}); }
+});
+
 app.post('/api/admin/login',async(req,res)=>{
   const email=String(req.body.email||'').trim().toLowerCase();
   const password=String(req.body.password||'');
@@ -423,6 +471,24 @@ app.get('/api/admin/stats',auth,async(_req,res)=>{
       (SELECT COUNT(*)::int FROM newsletter_subscribers WHERE status='active') AS active_subscribers`);
     res.json(rows[0]);
   } catch(error) { console.error('Admin stats failed:',error.message); res.status(500).json({error:'Could not load dashboard statistics'}); }
+});
+
+app.get('/api/admin/comments',auth,async(_req,res)=>{
+  if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
+  try { const {rows}=await pool.query(`SELECT c.*,a.title AS article_title,a.slug FROM article_comments c JOIN articles a ON a.id=c.article_id ORDER BY CASE c.status WHEN 'pending' THEN 0 ELSE 1 END,c.created_at DESC LIMIT 500`); res.json({comments:rows}); }
+  catch(error) { console.error('Admin comments failed:',error.message); res.status(500).json({error:'Could not load comments'}); }
+});
+app.patch('/api/admin/comments/:id',auth,async(req,res)=>{
+  if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
+  const status=['approved','rejected','pending'].includes(req.body?.status)?req.body.status:null;
+  if(!status) return res.status(400).json({error:'Invalid comment status'});
+  try { const result=await pool.query('UPDATE article_comments SET status=$2 WHERE id=$1',[req.params.id,status]); if(!result.rowCount)return res.status(404).json({error:'Comment not found'}); res.json({ok:true}); }
+  catch(error) { console.error('Comment moderation failed:',error.message); res.status(500).json({error:'Could not update comment'}); }
+});
+app.delete('/api/admin/comments/:id',auth,async(req,res)=>{
+  if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
+  try { const result=await pool.query('DELETE FROM article_comments WHERE id=$1',[req.params.id]); if(!result.rowCount)return res.status(404).json({error:'Comment not found'}); res.json({ok:true}); }
+  catch(error) { res.status(500).json({error:'Could not delete comment'}); }
 });
 
 app.get('/api/admin/articles',auth,async(req,res)=>{
@@ -471,9 +537,9 @@ app.post('/api/admin/articles',auth,async(req,res)=>{
   const d=req.body||{}; if(!String(d.title||'').trim()) return res.status(400).json({error:'Title is required'});
   const slug=slugify(d.slug||d.title);
   try {
-    const {rows}=await pool.query(`INSERT INTO articles(slug,title,summary,body,category,author,image_url,status,translations,published_at)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='published' THEN NOW() ELSE NULL END)
-      RETURNING *`,[slug,d.title,d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
+    const {rows}=await pool.query(`INSERT INTO articles(slug,title,summary,body,category,author,image_url,status,translations,published_at,keywords,hashtags,content_blocks)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,CASE WHEN $8='published' THEN NOW() ELSE NULL END,$10,$11,$12::jsonb)
+      RETURNING *`,[slug,d.title,d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{}),String(d.keywords||'').slice(0,2000),String(d.hashtags||'').slice(0,1000),JSON.stringify(Array.isArray(d.content_blocks)?d.content_blocks.slice(0,100):[])]);
     res.status(201).json({article:rows[0]});
   } catch(e){res.status(400).json({error:e.code==='23505'?'That article URL already exists':'Could not save article'});}
 });
@@ -483,8 +549,8 @@ app.put('/api/admin/articles/:id',auth,async(req,res)=>{
   try {
     const previous=await pool.query('SELECT slug FROM articles WHERE id=$1',[req.params.id]);
     const {rows}=await pool.query(`UPDATE articles SET title=$2,slug=$3,summary=$4,body=$5,category=$6,author=$7,image_url=$8,status=$9,
-      translations=$10::jsonb,updated_at=NOW(),published_at=CASE WHEN $9='published' THEN COALESCE(published_at,NOW()) ELSE NULL END
-      WHERE id=$1 RETURNING *`,[req.params.id,d.title,slugify(d.slug||d.title),d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{})]);
+      translations=$10::jsonb,keywords=$11,hashtags=$12,content_blocks=$13::jsonb,updated_at=NOW(),published_at=CASE WHEN $9='published' THEN COALESCE(published_at,NOW()) ELSE NULL END
+      WHERE id=$1 RETURNING *`,[req.params.id,d.title,slugify(d.slug||d.title),d.summary||'',d.body||'',normalizeCategory(d.category),d.author||'DeshBrief Desk',d.image_url||'',d.status==='published'?'published':'draft',JSON.stringify(d.translations||{}),String(d.keywords||'').slice(0,2000),String(d.hashtags||'').slice(0,1000),JSON.stringify(Array.isArray(d.content_blocks)?d.content_blocks.slice(0,100):[])]);
     if(!rows[0]) return res.status(404).json({error:'Article not found'});
     res.json({article:rows[0]});
   } catch(e){res.status(400).json({error:'Could not update article; check that the URL slug is unique'});}
