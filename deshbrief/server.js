@@ -100,6 +100,10 @@ async function dbReady() {
     consented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await pool.query(`ALTER TABLE newsletter_subscribers
+    ADD COLUMN IF NOT EXISTS unsubscribe_token_hash TEXT`);
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS newsletter_unsubscribe_token_hash_idx
+    ON newsletter_subscribers(unsubscribe_token_hash) WHERE unsubscribe_token_hash IS NOT NULL`);
   await pool.query(`CREATE INDEX IF NOT EXISTS newsletter_subscribers_status_idx
     ON newsletter_subscribers(status, consented_at DESC)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS article_views_slug_viewed_idx ON article_views(article_slug, viewed_at DESC)`);
@@ -272,21 +276,24 @@ app.post('/api/newsletter/subscribe',rateLimit({windowMs:60*60*1000,max:5}),asyn
   if(!pool) return res.status(503).json({error:'Newsletter signups are temporarily unavailable'});
   const email=String(req.body?.email||'').trim().toLowerCase();
   const consent=req.body?.consent===true;
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length>254)
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) || email.length>254)
     return res.status(400).json({error:'Enter a valid email address'});
   if(!consent) return res.status(400).json({error:'Please confirm that you agree to receive DeshBrief newsletter updates'});
   try {
     const existing=await pool.query('SELECT id,status FROM newsletter_subscribers WHERE email=$1',[email]);
-    await pool.query(`INSERT INTO newsletter_subscribers(email,status,consented_at,updated_at)
-      VALUES($1,'active',NOW(),NOW())
-      ON CONFLICT(email) DO UPDATE SET status='active',consented_at=NOW(),updated_at=NOW()`,[email]);
+    const unsubscribeToken=crypto.randomBytes(32).toString('hex');
+    const tokenHash=crypto.createHash('sha256').update(unsubscribeToken).digest('hex');
+    await pool.query(`INSERT INTO newsletter_subscribers(email,status,consented_at,updated_at,unsubscribe_token_hash)
+      VALUES($1,'active',NOW(),NOW(),$2)
+      ON CONFLICT(email) DO UPDATE SET status='active',consented_at=NOW(),updated_at=NOW(),unsubscribe_token_hash=$2`,[email,tokenHash]);
     let message='Thank you. Your email has been added to the DeshBrief newsletter list.';
     if(!existing.rows[0] || existing.rows[0].status!=='active') {
       try {
+        const unsubscribeUrl=`https://deshbriefnews.com/newsletter/unsubscribe?token=${unsubscribeToken}`;
         await sendDeshBriefEmail({
           to:email,
           subject:'Welcome to the DeshBrief newsletter',
-          html:`<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#202124;line-height:1.6"><h1 style="color:#d92730">Welcome to DeshBrief</h1><p>Thank you for subscribing. You’ll receive important headlines and concise news updates from DeshBrief.</p><p>Independent journalism. Clear context. A wider view.</p><p style="font-size:12px;color:#666">You can request removal from the newsletter at any time by contacting contact@deshbriefnews.com.</p><p><a href="https://deshbriefnews.com">Visit DeshBrief</a></p></div>`
+          html:`<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#202124;line-height:1.6"><h1 style="color:#d92730">Welcome to DeshBrief</h1><p>Thank you for subscribing. You’ll receive important headlines and concise news updates from DeshBrief.</p><p>Independent journalism. Clear context. A wider view.</p><p style="font-size:12px;color:#666">You can unsubscribe at any time using <a href="${unsubscribeUrl}">this one-click unsubscribe link</a>.</p><p><a href="https://deshbriefnews.com">Visit DeshBrief</a></p></div>`
         });
         message='Thank you for subscribing. A welcome email is on its way.';
       } catch(emailError) {
@@ -495,6 +502,26 @@ app.post('/api/admin/translate',auth,async(req,res)=>{
   } catch(e){
     console.error('Translation request failed:',e.message);
     res.status(502).json({error:e.message||'Translation service could not be reached'});
+  }
+});
+
+app.get('/newsletter/unsubscribe',async(req,res)=>{
+  const token=String(req.query.token||'');
+  if(!/^[a-f0-9]{64}$/.test(token) || !pool) {
+    return res.status(400).send('<!doctype html><html lang="en"><meta charset="utf-8"><title>Unsubscribe | DeshBrief</title><body style="font:16px Arial,sans-serif;max-width:620px;margin:70px auto;padding:20px"><h1>Unable to process this link</h1><p>This unsubscribe link is invalid or unavailable. Please contact DeshBrief for help.</p><p><a href="https://deshbriefnews.com">Return to DeshBrief</a></p></body></html>');
+  }
+  try {
+    const tokenHash=crypto.createHash('sha256').update(token).digest('hex');
+    const result=await pool.query(`UPDATE newsletter_subscribers
+      SET status='unsubscribed',updated_at=NOW(),unsubscribe_token_hash=NULL
+      WHERE unsubscribe_token_hash=$1 RETURNING email`,[tokenHash]);
+    const content=result.rowCount
+      ? '<h1>You’re unsubscribed</h1><p>Your email address has been removed from the DeshBrief newsletter list. You will not receive further newsletter emails unless you subscribe again.</p>'
+      : '<h1>Link already used or invalid</h1><p>This unsubscribe link has already been used or is no longer valid.</p>';
+    return res.status(200).send(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Newsletter preferences | DeshBrief</title><body style="font:16px/1.6 Arial,sans-serif;max-width:620px;margin:70px auto;padding:20px;color:#202124"><div style="color:#d92730;font-weight:800;font-size:28px">DeshBrief</div>${content}<p><a href="https://deshbriefnews.com">Return to DeshBrief</a></p></body></html>`);
+  } catch(error) {
+    console.error('Newsletter unsubscribe failed:',error.message);
+    return res.status(500).send('<!doctype html><html lang="en"><meta charset="utf-8"><title>Unsubscribe | DeshBrief</title><body style="font:16px Arial,sans-serif;max-width:620px;margin:70px auto;padding:20px"><h1>Something went wrong</h1><p>Please try again later or contact DeshBrief for help.</p></body></html>');
   }
 });
 
