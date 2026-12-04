@@ -4,3 +4,4 @@ Disallow: /admin
 Disallow: /api/admin/
 
 Sitemap: https://deshbriefnews.com/sitemap.xml
+Sitemap: https://deshbriefnews.com/news-sitemap.xml
