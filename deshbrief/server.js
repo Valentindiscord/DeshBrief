@@ -219,6 +219,20 @@ app.get('/sitemap.xml', async (_req, res) => {
   }
 });
 
+
+app.get('/news-sitemap.xml', async (_req, res) => {
+  const siteUrl = (process.env.SITE_URL || 'https://deshbriefnews.com').replace(/\/$/, '');
+  try {
+    if (!pool) return res.status(200).type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"></urlset>');
+    const { rows } = await pool.query(`SELECT slug,title,published_at FROM articles WHERE status='published' AND published_at >= NOW() - INTERVAL '2 days' ORDER BY published_at DESC LIMIT 1000`);
+    const entries = rows.map(a => `  <url>\n    <loc>${xmlEscape(siteUrl + '/article/' + encodeURIComponent(a.slug))}</loc>\n    <news:news><news:publication><news:name>DeshBrief</news:name><news:language>en</news:language></news:publication><news:publication_date>${new Date(a.published_at).toISOString()}</news:publication_date><news:title>${xmlEscape(a.title)}</news:title></news:news>\n  </url>`).join('\n');
+    res.status(200).type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${entries}\n</urlset>\n`);
+  } catch (error) {
+    console.error('News sitemap generation failed:', error.message);
+    res.status(503).type('text/plain').send('News sitemap temporarily unavailable');
+  }
+});
+
 app.get('/health',async(_req,res)=>{
   try { if(pool) await pool.query('SELECT 1'); res.json({status:'ok',app:'DeshBrief',database:pool?'connected':'not_configured'}); }
   catch(e){res.status(503).json({status:'error',database:'unavailable'});}
@@ -276,7 +290,7 @@ app.post('/api/newsletter/subscribe',rateLimit({windowMs:60*60*1000,max:5}),asyn
   if(!pool) return res.status(503).json({error:'Newsletter signups are temporarily unavailable'});
   const email=String(req.body?.email||'').trim().toLowerCase();
   const consent=req.body?.consent===true;
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) || email.length>254)
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length>254)
     return res.status(400).json({error:'Enter a valid email address'});
   if(!consent) return res.status(400).json({error:'Please confirm that you agree to receive DeshBrief newsletter updates'});
   try {
@@ -398,6 +412,19 @@ app.post('/api/admin/login',async(req,res)=>{
 });
 app.post('/api/admin/logout',(req,res)=>{res.setHeader('Set-Cookie','db_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');res.json({ok:true});});
 app.get('/api/admin/me',auth,(req,res)=>res.json({email:req.admin.email}));
+app.get('/api/admin/stats',auth,async(_req,res)=>{
+  if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
+  try {
+    const {rows}=await pool.query(`SELECT
+      (SELECT COUNT(*)::int FROM articles) AS total_articles,
+      (SELECT COUNT(*)::int FROM articles WHERE status='published') AS published_articles,
+      (SELECT COUNT(*)::int FROM articles WHERE status='draft') AS draft_articles,
+      (SELECT COUNT(*)::int FROM article_views WHERE viewed_at >= NOW()-INTERVAL '7 days') AS views_7d,
+      (SELECT COUNT(*)::int FROM newsletter_subscribers WHERE status='active') AS active_subscribers`);
+    res.json(rows[0]);
+  } catch(error) { console.error('Admin stats failed:',error.message); res.status(500).json({error:'Could not load dashboard statistics'}); }
+});
+
 app.get('/api/admin/articles',auth,async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Configure DATABASE_URL'});
   const {rows}=await pool.query('SELECT * FROM articles ORDER BY updated_at DESC LIMIT 200');res.json({articles:rows});
