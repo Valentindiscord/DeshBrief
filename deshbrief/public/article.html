@@ -60,7 +60,16 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
 html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;border-color:#343b45!important}
 html[data-deshbrief-theme="dark"] .market-source,html[data-deshbrief-theme="dark"] .market-disclaimer,html[data-deshbrief-theme="dark"] .market-fallback{color:#aeb7c2!important}
 @media(max-width:600px){.mast .logo{font-size:26px}.nav a{padding:14px 11px}.market-watch{padding:14px 13px 11px}.market-heading h2{font-size:16px}.market-source{font-size:9px}.title{font-size:32px}}
-.social-links a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}.social-icon-label{display:inline-flex;align-items:center;gap:7px}.social-icon-label svg{width:20px;height:20px;display:block}.social-links a:hover{opacity:.75}
+.social-links a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}.social-icon-label{display:inline-flex;align-items:center;gap:7px}.social-icon-label svg{width:20px;height:20px;display:block} .social-links a:hover{opacity:.75}
+/* Article sharing controls: keep inline SVG icons compact and aligned */
+#articleShare.share-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0;padding:14px 0;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;font:600 13px/1.3 var(--db-font,Arial,sans-serif)}
+#articleShare.share-row>strong{flex:0 0 100%;font-size:14px;margin-bottom:2px}
+#articleShare.share-row>a,#articleShare.share-row>button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8d8d8;border-radius:8px;background:#fff;color:#171717;text-decoration:none;font:600 13px/1.2 var(--db-font,Arial,sans-serif);cursor:pointer}
+#articleShare.share-row>a:hover,#articleShare.share-row>button:hover{background:#f3f4f6}
+#articleShare.share-row svg{display:block;width:18px!important;height:18px!important;min-width:18px;max-width:18px;flex:0 0 18px;overflow:visible}
+html[data-deshbrief-theme="dark"] #articleShare.share-row{border-color:#343b45}
+html[data-deshbrief-theme="dark"] #articleShare.share-row>a,html[data-deshbrief-theme="dark"] #articleShare.share-row>button{background:#20262e;color:#f2f4f7;border-color:#46505d}
+@media(max-width:600px){#articleShare.share-row{gap:8px}#articleShare.share-row>a,#articleShare.share-row>button{min-height:36px;padding:8px 10px}}
 
 /* DeshBrief typography: Apple-inspired system font stack */
 :root {
