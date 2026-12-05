@@ -248,7 +248,7 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
     <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p></div>
 </footer>
 <script>
-const $=id=>document.getElementById(id);$('year').textContent=new Date().getFullYear();
+const $=id=>document.getElementById(id);
 const codes={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Depositing rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Slight rain',63:'Rain',65:'Heavy rain',71:'Slight snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy rain showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
 const icon=c=>({0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌦️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️',96:'⛈️',99:'⛈️'}[c]||'🌡️');
 async function load(city){$('message').innerHTML='';$('current').textContent='Loading weather for '+city+'…';$('forecast').textContent='Loading…';try{
