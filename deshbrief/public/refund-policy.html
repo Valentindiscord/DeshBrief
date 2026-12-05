@@ -159,7 +159,7 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
   });
 })();
 </script>
-<script>(function(){function updateDeshBriefClock(){var now=new Date();var date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);var time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);var d=document.getElementById('db-current-date'),t=document.getElementById('db-current-time');if(d)d.textContent=date;if(t)t.textContent=time+' IST'}updateDeshBriefClock();setInterval(updateDeshBriefClock,30000)})();</script>
+
 <style>
 /* Shared masthead alignment and news-category navigation */
 .mast{
@@ -204,16 +204,31 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
  .nav{gap:18px!important;padding:12px 16px!important}
  .nav a{font-size:13px!important}
 }
+</style><style>
+/* DeshBrief consistent masthead and category bar */
+.mast{display:flex!important;align-items:center!important;gap:clamp(12px,1.5vw,24px)!important;justify-content:flex-start!important;min-height:88px!important;padding:16px max(18px,calc((100vw - 1240px)/2))!important;flex-wrap:nowrap!important;box-sizing:border-box!important}
+.mast .logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .mast-date{display:flex!important;align-items:center!important;margin-left:clamp(8px,1.4vw,22px)!important;margin-right:auto!important;white-space:nowrap!important;color:#fff!important;font-size:12px!important;font-variant-numeric:tabular-nums!important}
+.mast .support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .tools,.mast .article-tools{display:flex!important;align-items:center!important;gap:10px!important;margin-left:0!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;max-width:none!important;background:#191919!important;color:#fff!important;padding:0 max(12px,calc((100vw - 1240px)/2))!important;box-sizing:border-box!important;overflow-x:auto!important;white-space:nowrap!important}
+.nav a{display:block!important;flex:0 0 auto!important;padding:15px clamp(12px,1.5vw,23px)!important;border-right:1px solid #333!important;font-size:12px!important;font-weight:800!important;text-transform:uppercase!important;text-decoration:none!important;color:#fff!important}
+.nav a:first-child{border-left:1px solid #333!important}
+.nav a:hover{color:#e3262e!important}
+@media(max-width:900px){.mast{min-height:76px!important;padding:13px 16px!important;gap:10px!important}.mast .logo{font-size:30px!important}.mast .mast-date{margin-left:4px!important;font-size:11px!important}.mast .support-button{font-size:12px!important;padding:10px 12px!important}.mast .tools,.mast .article-tools{margin-left:auto!important}.nav{justify-content:flex-start!important;padding:0 8px!important}.nav a{padding:14px 13px!important;font-size:11px!important}}
+@media(max-width:560px){.mast{flex-wrap:wrap!important;row-gap:8px!important}.mast .mast-date{margin-right:auto!important}.mast .support-button{margin-left:auto!important}.mast .tools,.mast .article-tools{margin-left:0!important}.nav a{padding:13px 12px!important;font-size:10px!important}}
 </style></head>
 <body>
-<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="utility-clock" role="group" aria-label="Current date and time"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><select aria-label="Language" class="header-language"><option selected>English</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header>
+<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
-  <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
-  <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-  <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
-  <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
-  <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
+<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
+
+
 <main><h1>Refund &amp; Cancellation Policy</h1><p class="muted">Last updated: 5 December 2026</p>
 <p>This policy applies to optional reader-support payments made through DeshBrief, if and when an online payment facility is enabled.</p>
 <h2>1. Nature of reader support</h2><p>Reader support is an optional, one-time contribution chosen by the reader to help meet DeshBrief's journalism and website operating costs. It is not a purchase of a product, paid news subscription, or promise of a particular article or service. No recurring payment is intended.</p>
@@ -254,5 +269,5 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
     <div class="db-footer-socials" aria-label="Follow DeshBrief"><a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer">X</a><a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   </div>
 </footer>
-</body>
+<script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script></body>
 </html>

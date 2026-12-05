@@ -251,15 +251,30 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
  .nav{gap:18px!important;padding:12px 16px!important}
  .nav a{font-size:13px!important}
 }
+</style><style>
+/* DeshBrief consistent masthead and category bar */
+.mast{display:flex!important;align-items:center!important;gap:clamp(12px,1.5vw,24px)!important;justify-content:flex-start!important;min-height:88px!important;padding:16px max(18px,calc((100vw - 1240px)/2))!important;flex-wrap:nowrap!important;box-sizing:border-box!important}
+.mast .logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .mast-date{display:flex!important;align-items:center!important;margin-left:clamp(8px,1.4vw,22px)!important;margin-right:auto!important;white-space:nowrap!important;color:#fff!important;font-size:12px!important;font-variant-numeric:tabular-nums!important}
+.mast .support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .tools,.mast .article-tools{display:flex!important;align-items:center!important;gap:10px!important;margin-left:0!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;max-width:none!important;background:#191919!important;color:#fff!important;padding:0 max(12px,calc((100vw - 1240px)/2))!important;box-sizing:border-box!important;overflow-x:auto!important;white-space:nowrap!important}
+.nav a{display:block!important;flex:0 0 auto!important;padding:15px clamp(12px,1.5vw,23px)!important;border-right:1px solid #333!important;font-size:12px!important;font-weight:800!important;text-transform:uppercase!important;text-decoration:none!important;color:#fff!important}
+.nav a:first-child{border-left:1px solid #333!important}
+.nav a:hover{color:#e3262e!important}
+@media(max-width:900px){.mast{min-height:76px!important;padding:13px 16px!important;gap:10px!important}.mast .logo{font-size:30px!important}.mast .mast-date{margin-left:4px!important;font-size:11px!important}.mast .support-button{font-size:12px!important;padding:10px 12px!important}.mast .tools,.mast .article-tools{margin-left:auto!important}.nav{justify-content:flex-start!important;padding:0 8px!important}.nav a{padding:14px 13px!important;font-size:11px!important}}
+@media(max-width:560px){.mast{flex-wrap:wrap!important;row-gap:8px!important}.mast .mast-date{margin-right:auto!important}.mast .support-button{margin-left:auto!important}.mast .tools,.mast .article-tools{margin-left:0!important}.nav a{padding:13px 12px!important;font-size:10px!important}}
 </style></head><body>
-<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="utility-clock" role="group" aria-label="Current date and time"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><select id="lang" aria-label="Choose language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header>
+<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
-  <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
-  <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-  <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
-  <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
-  <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
+<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
+
+
 
 <section class="market-watch" aria-label="Market Watch">
   <div class="market-inner">
@@ -354,7 +369,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){const el=document.getElementById('allArticles');try{const r=await fetch('/api/articles');const d=await r.json();if(!r.ok)throw Error();if(!d.articles?.length){el.innerHTML='<div class="empty">No published articles yet. New stories will appear here as soon as the newsroom publishes them.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)}</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleDateString()}</div></article>`).join('');}catch{el.innerHTML='<div class="empty">The news feed is temporarily unavailable. Please refresh in a moment.</div>';}}
 async function loadTrending(){const el=document.getElementById('trendingArticles');try{const r=await fetch('/api/articles/trending?limit=5');const d=await r.json();if(!r.ok)throw Error();if(!d.articles?.length){el.innerHTML='<div class="empty">Trending stories will appear here as readers discover articles.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)} · TRENDING</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${Number(a.views).toLocaleString()} reads · ${esc(a.author)}</div></article>`).join('');}catch{el.innerHTML='<div class="empty">Trending stories are temporarily unavailable.</div>';}}
-document.getElementById('lang').addEventListener('change',e=>{if(e.target.value!=='en')alert('Choose a language on an individual article to view its available translation.');});load();loadTrending();
+load();loadTrending();
 
 const newsletterForm=document.getElementById('newsletterForm');
 newsletterForm.addEventListener('submit',async event=>{
@@ -373,4 +388,4 @@ newsletterForm.addEventListener('submit',async event=>{
   finally{button.disabled=false;button.textContent='Subscribe';}
 });
 
-</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script><script>(function(){function updateDeshBriefClock(){var now=new Date();var date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);var time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);var d=document.getElementById('db-current-date'),t=document.getElementById('db-current-time');if(d)d.textContent=date;if(t)t.textContent=time+' IST'}updateDeshBriefClock();setInterval(updateDeshBriefClock,30000)})();</script></body></html>
+</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script></body></html>
