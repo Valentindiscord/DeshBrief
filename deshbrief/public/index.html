@@ -29,7 +29,7 @@ html[data-deshbrief-theme="dark"] .trending-section{background:#111418!important
 .market-heading h2{font-size:18px;line-height:1.1;margin:4px 0 0;text-transform:uppercase;letter-spacing:.2px}
 .market-kicker{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d92730}
 .market-source{font-size:10px;color:#686868}
-#deshbrief-market-ticker{min-height:46px;width:100%;overflow:hidden}
+#deshbrief-market-ticker{min-height:56px;width:100%;max-width:100%;overflow:hidden}
 #deshbrief-market-ticker .tradingview-widget-container__widget{width:100%}
 .market-fallback{font-size:12px;color:#686868;padding:12px 0}
 .market-disclaimer{font-size:9px;line-height:1.4;color:#777;margin:7px 0 0}
@@ -99,6 +99,17 @@ html[data-deshbrief-theme="dark"] .newsletter-form input{background:#20262e;colo
 .social-links a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;line-height:1.4}
 .social-links .social-icon-label{display:inline-flex;align-items:center;gap:7px}
 .social-links .social-icon-label svg{width:18px;height:18px;min-width:18px;max-width:18px;flex:0 0 18px;display:block}
+
+/* DeshBrief utility bar + Apple-inspired system typography */
+:root{--db-system-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var(--db-system-font)!important}
+.utility-bar{background:#f2f2f2;color:#262626;border-bottom:1px solid #dedede;padding:8px max(18px,calc((100vw - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;font:12px/1.4 var(--db-system-font)}
+.utility-clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.utility-clock span+span{border-left:1px solid #c9c9c9;padding-left:12px}
+.support-button{display:inline-flex;align-items:center;justify-content:center;background:#d92730;color:#fff!important;border:0;border-radius:3px;padding:8px 17px;font:700 12px var(--db-system-font);text-decoration:none;white-space:nowrap}
+.support-button:hover{background:#b91f27;color:#fff!important}
+@media(max-width:560px){.utility-bar{padding:8px 12px}.utility-clock{gap:7px;font-size:11px}.utility-clock span+span{padding-left:7px}.support-button{padding:8px 11px;font-size:11px}}
+
 </style>
 <script>
 (function(){
@@ -132,6 +143,7 @@ html[data-deshbrief-theme="dark"] .newsletter-form input{background:#20262e;colo
 
 <meta name="google-adsense-account" content="ca-pub-8887215911815711">
 </head><body>
+<div class="utility-bar" role="region" aria-label="DeshBrief date, time and support"><div class="utility-clock"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a></div>
 <header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="tools"><select id="lang" aria-label="Choose language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav"><a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a><a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a><a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/category/health">Health</a><a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a></nav>
 
@@ -159,10 +171,10 @@ html[data-deshbrief-theme="dark"] .newsletter-form input{background:#20262e;colo
           {"proName":"NASDAQ:NDX","title":"NASDAQ 100"},
           {"proName":"BINANCE:BTCUSDT","title":"BITCOIN"}
         ],
-        "showSymbolLogo": true,
+        "showSymbolLogo": false,
         "colorTheme": "light",
         "isTransparent": false,
-        "displayMode": "adaptive",
+        "displayMode": "regular",
         "locale": "en"
       }
       </script>
@@ -216,4 +228,4 @@ newsletterForm.addEventListener('submit',async event=>{
   finally{button.disabled=false;button.textContent='Subscribe';}
 });
 
-</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script></body></html>
+</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script><script>(function(){function updateDeshBriefClock(){var now=new Date();var date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);var time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);var d=document.getElementById('db-current-date'),t=document.getElementById('db-current-time');if(d)d.textContent=date;if(t)t.textContent=time+' IST'}updateDeshBriefClock();setInterval(updateDeshBriefClock,30000)})();</script></body></html>

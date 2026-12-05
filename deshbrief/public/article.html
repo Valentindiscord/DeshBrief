@@ -53,7 +53,7 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
 .market-heading h2{font-size:18px;line-height:1.1;margin:4px 0 0;text-transform:uppercase;letter-spacing:.2px}
 .market-kicker{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d92730}
 .market-source{font-size:10px;color:#686868}
-#deshbrief-market-ticker{min-height:46px;width:100%;overflow:hidden}
+#deshbrief-market-ticker{min-height:56px;width:100%;max-width:100%;overflow:hidden}
 #deshbrief-market-ticker .tradingview-widget-container__widget{width:100%}
 .market-fallback{font-size:12px;color:#686868;padding:12px 0}
 .market-disclaimer{font:9px/1.4 Arial,sans-serif;color:#777;margin:7px 0 0}
@@ -70,25 +70,18 @@ html[data-deshbrief-theme="dark"] .market-source,html[data-deshbrief-theme="dark
 
 /* Article share controls */
 #articleShare.share-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0;padding:14px 0;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5}
-#articleShare.share-row a{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#articleShare.share-row a,#articleShare.share-row button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c9c9c9;border-radius:4px;background:#fff;color:#171717;padding:9px 12px;font:600 13px var(--db-system-font);text-decoration:none;cursor:pointer}
 #articleShare.share-row svg{width:20px;height:20px;max-width:20px;max-height:20px;display:block}
 
-/* Article sharing controls */
-.article-share{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:26px 0 30px;padding:16px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd;font:600 13px Arial,sans-serif}
-.article-share .share-label{width:100%;font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.08em}
-.article-share a,.article-share button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d4d7dc;border-radius:6px;background:#fff;color:#171717;text-decoration:none;font:600 13px Arial,sans-serif;cursor:pointer}
-.article-share a:hover,.article-share button:hover{background:#f3f4f6}
-.article-share svg{width:17px;height:17px;display:block;flex:none}
-html[data-deshbrief-theme="dark"] .article-share{border-color:#343b45}
-html[data-deshbrief-theme="dark"] .article-share .share-label{color:#aeb7c2}
-html[data-deshbrief-theme="dark"] .article-share a,html[data-deshbrief-theme="dark"] .article-share button{background:#20262e;color:#f2f4f7;border-color:#46505d}
-.db-support-bar{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;background:#092451;color:#fff;padding:13px 18px;font:600 15px/1.35 Arial,sans-serif}
-.db-support-bar .support-copy{display:flex;flex-direction:column;gap:3px}
-.db-support-bar strong{font-size:18px}
-.db-support-bar span{font-size:13px;font-weight:400;color:#e5eaf4}
-.db-support-bar .support-button{display:inline-block;background:#ffdf00;color:#08214b;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:800;white-space:nowrap}
-.db-support-bar .support-button[aria-disabled="true"]{opacity:.9;cursor:default}
-@media(max-width:600px){.article-share{gap:8px}.article-share a,.article-share button{flex:1 1 calc(50% - 8px)}.db-support-bar{justify-content:space-between;gap:10px}.db-support-bar .support-copy{max-width:68%}.db-support-bar strong{font-size:16px}}
+/* DeshBrief utility bar + Apple-inspired system typography */
+:root{--db-system-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var(--db-system-font)!important}
+.utility-bar{background:#f2f2f2;color:#262626;border-bottom:1px solid #dedede;padding:8px max(18px,calc((100vw - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;font:12px/1.4 var(--db-system-font)}
+.utility-clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.utility-clock span+span{border-left:1px solid #c9c9c9;padding-left:12px}
+.support-button{display:inline-flex;align-items:center;justify-content:center;background:#d92730;color:#fff!important;border:0;border-radius:3px;padding:8px 17px;font:700 12px var(--db-system-font);text-decoration:none;white-space:nowrap}
+.support-button:hover{background:#b91f27;color:#fff!important}
+@media(max-width:560px){.utility-bar{padding:8px 12px}.utility-clock{gap:7px;font-size:11px}.utility-clock span+span{padding-left:7px}.support-button{padding:8px 11px;font-size:11px}}
 
 </style>
 <script>
@@ -121,7 +114,8 @@ html[data-deshbrief-theme="dark"] .article-share a,html[data-deshbrief-theme="da
 })();
 </script>
 
-</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="article-tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
+</head><body><div class="utility-bar" role="region" aria-label="DeshBrief date, time and support"><div class="utility-clock"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a></div>
+<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="article-tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="Main categories"><a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a><a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a><a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/category/health">Health</a><a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a></nav>
 <section class="market-watch" aria-label="Market Watch">
   <div class="market-inner">
@@ -140,19 +134,14 @@ html[data-deshbrief-theme="dark"] .article-share a,html[data-deshbrief-theme="da
           {"proName":"NASDAQ:NDX","title":"NASDAQ 100"},
           {"proName":"BINANCE:BTCUSDT","title":"BITCOIN"}
         ],
-        "showSymbolLogo":true,"colorTheme":"light","isTransparent":false,"displayMode":"adaptive","locale":"en"
+        "showSymbolLogo":false,"colorTheme":"light","isTransparent":false,"displayMode":"regular","locale":"en"
       }
       </script>
     </div>
     <p class="market-disclaimer">Quotes are supplied by TradingView and may be delayed depending on exchange and data entitlement. DeshBrief does not provide investment advice.</p>
   </div>
 </section>
-<main class="wrap" id="article">Loading article…</main>
-<section class="db-support-bar" aria-label="Support DeshBrief">
-  <div class="support-copy"><strong>Support DeshBrief</strong><span>Help us keep independent journalism accessible to everyone.</span></div>
-  <a class="support-button" href="#support-coming-soon" aria-disabled="true" onclick="return false" title="Online contributions will be available soon">Support us →</a>
-</section>
-<footer class="footer"><a href="/" style="font-size:26px;font-weight:bold;text-decoration:none">Desh<span style="color:#d92730">Brief</span></a><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/weather">Weather</a></div><p>© 2026 DeshBrief</p><p class="site-credit" style="font-size:10px;color:#999;margin-top:10px">Built with the help of ChatGPT.</p><div class="links social-links" aria-label="Follow DeshBrief" style="flex-wrap:wrap"><a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer"><span class="social-icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5v3.1h2.7v8z" fill="currentColor"/></svg><span>Facebook</span></span></a><a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer"><span class="social-icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-5-7.1L5.7 22H2.5l7.3-8.4L2 2h6.5l4.5 6.6zM17.8 20h1.7L7.4 3.9H5.6z" fill="currentColor"/></svg></span></a><a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer"><span class="social-icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Instagram</span></span></a></div></footer><script>
+<main class="wrap" id="article">Loading article…</main><footer class="footer"><a href="/" style="font-size:26px;font-weight:bold;text-decoration:none">Desh<span style="color:#d92730">Brief</span></a><div class="footerlinks"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/weather">Weather</a></div><p>© 2026 DeshBrief</p><p class="site-credit" style="font-size:10px;color:#999;margin-top:10px">Built with the help of ChatGPT.</p><div class="links social-links" aria-label="Follow DeshBrief" style="flex-wrap:wrap"><a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer"><span class="social-icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5v3.1h2.7v8z" fill="currentColor"/></svg><span>Facebook</span></span></a><a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer"><span class="social-icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-5-7.1L5.7 22H2.5l7.3-8.4L2 2h6.5l4.5 6.6zM17.8 20h1.7L7.4 3.9H5.6z" fill="currentColor"/></svg></span></a><a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer"><span class="social-icon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Instagram</span></span></a></div></footer><script>
 const slug=location.pathname.split('/').pop();const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeUrl(v){try{const u=new URL(v,location.origin);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function renderBlocks(blocks,body){
@@ -170,34 +159,21 @@ function renderBlocks(blocks,body){
  })}else{String(body||'').split(/\n\s*\n/).filter(Boolean).forEach(part=>{const p=document.createElement('p');p.textContent=part;host.appendChild(p)})}return host
 }
 async function loadAds(){try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const client=c.client;if(!document.querySelector('script[data-adsense]')){const sc=document.createElement('script');sc.async=true;sc.dataset.adsense='1';sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(client);document.head.appendChild(sc)}document.querySelectorAll('[data-ad-position]').forEach(el=>{const key=el.dataset.adPosition==='article-top'?'articleTop':'articleMiddle';const slot=c.slots?.[key];if(!slot)return;el.classList.remove('ad-slot');el.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}catch(e){console.warn('Ads not configured')}}
-
-function setupArticleSharing(article){
- const url=location.href;
- const title=article.title||document.title;
- const text=title+' — DeshBrief';
- const enc=encodeURIComponent;
- const set=(id,href)=>{const el=document.getElementById(id);if(el)el.href=href};
- set('shareX','https://x.com/intent/post?text='+enc(text)+'&url='+enc(url));
- set('shareTwitter','https://twitter.com/intent/tweet?text='+enc(text)+'&url='+enc(url));
- set('shareFacebook','https://www.facebook.com/sharer/sharer.php?u='+enc(url));
- set('shareWhatsApp','https://api.whatsapp.com/send?text='+enc(text+' '+url));
- const general=document.getElementById('shareGeneral');
- if(general)general.onclick=async()=>{
-   try{
-     if(navigator.share){await navigator.share({title:title,text:text,url:url});}
-     else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);general.querySelector('span').textContent='Link copied';}
-     else {window.prompt('Copy this article link:',url);}
-   }catch(err){if(err&&err.name!=='AbortError'){try{window.prompt('Copy this article link:',url)}catch(_){}}}
- };
-}
 function renderComments(slug){const list=document.getElementById('commentList');fetch('/api/articles/'+encodeURIComponent(slug)+'/comments').then(r=>r.json()).then(d=>{list.innerHTML='';if(!d.comments?.length){list.textContent='No comments yet. Be the first to comment.';return}d.comments.forEach(c=>{const box=document.createElement('div');box.className='comment';const name=document.createElement('strong');name.textContent=c.name;const date=document.createElement('small');date.className='meta';date.textContent=' · '+new Date(c.created_at).toLocaleDateString();const text=document.createElement('p');text.textContent=c.comment;box.append(name,date,text);list.appendChild(box)})}).catch(()=>{list.textContent='Comments could not be loaded.'})}
 fetch('/api/articles/'+encodeURIComponent(slug)).then(r=>r.json().then(d=>{if(!r.ok)throw Error(d.error);return d.article})).then(a=>{document.title=a.title+' | DeshBrief';try{const key='deshbrief-view-'+a.slug;const last=Number(localStorage.getItem(key)||0);if(Date.now()-last>24*60*60*1000){localStorage.setItem(key,String(Date.now()));fetch('/api/articles/'+encodeURIComponent(a.slug)+'/view',{method:'POST',keepalive:true}).catch(()=>{});}}catch(e){}
-const root=document.getElementById('article');root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="ad-slot" data-ad-position="article-top">Advertisement</div><div class="langs">Read in: <select id="lang"><option value="en">English (original)</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><span id="status"></span></div><div id="articleContent"></div><div class="ad-slot" data-ad-position="article-middle">Advertisement</div><div id="articleTags" class="tags"></div><p class="meta">DeshBrief · Please refer to original sources linked by the author.</p><section id="articleShare" class="article-share" aria-label="Share this article"><span class="share-label">Share this article</span><a id="shareX" target="_blank" rel="noopener noreferrer" aria-label="Share on X">𝕏 <span>Share on X</span></a><a id="shareTwitter" target="_blank" rel="noopener noreferrer" aria-label="Share on Twitter">♥ <span>Share on Twitter</span></a><a id="shareFacebook" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">f <span>Facebook</span></a><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">◉ <span>WhatsApp</span></a><button id="shareGeneral" type="button">↗ <span>Share</span></button></section><section class="comments"><h2>Comments</h2><p class="meta">Share your thoughts. Your email address is kept private. Comments appear after editorial approval.</p><div id="commentList">Loading comments…</div><form id="commentForm"><label for="commentName">Name</label><input id="commentName" name="name" required maxlength="80" autocomplete="name"><label for="commentEmail">Email address</label><input id="commentEmail" name="email" type="email" required maxlength="254" autocomplete="email"><label for="commentText">Your comment</label><textarea id="commentText" name="comment" required maxlength="3000" rows="4"></textarea><button type="submit">Submit comment</button><p id="commentMessage" class="meta" aria-live="polite"></p></form></section>`;
+const root=document.getElementById('article');root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="ad-slot" data-ad-position="article-top">Advertisement</div><div class="langs">Read in: <select id="lang"><option value="en">English (original)</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="ur">اردو</option></select><span id="status"></span></div><div id="articleContent"></div><div class="ad-slot" data-ad-position="article-middle">Advertisement</div><div id="articleTags" class="tags"></div><div id="articleShare" class="share-row" aria-label="Share this article"><strong>Share:</strong><a id="shareX" target="_blank" rel="noopener noreferrer">Share on X</a><a id="shareTwitter" target="_blank" rel="noopener noreferrer">Share on Twitter</a><a id="shareFacebook" target="_blank" rel="noopener noreferrer">Share on Facebook</a><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a><button id="shareGeneral" type="button">Share</button></div><p class="meta">DeshBrief · Please refer to original sources linked by the author.</p><section class="comments"><h2>Comments</h2><p class="meta">Share your thoughts. Your email address is kept private. Comments appear after editorial approval.</p><div id="commentList">Loading comments…</div><form id="commentForm"><label for="commentName">Name</label><input id="commentName" name="name" required maxlength="80" autocomplete="name"><label for="commentEmail">Email address</label><input id="commentEmail" name="email" type="email" required maxlength="254" autocomplete="email"><label for="commentText">Your comment</label><textarea id="commentText" name="comment" required maxlength="3000" rows="4"></textarea><button type="submit">Submit comment</button><p id="commentMessage" class="meta" aria-live="polite"></p></form></section>`;
 const content=document.getElementById('articleContent');content.appendChild(renderBlocks(a.content_blocks,a.body||''));
 const tags=document.getElementById('articleTags');String(a.hashtags||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t.startsWith('#')?t:'#'+t;tags.appendChild(span)});
 const keywords=String(a.keywords||'').split(',').map(x=>x.trim()).filter(Boolean);if(keywords.length){const meta=document.createElement('meta');meta.name='keywords';meta.content=keywords.join(', ');document.head.appendChild(meta)}
-setupArticleSharing(a);renderComments(a.slug);loadAds();
+renderComments(a.slug);loadAds();
+const articleUrl=window.location.href;const shareText=(a.title||'DeshBrief article')+' - '+(a.summary||'');
+const setShare=(id,url)=>{const el=document.getElementById(id);if(el)el.href=url};
+setShare('shareX','https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(articleUrl));
+setShare('shareTwitter','https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(articleUrl));
+setShare('shareFacebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(articleUrl));
+setShare('shareWhatsApp','https://api.whatsapp.com/send?text='+encodeURIComponent(shareText+' '+articleUrl));
+document.getElementById('shareGeneral').onclick=async()=>{try{if(navigator.share){await navigator.share({title:a.title,text:a.summary||'',url:articleUrl})}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(articleUrl);document.getElementById('shareGeneral').textContent='Link copied'}else{window.prompt('Copy article link:',articleUrl)}}catch(e){if(e.name!=='AbortError')window.prompt('Copy article link:',articleUrl)}};
 document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const payload=Object.fromEntries(f);const m=document.getElementById('commentMessage');m.textContent='Sending…';try{const r=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not submit comment');m.textContent=d.message;e.target.reset()}catch(err){m.textContent=err.message}};
 document.getElementById('lang').onchange=async e=>{const l=e.target.value;if(l==='en'){document.querySelector('.title').textContent=a.title;document.querySelector('#article>p[style]').textContent=a.summary;content.replaceChildren(renderBlocks(a.content_blocks,a.body||''));return}const saved=a.translations?.[l];if(saved){document.querySelector('.title').textContent=saved.title||a.title;document.querySelector('#article>p[style]').textContent=saved.summary||a.summary;content.replaceChildren(renderBlocks(saved.content_blocks||[],saved.body||a.body||''));return}document.querySelector('.title').textContent=a.title;document.querySelector('#article>p[style]').textContent=a.summary;document.getElementById('status').textContent=' Translation not available for this article yet.'};
 }).catch(e=>document.getElementById('article').textContent=e.message);
-</script></body></html>
+</script><script>(function(){function updateDeshBriefClock(){var now=new Date();var date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);var time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);var d=document.getElementById('db-current-date'),t=document.getElementById('db-current-time');if(d)d.textContent=date;if(t)t.textContent=time+' IST'}updateDeshBriefClock();setInterval(updateDeshBriefClock,30000)})();</script></body></html>
