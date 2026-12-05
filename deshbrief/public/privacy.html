@@ -152,14 +152,60 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 })();
 </script>
 
-</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="utility-clock" role="group" aria-label="Current date and time"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><select aria-label="Language" class="header-language"><option selected>English</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header><main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Privacy Policy</h1><p><strong>Last updated: 3 December 2026</strong></p><p>This page describes the intended privacy practices for DeshBrief. The site operator should review and adapt this policy to match the services, analytics, advertising and contact tools actually enabled before public launch.</p><h2>Information we receive</h2><p>When you browse the site, the hosting provider may process technical information such as IP address, browser type, requested pages and server logs to operate and protect the service. If you contact us, we receive the information you choose to include in your message.</p><h2>Cookies and account access</h2><p>The public news pages do not require an account. The newsroom administration area uses a session cookie for authorized editors. Do not share newsroom login credentials. If advertising is enabled, advertising partners such as Google may use cookies or similar technologies to serve, measure and personalise ads, subject to your settings and applicable law.</p><h2>Weather and external services</h2><p>The Weather page requests location forecasts from Open-Meteo when you search for a city. The city name and coordinates are sent to that service to retrieve weather data. The site does not need your device's precise location for this search.</p><h2>Newsletter subscriptions</h2><p>If you subscribe to the DeshBrief newsletter, we store the email address you provide and the date of consent in our publication database. The address is used for DeshBrief newsletter communications. At this stage, the website collects and stores subscription requests; newsletter emails are not sent until an email delivery service is configured. You can unsubscribe using the link in a DeshBrief newsletter email or contact us through the Contact page.</p><h2>Article comments</h2><p>If you submit a comment, we collect the name, email address and comment text you provide. Comments are held for editorial moderation before publication. Your email address is kept private and is not displayed with the public comment. We may retain submitted comments and associated details to operate the discussion feature, prevent abuse and meet legal obligations.</p><h2>Advertising</h2><p>DeshBrief may display advertisements. If Google AdSense or another advertising provider is enabled, that provider may process device, browser and usage information to deliver and measure advertising. Advertising will only be activated after the site operator configures an advertising account and its required settings. Please consult the advertising provider's privacy information for details of its processing.</p><h2>How information is used</h2><p>Information may be used to operate the publication, respond to enquiries, maintain security and improve the site. If additional third-party services are enabled, this policy should be updated to identify those providers and explain the data they process.</p><h2>Data retention and your choices</h2><p>Contact messages and technical logs may be retained as needed for their stated purpose, security and legal obligations. You may contact us to ask about personal information you have submitted.</p><h2>Contact</h2><p>For privacy questions, use the Contact page on this website.</p></main><footer class="footer db-footer">
+<style>
+/* Shared masthead alignment and news-category navigation */
+.mast{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:clamp(12px,1.5vw,24px)!important;min-height:88px!important;
+  padding:16px max(20px,calc((100vw - 1240px)/2))!important;
+  flex-wrap:nowrap!important;box-sizing:border-box!important;
+}
+.mast>.logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast>.utility-clock{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:12px!important;margin-left:auto!important;flex:0 0 auto!important;
+  white-space:nowrap!important;color:#fff!important;font-size:12px!important;
+  line-height:1.35!important;font-variant-numeric:tabular-nums!important;
+}
+.mast>.utility-clock span{display:inline-block!important;white-space:nowrap!important}
+.mast>.utility-clock span+span{border-left:1px solid #555!important;padding-left:12px!important}
+.mast>.support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast>.tools{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(14px,1.8vw,26px)!important;width:100%!important;max-width:none!important;
+  padding:13px max(20px,calc((100vw - 1240px)/2))!important;
+  background:#191919!important;box-sizing:border-box!important;
+  overflow-x:auto!important;white-space:nowrap!important;
+}
+.nav a{display:inline-block!important;flex:0 0 auto!important;text-decoration:none!important}
+@media(max-width:900px){
+ .mast{gap:10px!important;padding:13px 16px!important;flex-wrap:wrap!important;min-height:0!important}
+ .mast>.logo{margin-right:auto!important}
+ .mast>.utility-clock{margin-left:0!important;order:3!important;width:100%!important;justify-content:flex-start!important}
+ .mast>.support-button{order:2!important}
+ .mast>.tools{order:4!important;margin-left:auto!important}
+ .nav{justify-content:flex-start!important;gap:20px!important;padding:12px 16px!important}
+}
+@media(max-width:560px){
+ .mast{column-gap:10px!important;row-gap:10px!important}
+ .mast>.logo{font-size:29px!important}
+ .mast>.utility-clock{font-size:12px!important}
+ .mast>.support-button{font-size:12px!important;padding:10px 12px!important}
+ .mast>.tools{width:100%!important;justify-content:flex-start!important;margin-left:0!important}
+ .nav{gap:18px!important;padding:12px 16px!important}
+ .nav a{font-size:13px!important}
+}
+</style></head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="utility-clock" role="group" aria-label="Current date and time"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><select aria-label="Language" class="header-language"><option selected>English</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header><main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Privacy Policy</h1><p><strong>Last updated: 3 December 2026</strong></p><p>This page describes the intended privacy practices for DeshBrief. The site operator should review and adapt this policy to match the services, analytics, advertising and contact tools actually enabled before public launch.</p><h2>Information we receive</h2><p>When you browse the site, the hosting provider may process technical information such as IP address, browser type, requested pages and server logs to operate and protect the service. If you contact us, we receive the information you choose to include in your message.</p><h2>Cookies and account access</h2><p>The public news pages do not require an account. The newsroom administration area uses a session cookie for authorized editors. Do not share newsroom login credentials. If advertising is enabled, advertising partners such as Google may use cookies or similar technologies to serve, measure and personalise ads, subject to your settings and applicable law.</p><h2>Weather and external services</h2><p>The Weather page requests location forecasts from Open-Meteo when you search for a city. The city name and coordinates are sent to that service to retrieve weather data. The site does not need your device's precise location for this search.</p><h2>Newsletter subscriptions</h2><p>If you subscribe to the DeshBrief newsletter, we store the email address you provide and the date of consent in our publication database. The address is used for DeshBrief newsletter communications. At this stage, the website collects and stores subscription requests; newsletter emails are not sent until an email delivery service is configured. You can unsubscribe using the link in a DeshBrief newsletter email or contact us through the Contact page.</p><h2>Article comments</h2><p>If you submit a comment, we collect the name, email address and comment text you provide. Comments are held for editorial moderation before publication. Your email address is kept private and is not displayed with the public comment. We may retain submitted comments and associated details to operate the discussion feature, prevent abuse and meet legal obligations.</p><h2>Advertising</h2><p>DeshBrief may display advertisements. If Google AdSense or another advertising provider is enabled, that provider may process device, browser and usage information to deliver and measure advertising. Advertising will only be activated after the site operator configures an advertising account and its required settings. Please consult the advertising provider's privacy information for details of its processing.</p><h2>How information is used</h2><p>Information may be used to operate the publication, respond to enquiries, maintain security and improve the site. If additional third-party services are enabled, this policy should be updated to identify those providers and explain the data they process.</p><h2>Data retention and your choices</h2><p>Contact messages and technical logs may be retained as needed for their stated purpose, security and legal obligations. You may contact us to ask about personal information you have submitted.</p><h2>Contact</h2><p>For privacy questions, use the Contact page on this website.</p></main><footer class="footer db-footer">
   <div class="db-footer-top">
     <div class="db-footer-brand"><a class="logo" href="/">Desh<span>Brief</span></a><p class="db-footer-tagline">Independent journalism. Clear context. A wider view.</p></div>
-    <nav class="db-footer-group" aria-label="Explore DeshBrief">
-      <h3>Explore</h3><ul>
-        <li><a href="/">Home</a></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
-      </ul>
-    </nav>
+    <nav class="nav" aria-label="News categories">
+  <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+  <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+  <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+  <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
+  <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+</nav>
     <nav class="db-footer-group" aria-label="About DeshBrief">
       <h3>About DeshBrief</h3><ul>
         <li><a href="/about">About Us</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms.html">Terms &amp; Conditions</a></li>
