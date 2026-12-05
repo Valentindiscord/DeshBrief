@@ -83,6 +83,28 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 .support-button:hover{background:#b91f27;color:#fff!important}
 @media(max-width:560px){.utility-bar{padding:8px 12px}.utility-clock{gap:7px;font-size:11px}.utility-clock span+span{padding-left:7px}.support-button{padding:8px 11px;font-size:11px}}
 
+
+/* Corrected masthead: date/time and Support Us are INSIDE the black DeshBrief header */
+.mast{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:nowrap}
+.mast .utility-clock{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:#f3f3f3;font:12px/1.4 var(--db-system-font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mast .utility-clock span+span{border-left:1px solid #666;padding-left:10px}
+.mast .logo{flex:0 0 auto}
+.mast .support-button{margin-left:auto;flex:0 0 auto;background:#d92730;color:#fff!important;border:0;border-radius:3px;padding:10px 16px;font:700 12px var(--db-system-font);text-decoration:none;white-space:nowrap}
+.mast .support-button:hover{background:#b91f27}
+.mast .tools,.mast .article-tools{flex:0 0 auto}
+@media(max-width:700px){
+ .mast{padding:12px 14px!important;gap:10px;flex-wrap:wrap}
+ .mast .utility-clock{order:0;font-size:11px}
+ .mast .logo{order:1}
+ .mast .tools,.mast .article-tools{order:3;margin-left:auto}
+ .mast .support-button{order:2;margin-left:auto;padding:8px 10px;font-size:11px}
+}
+@media(max-width:420px){
+ .mast .utility-clock{width:100%;order:0}
+ .mast .logo{order:1}
+ .mast .support-button{order:2;margin-left:auto}
+ .mast .tools,.mast .article-tools{order:3}
+}
 </style>
 <script>
 (function(){
@@ -114,8 +136,8 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 })();
 </script>
 
-</head><body><div class="utility-bar" role="region" aria-label="DeshBrief date, time and support"><div class="utility-clock"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a></div>
-<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="article-tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
+</head><body>
+<header class="mast"><div class="utility-clock" aria-label="Current date and India time"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="logo" href="/">Desh<span>Brief</span></a><header class="mast"><div class="article-tools"><a href="/admin">NEWSROOM LOGIN</a></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a></header>
 <nav class="nav" aria-label="Main categories"><a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a><a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a><a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/category/health">Health</a><a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a></nav>
 <section class="market-watch" aria-label="Market Watch">
   <div class="market-inner">
