@@ -93,6 +93,22 @@ html[data-deshbrief-theme="dark"] .newsletter-form input{background:#20262e;colo
 
  .ad-slot{display:none;border:1px dashed #bbb;background:#fafafa;color:#777;text-align:center;padding:18px;margin:18px auto;font:11px Arial;max-width:100%;min-height:70px}
 .social-links a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}.social-icon-label{display:inline-flex;align-items:center;gap:7px}.social-icon-label svg{width:20px;height:20px;display:block}.social-links a:hover{opacity:.75}
+
+/* DeshBrief typography: Apple-inspired system font stack */
+:root {
+  --db-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+html, body, button, input, select, textarea, option {
+  font-family: var(--db-font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body { letter-spacing: -0.01em; }
+h1, h2, h3, h4, h5, h6, .title, .logo {
+  font-family: var(--db-font) !important;
+  letter-spacing: -0.035em;
+}
+button, input, select, textarea { letter-spacing: inherit; }
 </style>
 <script>
 (function(){

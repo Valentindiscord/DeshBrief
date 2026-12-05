@@ -39,6 +39,22 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
 @media(max-width:600px){#deshbrief-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
 
 .social-links a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}.social-icon-label{display:inline-flex;align-items:center;gap:7px}.social-icon-label svg{width:20px;height:20px;display:block}.social-links a:hover{opacity:.75}
+
+/* DeshBrief typography: Apple-inspired system font stack */
+:root {
+  --db-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+html, body, button, input, select, textarea, option {
+  font-family: var(--db-font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body { letter-spacing: -0.01em; }
+h1, h2, h3, h4, h5, h6, .title, .logo {
+  font-family: var(--db-font) !important;
+  letter-spacing: -0.035em;
+}
+button, input, select, textarea { letter-spacing: inherit; }
 </style>
 <script>
 (function(){

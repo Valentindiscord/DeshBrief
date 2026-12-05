@@ -40,6 +40,22 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
 #deshbrief-theme-toggle:focus-visible{outline:3px solid #d92730;outline-offset:3px}
 @media(max-width:600px){#deshbrief-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
 
+
+/* DeshBrief typography: Apple-inspired system font stack */
+:root {
+  --db-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+html, body, button, input, select, textarea, option {
+  font-family: var(--db-font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body { letter-spacing: -0.01em; }
+h1, h2, h3, h4, h5, h6, .title, .logo {
+  font-family: var(--db-font) !important;
+  letter-spacing: -0.035em;
+}
+button, input, select, textarea { letter-spacing: inherit; }
 </style>
 <script>
 (function(){

@@ -61,6 +61,22 @@ html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;bor
 html[data-deshbrief-theme="dark"] .market-source,html[data-deshbrief-theme="dark"] .market-disclaimer,html[data-deshbrief-theme="dark"] .market-fallback{color:#aeb7c2!important}
 @media(max-width:600px){.mast .logo{font-size:26px}.nav a{padding:14px 11px}.market-watch{padding:14px 13px 11px}.market-heading h2{font-size:16px}.market-source{font-size:9px}.title{font-size:32px}}
 .social-links a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}.social-icon-label{display:inline-flex;align-items:center;gap:7px}.social-icon-label svg{width:20px;height:20px;display:block}.social-links a:hover{opacity:.75}
+
+/* DeshBrief typography: Apple-inspired system font stack */
+:root {
+  --db-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+html, body, button, input, select, textarea, option {
+  font-family: var(--db-font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body { letter-spacing: -0.01em; }
+h1, h2, h3, h4, h5, h6, .title, .logo {
+  font-family: var(--db-font) !important;
+  letter-spacing: -0.035em;
+}
+button, input, select, textarea { letter-spacing: inherit; }
 </style>
 <script>
 (function(){
