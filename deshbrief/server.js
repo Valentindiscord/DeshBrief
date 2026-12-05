@@ -619,7 +619,48 @@ app.get('/newsletter/unsubscribe',async(req,res)=>{
 });
 
 app.get('/admin',(_req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
-app.get('/article/:slug',(_req,res)=>res.sendFile(path.join(__dirname,'public','article.html')));
+app.get('/article/:slug',async(req,res)=>{
+  const fs=require('fs');
+  const sendReader=async(article)=>{
+    try {
+      let page=await fs.promises.readFile(path.join(__dirname,'public','article.html'),'utf8');
+      const escapeAttr=value=>String(value??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const title=article?.title||'DeshBrief — Latest News and Updates';
+      const description=article?.summary||'Read the latest news and updates on DeshBrief.';
+      const canonical=`https://${req.get('host')}/article/${encodeURIComponent(req.params.slug)}`;
+      let imageUrl=String(article?.image_url||'').trim();
+      if(imageUrl && imageUrl.startsWith('/')) imageUrl=`https://${req.get('host')}${imageUrl}`;
+      const meta=[
+        `<link rel="canonical" href="${escapeAttr(canonical)}">`,
+        `<meta name="description" content="${escapeAttr(description)}">`,
+        `<meta property="og:type" content="article">`,
+        `<meta property="og:site_name" content="DeshBrief">`,
+        `<meta property="og:title" content="${escapeAttr(title)}">`,
+        `<meta property="og:description" content="${escapeAttr(description)}">`,
+        `<meta property="og:url" content="${escapeAttr(canonical)}">`,
+        imageUrl?`<meta property="og:image" content="${escapeAttr(imageUrl)}"><meta property="og:image:alt" content="${escapeAttr(title)}">`:'',
+        `<meta name="twitter:card" content="${imageUrl?'summary_large_image':'summary'}">`,
+        `<meta name="twitter:title" content="${escapeAttr(title)}">`,
+        `<meta name="twitter:description" content="${escapeAttr(description)}">`,
+        imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
+      ].filter(Boolean).join('\n');
+      page=page.replace('</head>',`${meta}\n</head>`);
+      res.set('Cache-Control','public, max-age=60');
+      res.type('html').send(page);
+    } catch(error) {
+      console.error('Article metadata rendering failed:',error.message);
+      res.sendFile(path.join(__dirname,'public','article.html'));
+    }
+  };
+  if(!pool) return sendReader(null);
+  try {
+    const {rows}=await pool.query("SELECT title,summary,image_url FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    return sendReader(rows[0]||null);
+  } catch(error) {
+    console.error('Article metadata lookup failed:',error.message);
+    return sendReader(null);
+  }
+});
 app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
 app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weather.html')));
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
