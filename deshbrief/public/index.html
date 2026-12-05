@@ -264,7 +264,14 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 .nav a:hover{color:#e3262e!important}
 @media(max-width:900px){.mast{min-height:76px!important;padding:13px 16px!important;gap:10px!important}.mast .logo{font-size:30px!important}.mast .mast-date{margin-left:4px!important;font-size:11px!important}.mast .support-button{font-size:12px!important;padding:10px 12px!important}.mast .tools,.mast .article-tools{margin-left:auto!important}.nav{justify-content:flex-start!important;padding:0 8px!important}.nav a{padding:14px 13px!important;font-size:11px!important}}
 @media(max-width:560px){.mast{flex-wrap:wrap!important;row-gap:8px!important}.mast .mast-date{margin-right:auto!important}.mast .support-button{margin-left:auto!important}.mast .tools,.mast .article-tools{margin-left:0!important}.nav a{padding:13px 12px!important;font-size:10px!important}}
-</style></head><body>
+</style>
+<style id="deshbrief-apple-system-fonts">
+/* Apple system typography with sensible fallbacks on Windows and Android */
+:root{--db-system-font:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:var(--db-system-font)!important}
+body *:not(svg):not(path){font-family:var(--db-system-font)!important}
+</style>
+</head><body>
 <header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
 <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
@@ -359,13 +366,11 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
     <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p></div>
 </footer>
 <script>
-const dateEl=document.getElementById('date');
-if(dateEl) dateEl.textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date()).toUpperCase();
-const yearEl=document.getElementById('year');
-if(yearEl) yearEl.textContent=new Date().getFullYear();
+document.getElementById('date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date()).toUpperCase();
+document.getElementById('year').textContent=new Date().getFullYear();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function load(){const el=document.getElementById('allArticles');try{const r=await fetch('/api/articles');const d=await r.json();if(!r.ok)throw Error();if(!d.articles?.length){el.innerHTML='<div class="empty">No published articles yet. New stories will appear here as soon as the newsroom publishes them.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)}</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleDateString()}</div></article>`).join('');}catch{el.innerHTML='<div class="empty">The news feed is temporarily unavailable. Please refresh in a moment.</div>';}}
-async function loadTrending(){const el=document.getElementById('trendingArticles');try{const r=await fetch('/api/articles/trending?limit=5');const d=await r.json();if(!r.ok)throw Error();if(!d.articles?.length){el.innerHTML='<div class="empty">Trending stories will appear here as readers discover articles.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)} · TRENDING</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${Number(a.views).toLocaleString()} reads · ${esc(a.author)}</div></article>`).join('');}catch{el.innerHTML='<div class="empty">Trending stories are temporarily unavailable.</div>';}}
+async function load(){const el=document.getElementById('allArticles');try{const r=await fetch('/api/articles');const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));if(!d.articles?.length){el.innerHTML='<div class="empty">No published articles yet. New stories will appear here as soon as the newsroom publishes them.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)}</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleDateString()}</div></article>`).join('');}catch(err){el.innerHTML='<div class="empty">The news feed could not load: '+esc(err.message||'Network or server error')+'. Please refresh or contact DeshBrief.</div>';}}
+async function loadTrending(){const el=document.getElementById('trendingArticles');try{const r=await fetch('/api/articles/trending?limit=5');const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));if(!d.articles?.length){el.innerHTML='<div class="empty">Trending stories will appear here as readers discover articles.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)} · TRENDING</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${Number(a.views).toLocaleString()} reads · ${esc(a.author)}</div></article>`).join('');}catch(err){el.innerHTML='<div class="empty">Trending stories could not load: '+esc(err.message||'Network or server error')+'.</div>';}}
 load();loadTrending();
 
 const newsletterForm=document.getElementById('newsletterForm');
