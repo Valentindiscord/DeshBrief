@@ -241,6 +241,89 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 @media(max-width:760px){.db-header-search{order:5;flex:1 1 100%;max-width:none;margin:10px 0 0}.db-header-search input{height:39px}.db-header-search button{height:39px}.db-latest-label{padding:0 12px;font-size:11px}.db-latest-track a{font-size:12px;padding:0 15px}}
 </style>
 
+
+<style id="deshbrief-footer-ticker-layout-fix">
+/* Social icons: fixed-size white glyphs in dark circular buttons */
+.db-footer-brand .db-social-links{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex-wrap:wrap!important;gap:12px!important;margin:18px 0 0!important;
+  width:auto!important;max-width:100%!important;
+}
+.db-footer-brand .db-social-links a{
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;flex:0 0 48px!important;
+  width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:48px!important;min-height:48px!important;max-height:48px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+  background:#1e1e1e!important;color:#fff!important;text-decoration:none!important;
+  line-height:1!important;overflow:hidden!important;
+}
+.db-footer-brand .db-social-links a:hover,
+.db-footer-brand .db-social-links a:focus-visible{
+  background:#d92730!important;color:#fff!important;outline:2px solid #fff!important;outline-offset:2px;
+}
+.db-footer-brand .db-social-links svg{
+  display:block!important;position:static!important;flex:0 0 21px!important;
+  width:21px!important;min-width:21px!important;max-width:21px!important;
+  height:21px!important;min-height:21px!important;max-height:21px!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  fill:currentColor!important;color:currentColor!important;
+}
+.db-footer-brand .db-social-links svg path{fill:currentColor!important}
+.db-footer-brand .db-social-links a[aria-label="X"] svg{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex-basis:22px!important}
+@media(max-width:760px){
+  .db-footer-brand .db-social-links{gap:10px!important;margin-top:16px!important}
+  .db-footer-brand .db-social-links a{flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+  .db-footer-brand .db-social-links svg{flex-basis:20px!important;width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important}
+}
+/* Latest ticker sits flush immediately after category navigation.
+   Its red label aligns with the navigation's left content gutter. */
+.nav + .db-latest-ticker{
+  display:flex!important;position:relative!important;clear:both!important;
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:0!important;box-sizing:border-box!important;
+  min-height:46px!important;align-items:stretch!important;
+  background:#080808!important;overflow:hidden!important;
+}
+.nav + .db-latest-ticker .db-latest-label{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;margin:0 0 0 max(12px,calc((100vw - 1240px)/2))!important;
+  min-height:46px!important;padding:0 18px!important;
+  background:#d92730!important;color:#fff!important;
+  font:700 13px/1 Arial,sans-serif!important;letter-spacing:.4px!important;
+  white-space:nowrap!important;box-sizing:border-box!important;
+}
+.nav + .db-latest-ticker .db-latest-window{
+  position:relative!important;display:flex!important;align-items:center!important;
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+}
+.nav + .db-latest-ticker .db-latest-track{
+  display:flex!important;align-items:center!important;width:max-content!important;
+  white-space:nowrap!important;animation:dbTickerMove 70s linear infinite!important;
+}
+.nav + .db-latest-ticker .db-latest-track a{
+  display:inline-flex!important;align-items:center!important;gap:11px!important;
+  padding:0 24px!important;color:#f2f2f2!important;text-decoration:none!important;
+  white-space:nowrap!important;font:600 13px/1.2 Arial,sans-serif!important;
+}
+.nav + .db-latest-ticker .db-latest-track a:before{
+  content:""!important;width:7px!important;height:7px!important;flex:0 0 7px!important;
+  border-radius:50%!important;background:#d92730!important;
+}
+.nav + .db-latest-ticker .db-latest-window:hover .db-latest-track,
+.nav + .db-latest-ticker .db-latest-window:focus-within .db-latest-track{animation-play-state:paused!important}
+@media(max-width:760px){
+  .nav + .db-latest-ticker{min-height:44px!important}
+  .nav + .db-latest-ticker .db-latest-label{
+    min-height:44px!important;margin-left:12px!important;padding:0 14px!important;
+  }
+  .nav + .db-latest-ticker .db-latest-track a{padding:0 16px!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav + .db-latest-ticker .db-latest-track{animation:none!important}
+}
+</style>
+
 </head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
 <form class="db-header-search" id="db-header-search" role="search" autocomplete="off">
   <input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2">
