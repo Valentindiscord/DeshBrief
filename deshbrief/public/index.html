@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="DeshBrief — independent journalism covering India, the world, sport, technology, business, health, politics and more.">
-<title>DeshBrief | Latest News, India & World</title>
+<meta name="description" content="DeshBrief brings you the latest India and world news, politics, business, sports, technology and health updates with independent reporting and clear analysis.">
+<title>DeshBrief News | Latest India, World & Breaking News</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--black:#080808;--red:#d92730;--ink:#171717;--muted:#686868;--line:#dedede;--wash:#f4f4f1}
@@ -175,6 +175,16 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
  .db-footer-socials{justify-content:flex-start!important;gap:20px!important}
 }
 
+
+/* Homepage SEO introduction: scoped styles for the single H1 */
+.home-intro{background:#fff;padding:15px 16px 10px}
+.home-intro-inner{max-width:1240px;margin:0 auto}
+.home-intro h1{font-size:22px;line-height:1.25;font-weight:800;margin:0 0 4px;color:#171717}
+.home-intro p{font-size:12px;line-height:1.5;color:#686868;margin:0}
+html[data-deshbrief-theme="dark"] .home-intro{background:#111418}
+html[data-deshbrief-theme="dark"] .home-intro h1{color:#e8eaed}
+html[data-deshbrief-theme="dark"] .home-intro p{color:#aeb4bc}
+@media(max-width:560px){.home-intro{padding:12px 13px 8px}.home-intro h1{font-size:19px}}
 </style>
 <script>
 (function(){
@@ -271,6 +281,8 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 html,body,button,input,select,textarea{font-family:var(--db-system-font)!important}
 body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head><body>
 <header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
@@ -282,6 +294,13 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 </nav>
 
 
+
+<section class="home-intro" aria-label="DeshBrief news coverage">
+  <div class="home-intro-inner">
+    <h1>Latest News from India and Around the World</h1>
+    <p>Independent reporting and updates on the stories that matter.</p>
+  </div>
+</section>
 
 <section class="market-watch" aria-label="Market Watch">
   <div class="market-inner">
