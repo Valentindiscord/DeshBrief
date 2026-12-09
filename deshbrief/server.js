@@ -922,6 +922,13 @@ app.get('/markets',(_req,res)=>res.sendFile(path.join(__dirname,'public','market
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
+// Friendly aliases for every reader-support and policy page used in the footer.
+app.get('/cookie-policy',(_req,res)=>res.sendFile(path.join(__dirname,'public','cookie-policy.html')));
+app.get('/terms',(_req,res)=>res.sendFile(path.join(__dirname,'public','terms.html')));
+app.get('/support',(_req,res)=>res.sendFile(path.join(__dirname,'public','support.html')));
+app.get('/pricing',(_req,res)=>res.sendFile(path.join(__dirname,'public','pricing.html')));
+app.get('/refund-policy',(_req,res)=>res.sendFile(path.join(__dirname,'public','refund-policy.html')));
+app.get('/sitemap',(_req,res)=>res.redirect(301,'/sitemap.xml'));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
