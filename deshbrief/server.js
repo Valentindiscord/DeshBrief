@@ -813,6 +813,7 @@ app.get('/article/:slug',async(req,res)=>{
       const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const escapeAttr=value=>escapeHtml(value);
       const plainText=value=>String(value??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/(?:p|div|h[1-6]|li|blockquote|section)>/gi,'\n\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'\"').replace(/&#39;/gi,"'").trim();
+      const blocksTextForFallback=blocks=>Array.isArray(blocks)?blocks.map(b=>b&&typeof b==='object'?(b.text||b.html||''):'').join(' '):'';
       const renderFallbackBody=article=>{
         const blocks=Array.isArray(article?.content_blocks)?article.content_blocks:[];
         const rendered=[];
@@ -828,8 +829,8 @@ app.get('/article/:slug',async(req,res)=>{
         if(!rendered.length){const text=plainText(article?.body||'');if(text) rendered.push(...text.split(/\n{2,}/).map(part=>part.trim()).filter(Boolean).map(part=>`<p>${escapeHtml(part).replace(/\n/g,'<br>')}</p>`));}
         return rendered.length?rendered.join(''):'<p class="db-article-content-unavailable">The article has been published, but its full story text is not available in the saved article record. Please contact the DeshBrief newsroom.</p>';
       };
-      const title=article?.title||'DeshBrief — Latest News and Updates';
-      const description=article?.summary||'Read the latest news and updates on DeshBrief.';
+      const title=article?.title||'Article temporarily unavailable | DeshBrief';
+      const description=article?.summary||'This DeshBrief article could not be loaded. Please try again shortly.';
       const canonical=`https://${req.get('host')}/article/${encodeURIComponent(req.params.slug)}`;
       let imageUrl=String(article?.image_url||'').trim();
       if(imageUrl && imageUrl.startsWith('/')) imageUrl=`https://${req.get('host')}${imageUrl}`;
@@ -849,12 +850,12 @@ app.get('/article/:slug',async(req,res)=>{
       ].filter(Boolean).join('\n');
       const articleJson=article?JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'):'';
       const bootstrap=articleJson?`<script id=\"db-article-bootstrap\" type=\"application/json\">${articleJson}</script>`:'';
-      if(article){
-        const fallback=`<p class=\"tag\">${escapeHtml(article.category||'News')}</p><h1 class=\"title\">${escapeHtml(article.title||'')}</h1><p class=\"meta\">${escapeHtml(article.author||'DeshBrief Editorial Desk')} · ${escapeHtml(article.published_at||article.created_at||'')}</p>${article.image_url&&/^https?:\/\//i.test(String(article.image_url))?`<img class=\"hero\" src=\"${escapeAttr(article.image_url)}\" alt=\"${escapeAttr(article.title||'')}\">`:''}${article.summary?`<p style=\"font:bold 19px/1.5 Arial\">${escapeHtml(article.summary)}</p>`:''}<div class=\"body\">${renderFallbackBody(article)}</div>`;
-        page=page.replace('<main class=\"wrap\" id=\"article\">Loading article…</main>',`<main class=\"wrap\" id=\"article\">${fallback}</main>`);
-      }
+      const words=[article?.summary||'',article?.body||'',blocksTextForFallback(article?.content_blocks)].join(' ').replace(/<[^>]*>/g,' ').match(/[\p{L}\p{N}]+/gu)||[];
+      const readMinutes=Math.max(1,Math.ceil(words.length/200));
+      const fallback=article?`<p class="tag">${escapeHtml(article.category||'News')}</p><h1 class="title">${escapeHtml(article.title||'')}</h1><div class="db-article-meta-actions"><div class="db-article-meta"><div class="db-article-byline"><strong>Author:</strong> ${escapeHtml(article.author||'DeshBrief Editorial Desk')} <span class="meta-sep">|</span> ${escapeHtml(article.category||'News')} <span class="meta-sep">|</span> ${escapeHtml(article.published_at||article.created_at||'')}</div><div class="db-read-time"><strong>Read Time:</strong> ${readMinutes} min read</div></div><div class="db-article-action-row"><a class="db-google-favorites" href="https://www.google.com/preferences/favorites?q=${encodeURIComponent('https://deshbriefnews.com')}" target="_blank" rel="noopener noreferrer"><span class="db-google-g">G</span> Add to favorites</a><a class="db-copy-article-link" href="https://wa.me/?text=${encodeURIComponent((article.title||'DeshBrief article')+' '+canonical)}" target="_blank" rel="noopener noreferrer">Share</a><button class="db-copy-article-link" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>this.textContent='Copied')">Copy link</button></div></div>${article.image_url&&/^https?:\/\//i.test(String(article.image_url))?`<img class="hero" src="${escapeAttr(article.image_url)}" alt="${escapeAttr(article.title||'')}">`:''}${article.summary?`<p class="article-summary">${escapeHtml(article.summary)}</p>`:''}<div id="articleContent" class="body">${renderFallbackBody(article)}</div>`:`<section class="db-article-load-error"><h1>Article temporarily unavailable</h1><p>We could not retrieve this story from the publishing database. Please refresh in a moment or return to the latest news.</p><a href="/">Return to DeshBrief homepage</a></section>`;
+      page=page.replace('<main class="wrap" id="article">Loading article…</main>',`<main class="wrap" id="article">${fallback}</main>`);
       page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
-      res.set('Cache-Control','public, max-age=60');
+      res.set('Cache-Control',article?'public, max-age=30':'no-store');
       res.type('html').send(page);
     } catch(error) {
       console.error('Article metadata rendering failed:',error.message);
