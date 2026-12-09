@@ -226,15 +226,15 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 
 <link rel="stylesheet" href="/deshbrief-header.css">
 </head><body><div class="db-site-header">
-  <div class="db-info-bar"><div class="db-info-inner">
-    <span class="db-calendar" aria-hidden="true">▦</span>
-    <span class="db-info-date" id="db-header-date">Loading date…</span>
-    <span class="db-info-divider" aria-hidden="true">|</span>
-    <span class="db-weather-icon" aria-hidden="true">🌤️</span>
-    <span class="db-info-weather" id="db-header-weather">New Delhi · Weather loading…</span>
-  </div></div>
   <header class="db-masthead">
     <a class="db-logo" href="/" aria-label="DeshBrief home">Desh<span>Brief</span></a>
+    <div class="db-info-inner" aria-label="Date and weather">
+      <span class="db-calendar" aria-hidden="true">▦</span>
+      <span class="db-info-date" id="db-header-date">Loading date…</span>
+      <span class="db-info-divider" aria-hidden="true">|</span>
+      <span class="db-weather-icon" aria-hidden="true">🌤️</span>
+      <span class="db-info-weather" id="db-header-weather">New Delhi · Weather loading…</span>
+    </div>
     <form class="db-header-search" action="/" method="get" role="search">
       <span class="db-search-icon" aria-hidden="true">⌕</span>
       <input type="search" name="q" placeholder="Search news, stocks, topics…" aria-label="Search news, stocks and topics">
