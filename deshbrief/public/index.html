@@ -725,6 +725,20 @@ main.wrap,
 }
 
 </style>
+<style id="db-home-layout-repair">
+/* Keep the latest ticker separate from the article sections and restore normal scrolling. */
+.db-info-bar + header.mast .mast-date,
+main.wrap > .date { display:none !important; }
+.trending-section, main.wrap, .newsletter-section, footer.db-footer {
+  display:block !important; position:relative !important; float:none !important;
+  clear:both !important; transform:none !important; visibility:visible !important;
+  opacity:1 !important;
+}
+.trending-section { margin:0 !important; }
+main.wrap { max-width:1240px !important; margin:0 auto !important; }
+#trendingArticles, #allArticles { display:grid !important; }
+@media(max-width:560px) { #trendingArticles, #allArticles { grid-template-columns:1fr !important; } }
+</style>
 </head><body>
 
 <div class="db-info-bar" role="region" aria-label="Date and New Delhi weather">
@@ -746,7 +760,7 @@ main.wrap,
 <span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
 <a class="active" href="/">Home</a>
-</div><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
 <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
@@ -755,11 +769,7 @@ main.wrap,
 <div class="db-latest-ticker" aria-label="Latest news">
   <div class="db-latest-label">LATEST</div>
   <div class="db-latest-window"><div class="db-latest-track" id="db-latest-track"><span class="db-search-empty">Loading latest headlines…</span></div></div>
-
-
-
-
-
+</div>
 
 <section class="trending-section"><div class="trending-inner"><div class="heading"><h2>Trending News</h2><span class="trending-note">Most-read stories · Last 7 days</span></div><div id="trendingArticles" class="articles"><div class="empty">Loading trending stories…</div></div></div></section>
 <main class="wrap"><div class="ad-slot" data-ad-position="home">Advertisement</div><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div><div class="heading"><h2>Latest news · All categories</h2><a href="/admin">PUBLISH A STORY ↗</a></div>
