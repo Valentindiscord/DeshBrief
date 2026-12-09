@@ -827,7 +827,7 @@ loadQuickRead();
 
 const tags=document.getElementById('articleTags');String(a.hashtags||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t.startsWith('#')?t:'#'+t;tags.appendChild(span)});
 const keywords=String(a.keywords||'').split(',').map(x=>x.trim()).filter(Boolean);if(keywords.length){const meta=document.createElement('meta');meta.name='keywords';meta.content=keywords.join(', ');document.head.appendChild(meta)}
-renderComments(a.slug);loadAds();
+try{if(typeof renderComments==='function')renderComments(a.slug);}catch(error){console.warn('Article comments enhancement unavailable:',error);}try{if(typeof loadAds==='function')loadAds();}catch(error){console.warn('Article ads enhancement unavailable:',error);} 
 const articleUrl=window.location.href;const shareText=(a.title||'DeshBrief article')+' - '+(a.summary||'');
 const setShare=(id,url)=>{const el=document.getElementById(id);if(el)el.href=url};
 setShare('dbShareX','https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(articleUrl));
