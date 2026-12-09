@@ -509,7 +509,46 @@ html,body{max-width:100%;overflow-x:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
 </style>
-<style id="db-compact-layout-fix">html,body{max-width:100%;overflow-x:hidden}.mast{min-height:72px!important;padding:12px max(18px,calc((100vw - 1240px)/2))!important;gap:clamp(10px,1.4vw,20px)!important}.mast .logo{font-size:clamp(27px,2.1vw,34px)!important}.nav{height:46px!important;min-height:46px!important;max-height:46px!important}.nav>a{min-height:46px!important;padding:0 clamp(10px,1.05vw,16px)!important;font-size:12px!important}.db-latest-ticker{height:44px!important;min-height:44px!important;max-width:1320px!important}.db-latest-label{font-size:14px!important}.db-latest-track a{font-size:12px!important}.db-tradingview-ticker{height:42px!important;min-height:42px!important;max-height:42px!important}.wrap{max-width:1240px!important;padding-top:22px!important;padding-bottom:42px!important}@media(max-width:760px){.mast{min-height:0!important;flex-wrap:wrap!important;padding:12px!important}.mast .logo{font-size:27px!important}.nav{justify-content:flex-start!important}.wrap{padding-left:15px!important;padding-right:15px!important}}</style>
+
+<style id="db-compact-unified-header">
+.db-info-bar{display:none!important}
+.mast{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:clamp(8px,1.1vw,16px)!important;min-height:78px!important;height:auto!important;max-height:none!important;padding:12px max(20px,calc((100vw - 1240px)/2))!important;overflow:visible!important}
+.mast .logo{flex:0 0 auto!important;white-space:nowrap!important;font-size:clamp(27px,2.1vw,34px)!important;line-height:1!important;letter-spacing:-1.8px!important}
+.mast .db-header-search{flex:1 1 420px!important;width:auto!important;max-width:520px!important;min-width:190px!important;height:44px!important;margin:0 4px!important}
+.mast .db-header-search input,.mast .db-header-search button{height:44px!important}
+.mast .mast-date{display:none!important}
+.db-mast-utility{display:flex!important;align-items:center!important;flex:0 1 auto!important;min-width:0!important;max-width:330px!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important}
+.db-mast-utility .db-info-inner{display:flex!important;align-items:center!important;gap:7px!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;white-space:nowrap!important;color:#fff!important;font:12px/1.3 Arial,sans-serif!important}
+.db-mast-utility .db-info-date,.db-mast-utility .db-info-time,.db-mast-utility .db-info-weather{min-height:0!important;color:#fff!important;font-size:12px!important}
+.db-mast-utility .db-info-separator{color:#aeb4bd!important}
+.mast .support-button{flex:0 0 auto!important;white-space:nowrap!important;padding:11px 14px!important;font-size:12px!important}
+.mast .tools,.mast .article-tools{flex:0 0 auto!important;margin:0!important}
+.nav{display:flex!important;align-items:stretch!important;justify-content:center!important;height:48px!important;min-height:48px!important;max-height:48px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}
+.nav>a{display:flex!important;align-items:center!important;justify-content:center!important;min-height:48px!important;height:48px!important;padding:0 clamp(12px,1.5vw,22px)!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important}
+.db-latest-ticker{height:46px!important;min-height:46px!important;max-height:46px!important;margin:8px auto 0!important;width:min(1240px,calc(100% - 32px))!important;border-radius:9px!important;overflow:hidden!important}
+.db-latest-label{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 112px!important;font-size:16px!important}
+.db-latest-window{min-width:0!important;overflow:hidden!important}
+.db-tradingview-ticker{height:44px!important;min-height:44px!important;overflow:hidden!important}
+.weather-main{max-width:1180px!important;margin:0 auto!important;padding:24px 20px 56px!important}
+.weather-heading .title{font-size:clamp(26px,2.4vw,34px)!important;line-height:1.15!important}
+.weather-main .crumb,.weather-main .weather-kicker{font-size:11px!important}
+@media(max-width:1100px){
+ .mast{flex-wrap:wrap!important;min-height:0!important;padding:12px 18px!important}
+ .mast .db-header-search{order:3!important;flex:1 1 100%!important;max-width:none!important;margin:2px 0!important}
+ .db-mast-utility{margin-left:auto!important;max-width:48vw!important}
+ .mast .support-button{margin-left:auto!important}
+}
+@media(max-width:650px){
+ .mast{gap:9px!important;padding:10px 12px!important}
+ .mast .logo{font-size:27px!important}
+ .db-mast-utility{order:4!important;flex:1 1 100%!important;max-width:100%!important}
+ .mast .support-button{padding:9px 10px!important;font-size:11px!important}
+ .mast .tools a,.mast .article-tools a{font-size:10px!important;padding:8px!important}
+ .nav{justify-content:flex-start!important}
+ .nav>a{padding:0 13px!important;font-size:11px!important}
+ .db-latest-ticker{width:calc(100% - 16px)!important;margin-top:7px!important}
+}
+</style>
 </head>
 <body>
 
@@ -534,7 +573,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 <a href="/">Home</a>
 </div><a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
@@ -735,5 +774,24 @@ html,body{max-width:100%;overflow-x:hidden!important}
 })();
 </script>
 
+
+<script id="db-compact-header-relocation">
+(function(){
+  const mast=document.querySelector('.mast');
+  const info=document.querySelector('.db-info-inner');
+  const infoBar=info&&info.closest('.db-info-bar');
+  if(mast&&info){
+    const utility=document.createElement('div');
+    utility.className='db-mast-utility';
+    utility.appendChild(info);
+    const search=mast.querySelector('.db-header-search');
+    if(search) search.insertAdjacentElement('afterend',utility);
+    else mast.appendChild(utility);
+  }
+  if(infoBar) infoBar.remove();
+  const oldDate=mast&&mast.querySelector('.mast-date');
+  if(oldDate) oldDate.remove();
+})();
+</script>
 </body>
 </html>
