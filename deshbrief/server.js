@@ -644,7 +644,8 @@ app.get('/article/:slug',async(req,res)=>{
         `<meta name="twitter:description" content="${escapeAttr(description)}">`,
         imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
       ].filter(Boolean).join('\n');
-      page=page.replace('</head>',`${meta}\n</head>`);
+      const bootstrap = article ? `<script id="db-article-bootstrap" type="application/json">${JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')}</script>` : '';
+      page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
     } catch(error) {
@@ -654,7 +655,7 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    const {rows}=await pool.query("SELECT title,summary,image_url FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    const {rows}=await pool.query("SELECT * FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
     return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
@@ -666,6 +667,11 @@ app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weathe
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
+app.get(['/terms','/terms-and-conditions'],(_req,res)=>res.sendFile(path.join(__dirname,'public','terms.html')));
+app.get(['/refund','/refund-policy'],(_req,res)=>res.sendFile(path.join(__dirname,'public','refund-policy.html')));
+app.get(['/cookie-policy','/cookies'],(_req,res)=>res.sendFile(path.join(__dirname,'public','cookie-policy.html')));
+app.get(['/support','/reader-support'],(_req,res)=>res.sendFile(path.join(__dirname,'public','support.html')));
+app.get('/pricing',(_req,res)=>res.sendFile(path.join(__dirname,'public','pricing.html')));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
