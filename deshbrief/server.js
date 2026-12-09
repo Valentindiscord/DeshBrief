@@ -481,109 +481,42 @@ async function eodhdRequest(endpoint, params={}) {
   }
   return data;
 }
-function marketNumber(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)?n:null;}
+function marketNumber(value){const n=Number(value);return Number.isFinite(n)?n:null;}
 function normalizeMarketQuote(q, fallback={}) {
   if(!q || typeof q!=='object') return null;
   const price=marketNumber(q.close??q.price??q.adjusted_close);
   if(price===null) return null;
-  const change=marketNumber(q.change??q.refund_1d??q.change_1d);
-  const changePct=marketNumber(q.change_p??q.refund_1d_p??q.change_pct??q.changePercent);
+  const change=marketNumber(q.change??q.refund_1d);
+  const changePct=marketNumber(q.change_p??q.refund_1d_p);
   return {symbol:q.code&&q.exchange?`${q.code}.${q.exchange}`:(q.code||fallback.symbol||''),name:q.name||fallback.name||q.code||fallback.symbol||'Instrument',price,change,changePct,volume:marketNumber(q.volume??q.avgvol_1d),currency:q.currency_symbol||q.currency||'INR',asOf:q.timestamp||q.date||q.last_day_data_date||null,source:'EODHD'};
 }
-const YAHOO_INDEX_SYMBOLS = {
-  'NIFTY.INDX':'^NSEI','SENSEX.INDX':'^BSESN','GSPC.INDX':'^GSPC','NDX.INDX':'^NDX','DJI.INDX':'^DJI'
-};
-function yahooSymbol(symbol) {
-  const upper=String(symbol||'').toUpperCase();
-  if(YAHOO_INDEX_SYMBOLS[upper]) return YAHOO_INDEX_SYMBOLS[upper];
-  if(upper.endsWith('.NSE')) return upper.replace(/\.NSE$/i,'.NS');
-  if(upper.endsWith('.BSE')) return upper.replace(/\.BSE$/i,'.BO');
-  if(upper.endsWith('.US')) return upper.replace(/\.US$/i,'');
-  return upper;
-}
-async function yahooChart(symbol, range='5d', interval='1d') {
-  const ticker=yahooSymbol(symbol);
-  const url=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}&events=div%2Csplits`;
-  const response=await fetch(url,{headers:{'Accept':'application/json','User-Agent':'Mozilla/5.0 (compatible; DeshBriefMarkets/1.0)'},signal:AbortSignal.timeout(12000)});
-  const payload=await response.json().catch(()=>null);
-  if(!response.ok) throw new Error(`Yahoo Finance returned HTTP ${response.status}`);
-  const result=payload?.chart?.result?.[0];
-  if(!result) throw new Error(payload?.chart?.error?.description||'No Yahoo Finance chart data for this symbol.');
-  return result;
-}
-async function getYahooQuote(symbol, fallback={}) {
-  const result=await yahooChart(symbol,'5d','1d');
-  const quote=result.indicators?.quote?.[0]||{};
-  const closes=Array.isArray(quote.close)?quote.close.filter(v=>v!==null&&Number.isFinite(Number(v))).map(Number):[];
-  const price=marketNumber(result.meta?.regularMarketPrice)??closes.at(-1)??null;
-  if(price===null) throw new Error('Yahoo Finance returned no usable closing price.');
-  const prior=(closes.length>1?closes.at(-2):null)??marketNumber(result.meta?.chartPreviousClose??result.meta?.previousClose);
-  const change=prior===null?null:price-prior;
-  const changePct=prior===null||!prior?null:(change/prior)*100;
-  const timestamps=Array.isArray(result.timestamp)?result.timestamp:[];
-  const volumes=Array.isArray(quote.volume)?quote.volume:[];
-  const lastTimestamp=timestamps.at(-1);
-  return {symbol,name:fallback.name||result.meta?.longName||result.meta?.shortName||symbol,price,change,changePct,volume:marketNumber(volumes.at(-1)),currency:result.meta?.currency||'INR',asOf:lastTimestamp?new Date(lastTimestamp*1000).toISOString().slice(0,10):null,source:'Yahoo Finance',delayed:true};
-}
 async function getMarketQuote(symbol, fallback={}) {
-  if(process.env.EODHD_API_TOKEN) {
-    try { const data=await eodhdRequest(`real-time/${encodeURIComponent(symbol)}`); const quote=normalizeMarketQuote(data,fallback); if(quote) return quote; }
-    catch(error) { /* Try EODHD daily history, then the secondary public quote source. */ }
-    try {
-      const from=new Date(Date.now()-10*86400000).toISOString().slice(0,10);
-      const rows=await eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from,period:'d'});
-      if(Array.isArray(rows)&&rows.length){const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null;const close=marketNumber(last.adjusted_close??last.close);const prior=prev?marketNumber(prev.adjusted_close??prev.close):null;if(close!==null)return {symbol,name:fallback.name||symbol,price:close,change:prior===null?null:close-prior,changePct:prior===null||!prior?null:((close-prior)/prior)*100,volume:marketNumber(last.volume),currency:'INR',asOf:last.date||null,source:'EODHD',delayed:true};}
-    } catch(error) { /* Secondary source below. */ }
-  }
-  try { return await getYahooQuote(symbol,fallback); }
-  catch(error) { return {unavailable:true,symbol,name:fallback.name||symbol,error:error.message}; }
+  try { const data=await eodhdRequest(`real-time/${encodeURIComponent(symbol)}`); const quote=normalizeMarketQuote(data,fallback); if(quote) return quote; }
+  catch(error) { /* Fall back to the latest completed daily bar below. */ }
+  try {
+    const from=new Date(Date.now()-10*86400000).toISOString().slice(0,10);
+    const rows=await eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from,period:'d'});
+    if(Array.isArray(rows)&&rows.length){const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null;const close=marketNumber(last.adjusted_close??last.close);const prior=prev?marketNumber(prev.adjusted_close??prev.close):null;if(close!==null)return {symbol,name:fallback.name||symbol,price:close,change:prior===null?null:close-prior,changePct:prior===null||!prior?null:((close-prior)/prior)*100,volume:marketNumber(last.volume),currency:'INR',asOf:last.date||null,source:'EODHD',delayed:true};}
+  } catch(error) { return {unavailable:true,symbol,name:fallback.name||symbol,error:error.message}; }
+  return {unavailable:true,symbol,name:fallback.name||symbol,error:'No quote or daily history is available for this symbol.'};
 }
-async function getYahooUniverseQuotes() {
-  const results=[];
-  // Keep requests modest to avoid hammering the secondary public endpoint.
-  for(let i=0;i<MARKET_UNIVERSE.length;i+=5) {
-    const batch=await Promise.all(MARKET_UNIVERSE.slice(i,i+5).map(async item=>{
-      try { const q=await getYahooQuote(item.symbol,item); return {...q,sector:item.sector}; }
-      catch(error) { return null; }
-    }));
-    results.push(...batch.filter(Boolean));
-  }
-  return results;
-}
-async function getYahooMonthlySeries(symbol) {
-  const result=await yahooChart(symbol,'1y','1mo');
-  const closes=result.indicators?.quote?.[0]?.close||[];
-  const timestamps=result.timestamp||[];
-  const values=[];
-  for(let i=0;i<Math.min(closes.length,timestamps.length);i++) {
-    const close=marketNumber(closes[i]); if(close===null) continue;
-    const previous=values.length?values[values.length-1].close:null;
-    values.push({date:new Date(timestamps[i]*1000).toISOString().slice(0,7),close,returnPct:previous===null||!previous?null:((close/previous)-1)*100});
-  }
-  return values;
-}
-app.get('/api/markets/config',(_req,res)=>res.json({configured:!!process.env.EODHD_API_TOKEN,provider:process.env.EODHD_API_TOKEN?'EODHD + Yahoo Finance fallback':'Yahoo Finance fallback',currency:'INR',refreshSeconds:300,coverageNote:'Quotes may be delayed. EODHD coverage depends on your subscription; Yahoo Finance is used as a secondary source when an EODHD instrument is unavailable.'}));
+app.get('/api/markets/config',(_req,res)=>res.json({configured:!!process.env.EODHD_API_TOKEN,provider:'EODHD',currency:'INR',refreshSeconds:300,coverageNote:'Market data availability, delay and exchange coverage depend on your EODHD subscription and instrument entitlements.'}));
 app.get('/api/markets/overview',rateLimit({windowMs:60*1000,max:30}),async(_req,res)=>{
   try {
-    const data=await marketCached('overview-v2',5*60*1000,async()=>{
+    const data=await marketCached('overview-v1',5*60*1000,async()=>{
       const indexResults=await Promise.all(MARKET_INDICES.map(x=>getMarketQuote(x.symbol,x)));
       let screener=[];
-      if(process.env.EODHD_API_TOKEN) {
-        try { const raw=await eodhdRequest('screener',{filters:[['exchange','=','NSE']],sort:'market_capitalization.desc',limit:100,offset:0}); screener=Array.isArray(raw?.data)?raw.data:(Array.isArray(raw)?raw:[]); }
-        catch(error){ console.warn('EODHD NSE screener unavailable; using secondary quote universe:',error.message); }
-      }
-      let stocks=screener.map(x=>normalizeMarketQuote(x,{name:x.name,symbol:x.code+'.'+(x.exchange||'NSE')})).filter(Boolean).map((q,i)=>({...q,sector:screener[i]?.sector||'Other',industry:screener[i]?.industry||''}));
-      // EODHD's screener may be excluded from a plan or return no NSE coverage.
-      // Use a defined NSE large-cap universe with actual secondary-source quotes, never static prices.
-      if(!stocks.length) stocks=await getYahooUniverseQuotes();
+      try { const raw=await eodhdRequest('screener',{filters:[['exchange','=','nse']],sort:'market_capitalization.desc',limit:100,offset:0}); screener=Array.isArray(raw?.data)?raw.data:(Array.isArray(raw)?raw:[]); }
+      catch(error){ console.warn('EODHD NSE screener unavailable:',error.message); }
+      const stocks=screener.map(x=>normalizeMarketQuote(x,{name:x.name,symbol:x.code+'.'+(x.exchange||'NSE')})).filter(Boolean).map((q,i)=>({...q,sector:screener[i]?.sector||'Other',industry:screener[i]?.industry||''}));
       const gainers=[...stocks].filter(x=>x.changePct!==null).sort((a,b)=>b.changePct-a.changePct).slice(0,10);
       const losers=[...stocks].filter(x=>x.changePct!==null).sort((a,b)=>a.changePct-b.changePct).slice(0,10);
       const mostActive=[...stocks].filter(x=>x.volume!==null).sort((a,b)=>b.volume-a.volume).slice(0,10);
       const sectorsMap=new Map(); stocks.forEach(x=>{const key=x.sector||'Other';const v=sectorsMap.get(key)||{sector:key,total:0,count:0};if(x.changePct!==null){v.total+=x.changePct;v.count++;}sectorsMap.set(key,v);});
       const sectors=[...sectorsMap.values()].filter(x=>x.count).map(x=>({sector:x.sector,changePct:x.total/x.count,stocks:x.count})).sort((a,b)=>b.changePct-a.changePct);
-      const sources=[...new Set([...indexResults,...stocks].map(x=>x?.source).filter(Boolean))];
-      return {indices:indexResults.filter(x=>x&&!x.unavailable).map(x=>({...x,region:MARKET_INDICES.find(i=>i.symbol===x.symbol)?.region||'Global'})),indexUnavailable:indexResults.filter(x=>x?.unavailable),gainers,losers,mostActive,sectors,universeCount:stocks.length,deliveryAvailable:false,sources,source:sources.join(' + ')||'Market data providers',updatedAt:new Date().toISOString(),dataDate:stocks[0]?.asOf||null};
+      return {indices:indexResults.filter(x=>x&&!x.unavailable).map((x)=>({...x,region:MARKET_INDICES.find(i=>i.symbol===x.symbol)?.region||'Global'})),indexUnavailable:indexResults.filter(x=>x?.unavailable),gainers,losers,mostActive,sectors,universeCount:stocks.length,deliveryAvailable:false,updatedAt:new Date().toISOString(),dataDate:stocks[0]?.asOf||null};
     });
+    if(!process.env.EODHD_API_TOKEN) return res.status(503).json({error:'Market data API is not configured. Add EODHD_API_TOKEN in Render.',provider:'EODHD'});
     res.set('Cache-Control','public, max-age=60, stale-while-revalidate=240').json(data);
   } catch(error){console.error('Markets overview failed:',error.message);res.status(error.status||502).json({error:error.message||'Market data is temporarily unavailable.'});}
 });
@@ -591,14 +524,9 @@ app.get('/api/markets/search',rateLimit({windowMs:60*1000,max:30}),async(req,res
   const q=String(req.query.q||'').trim().slice(0,60);
   if(q.length<2) return res.json({results:[]});
   try {
-    let rows=[];
-    if(process.env.EODHD_API_TOKEN) {
-      try { const data=await marketCached('search:'+q.toLowerCase(),10*60*1000,()=>eodhdRequest(`search/${encodeURIComponent(q)}`,{limit:12})); rows=Array.isArray(data)?data:[]; }
-      catch(error) { console.warn('EODHD stock search unavailable:',error.message); }
-    }
-    let results=rows.filter(x=>String(x.exchange||x.Exchange||'').toUpperCase()==='NSE').slice(0,10).map(x=>({symbol:`${x.Code||x.code}.NSE`,name:x.Name||x.name||x.Code||x.code,exchange:x.Exchange||x.exchange,currency:x.Currency||x.currency||'INR',type:x.Type||x.type||'Equity'}));
-    if(!results.length) results=MARKET_UNIVERSE.filter(x=>(x.name+' '+x.symbol).toLowerCase().includes(q.toLowerCase())).slice(0,10).map(x=>({symbol:x.symbol,name:x.name,exchange:'NSE',currency:'INR',type:'Equity'}));
-    res.json({results});
+    const data=await marketCached('search:'+q.toLowerCase(),10*60*1000,()=>eodhdRequest(`search/${encodeURIComponent(q)}`,{limit:12}));
+    const rows=Array.isArray(data)?data:[];
+    res.json({results:rows.filter(x=>String(x.exchange||'').toUpperCase()==='NSE').slice(0,10).map(x=>({symbol:`${x.Code||x.code}.NSE`,name:x.Name||x.name||x.Code||x.code,exchange:x.Exchange||x.exchange,currency:x.Currency||x.currency||'INR',type:x.Type||x.type||'Equity'}))});
   } catch(error){res.status(error.status||502).json({error:error.message});}
 });
 app.get('/api/markets/watchlist',rateLimit({windowMs:60*1000,max:30}),async(req,res)=>{
@@ -610,45 +538,25 @@ app.get('/api/markets/watchlist',rateLimit({windowMs:60*1000,max:30}),async(req,
   } catch(error){res.status(error.status||502).json({error:error.message});}
 });
 app.get('/api/markets/ipos',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
-  try {
-    if(!process.env.EODHD_API_TOKEN) return res.json({items:[],message:'IPO calendar requires an EODHD plan with calendar access.'});
-    const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
-    const raw=await marketCached('ipos:'+today,30*60*1000,()=>eodhdRequest('calendar/ipos',{from:today,to:later}));
-    const rows=Array.isArray(raw)?raw:(raw?.ipos||raw?.data||[]);
-    const items=rows.filter(x=>/NSE|BSE|India/i.test(String(x.exchange||x.exchange_short_name||x.country||''))).map(x=>({code:x.code||x.symbol||'',name:x.name||x.company||x.code||'IPO',exchange:x.exchange||x.exchange_short_name||'India',startDate:x.start_date||x.startDate||x.open_date||'',endDate:x.end_date||x.endDate||x.close_date||'',listingDate:x.listing_date||x.listingDate||'',price:x.offer_price??x.price_from??null}));
-    res.json({items,source:'EODHD'});
+  try { const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
+    const rows=await marketCached('ipos:'+today,30*60*1000,()=>eodhdRequest('calendar/ipos',{from:today,to:later}));
+    res.json({items:Array.isArray(rows)?rows:[]});
   } catch(error){res.status(error.status||502).json({error:error.message});}
 });
 app.get('/api/markets/corporate-actions',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
-  try {
-    if(!process.env.EODHD_API_TOKEN) return res.json({dividends:[],splits:[],message:'Corporate-action calendars require an EODHD plan with calendar access.'});
-    const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
-    const [dividendRaw,splitRaw]=await Promise.all([
-      marketCached('dividends:'+today,30*60*1000,()=>eodhdRequest('calendar/dividends',{'filter[date_from]':today,'filter[date_to]':later,'page[limit]':100})),
+  try { const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
+    const [dividends,splits]=await Promise.all([
+      marketCached('dividends:'+today,30*60*1000,()=>eodhdRequest('calendar/dividends',{from:today,to:later})),
       marketCached('splits:'+today,30*60*1000,()=>eodhdRequest('calendar/splits',{from:today,to:later}))
     ]);
-    const dividendRows=Array.isArray(dividendRaw)?dividendRaw:(dividendRaw?.data||dividendRaw?.dividends||[]);
-    const splitRows=Array.isArray(splitRaw)?splitRaw:(splitRaw?.splits||splitRaw?.data||[]);
-    const dividends=dividendRows.map(x=>({symbol:x.symbol||x.code||'',name:x.name||x.company||x.symbol||x.code||'Company',date:x.date||x.ex_date||x.exDate||'',value:x.value??x.amount??null,currency:x.currency||''}));
-    const splits=splitRows.map(x=>({symbol:x.code||x.symbol||'',name:x.name||x.code||x.symbol||'Company',date:x.split_date||x.date||'',ratio:x.split||((x.old_shares&&x.new_shares)?`${x.old_shares}:${x.new_shares}`:null)}));
-    res.json({dividends,splits,source:'EODHD'});
+    res.json({dividends:Array.isArray(dividends)?dividends:[],splits:Array.isArray(splits)?splits:[]});
   } catch(error){res.status(error.status||502).json({error:error.message});}
 });
 app.get('/api/markets/monthly-returns',rateLimit({windowMs:60*1000,max:20}),async(req,res)=>{
   try {
     const symbols=String(req.query.symbols||'NIFTY.INDX,SENSEX.INDX').split(',').map(x=>x.trim()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(INDX|NSE|BSE|US)$/.test(x)).slice(0,8);
     const from=new Date();from.setMonth(from.getMonth()-12);const start=from.toISOString().slice(0,10),end=new Date().toISOString().slice(0,10);
-    const series=await Promise.all(symbols.map(async symbol=>{
-      if(process.env.EODHD_API_TOKEN) {
-        try {
-          const rows=await marketCached('monthly:'+symbol,30*60*1000,()=>eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from:start,to:end,period:'m'}));
-          const values=Array.isArray(rows)?rows:[];
-          if(values.length) return {symbol,source:'EODHD',values:values.map((r,i)=>({date:r.date,close:marketNumber(r.adjusted_close??r.close),returnPct:i?(((Number(r.adjusted_close??r.close)/Number(values[i-1].adjusted_close??values[i-1].close))-1)*100):null}))};
-        } catch(error) { /* Fall through to Yahoo chart history. */ }
-      }
-      try { return {symbol,source:'Yahoo Finance',values:await marketCached('yahoo-monthly:'+symbol,30*60*1000,()=>getYahooMonthlySeries(symbol))}; }
-      catch(error) { return {symbol,error:error.message,values:[]}; }
-    }));
+    const series=await Promise.all(symbols.map(async symbol=>{try{const rows=await marketCached('monthly:'+symbol,30*60*1000,()=>eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from:start,to:end,period:'m'}));const values=Array.isArray(rows)?rows:[];return {symbol,values:values.map((r,i)=>({date:r.date,close:marketNumber(r.adjusted_close??r.close),returnPct:i?(((Number(r.adjusted_close??r.close)/Number(values[i-1].adjusted_close??values[i-1].close))-1)*100):null}))};}catch(error){return {symbol,error:error.message,values:[]};}}));
     res.json({series});
   } catch(error){res.status(error.status||502).json({error:error.message});}
 });
@@ -922,7 +830,9 @@ app.get('/article/:slug',async(req,res)=>{
         `<meta name="twitter:description" content="${escapeAttr(description)}">`,
         imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
       ].filter(Boolean).join('\n');
-      page=page.replace('</head>',`${meta}\n</head>`);
+      const articleJson=article?JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'):'';
+      const bootstrap=articleJson?`<script id=\"db-article-bootstrap\" type=\"application/json\">${articleJson}</script>`:'';
+      page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
     } catch(error) {
@@ -932,7 +842,7 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    const {rows}=await pool.query("SELECT title,summary,image_url FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    const {rows}=await pool.query("SELECT * FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
     return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
