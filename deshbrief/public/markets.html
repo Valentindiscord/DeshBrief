@@ -227,6 +227,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
  .db-latest-ticker{width:calc(100% - 16px)!important;margin-top:7px!important}
 }
 </style>
+<link rel="stylesheet" href="/deshbrief-header.css">
 </head><body>
 
 <div class="db-info-bar" role="region" aria-label="Date and New Delhi weather">
@@ -239,16 +240,33 @@ html,body{max-width:100%;overflow-x:hidden!important}
     <span class="db-info-weather" id="db-info-weather">🌤️ New Delhi · Weather loading…</span>
   </div>
 </div>
-<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
-<form class="db-header-search" id="db-header-search" role="search" autocomplete="off"><input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2"><button type="submit" aria-label="Search">Search</button><div class="db-search-results" id="db-search-results" role="listbox" aria-label="Search results"></div></form>
-<a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
-<nav class="nav" aria-label="News categories">
-<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
-<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
-<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
-<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
-</nav>
+<div class="db-site-header">
+  <div class="db-info-bar"><div class="db-info-inner">
+    <span class="db-calendar" aria-hidden="true">▦</span>
+    <span class="db-info-date" id="db-header-date">Loading date…</span>
+    <span class="db-info-divider" aria-hidden="true">|</span>
+    <span class="db-weather-icon" aria-hidden="true">🌤️</span>
+    <span class="db-info-weather" id="db-header-weather">New Delhi · Weather loading…</span>
+  </div></div>
+  <header class="db-masthead">
+    <a class="db-logo" href="/" aria-label="DeshBrief home">Desh<span>Brief</span></a>
+    <form class="db-header-search" action="/" method="get" role="search">
+      <span class="db-search-icon" aria-hidden="true">⌕</span>
+      <input type="search" name="q" placeholder="Search news, stocks, topics…" aria-label="Search news, stocks and topics">
+      <button type="submit" aria-label="Search">⌕</button>
+    </form>
+    <a class="db-support-button" href="/contact?topic=support">Support Us <span aria-hidden="true">→</span></a>
+    <a class="db-login-button" href="/admin"><span aria-hidden="true">●</span> NEWSROOM LOGIN</a>
+  </header>
+  <nav class="db-nav" aria-label="News categories">
+    <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+    <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+    <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+    <a href="/markets.html">Markets</a><a href="/category/health">Health</a>
+    <a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+  </nav>
+  <section class="db-latest-ticker" aria-label="Latest news"><div class="db-latest-label">LATEST</div><div class="db-latest-window"><div class="db-latest-track" id="db-header-latest"><span>Loading latest headlines…</span></div></div></section>
+</div>
 <div class="db-latest-ticker" aria-label="Latest news"><div class="db-latest-label">LATEST</div><div class="db-latest-window"><div class="db-latest-track" id="db-latest-track"><span class="db-search-empty">Loading latest headlines…</span></div></div></div>
 <main class="page"><div class="eyebrow">DESHBRIEF FINANCIAL DESK</div><h1 class="page-title">Markets</h1><p class="intro">Indian and global market data, stock activity, sector trends, IPOs and corporate actions.</p>
 <div class="market-status" id="marketStatus"><span class="dot" id="statusDot"></span><strong id="statusText">Connecting to market data…</strong><span class="status-right" id="updatedAt">Provider: EODHD</span></div>
@@ -403,4 +421,5 @@ loadOverview();loadIPOs();loadActions();loadReturns();renderWatchlist();
   if(oldDate) oldDate.remove();
 })();
 </script>
+<script src="/deshbrief-header.js" defer></script>
 </body></html>

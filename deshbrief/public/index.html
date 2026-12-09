@@ -280,15 +280,35 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 @media(max-width:760px){.db-social-links{margin-top:14px;gap:10px}.db-social-links a{width:44px;height:44px}.db-social-links svg{width:20px;height:20px}}
 </style>
 
+<link rel="stylesheet" href="/deshbrief-header.css">
 </head><body>
-<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
-<nav class="nav" aria-label="News categories">
-<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
-<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
-<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
-<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
-</nav>
+<div class="db-site-header">
+  <div class="db-info-bar"><div class="db-info-inner">
+    <span class="db-calendar" aria-hidden="true">▦</span>
+    <span class="db-info-date" id="db-header-date">Loading date…</span>
+    <span class="db-info-divider" aria-hidden="true">|</span>
+    <span class="db-weather-icon" aria-hidden="true">🌤️</span>
+    <span class="db-info-weather" id="db-header-weather">New Delhi · Weather loading…</span>
+  </div></div>
+  <header class="db-masthead">
+    <a class="db-logo" href="/" aria-label="DeshBrief home">Desh<span>Brief</span></a>
+    <form class="db-header-search" action="/" method="get" role="search">
+      <span class="db-search-icon" aria-hidden="true">⌕</span>
+      <input type="search" name="q" placeholder="Search news, stocks, topics…" aria-label="Search news, stocks and topics">
+      <button type="submit" aria-label="Search">⌕</button>
+    </form>
+    <a class="db-support-button" href="/contact?topic=support">Support Us <span aria-hidden="true">→</span></a>
+    <a class="db-login-button" href="/admin"><span aria-hidden="true">●</span> NEWSROOM LOGIN</a>
+  </header>
+  <nav class="db-nav" aria-label="News categories">
+    <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+    <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+    <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+    <a href="/markets.html">Markets</a><a href="/category/health">Health</a>
+    <a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+  </nav>
+  <section class="db-latest-ticker" aria-label="Latest news"><div class="db-latest-label">LATEST</div><div class="db-latest-window"><div class="db-latest-track" id="db-header-latest"><span>Loading latest headlines…</span></div></div></section>
+</div>
 
 
 
@@ -390,8 +410,8 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 document.getElementById('date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date()).toUpperCase();
 const yearEl=document.getElementById('year');if(yearEl)yearEl.textContent=new Date().getFullYear();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function load(){const el=document.getElementById('allArticles');try{const r=await fetch('/api/articles');const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));if(!d.articles?.length){el.innerHTML='<div class="empty">No published articles yet. New stories will appear here as soon as the newsroom publishes them.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)}</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleDateString()}</div></article>`).join('');}catch(err){el.innerHTML='<div class="empty">The news feed could not load: '+esc(err.message||'Network or server error')+'. Please refresh or contact DeshBrief.</div>';}}
-async function loadTrending(){const el=document.getElementById('trendingArticles');try{const r=await fetch('/api/articles/trending?limit=5');const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));if(!d.articles?.length){el.innerHTML='<div class="empty">Trending stories will appear here as readers discover articles.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)} · TRENDING</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${Number(a.views).toLocaleString()} reads · ${esc(a.author)}</div></article>`).join('');}catch(err){el.innerHTML='<div class="empty">Trending stories could not load: '+esc(err.message||'Network or server error')+'.</div>';}}
+async function load(){const el=document.getElementById('allArticles');try{const r=await fetch('/api/articles');const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));const query=new URLSearchParams(location.search).get('q')?.trim().toLowerCase()||'';if(query)d.articles=d.articles.filter(a=>[a.title,a.summary,a.category,a.author].join(' ').toLowerCase().includes(query));if(!d.articles?.length){el.innerHTML='<div class="empty">No published articles yet. New stories will appear here as soon as the newsroom publishes them.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)}</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleDateString()}</div></article>`).join('');}catch(err){el.innerHTML='<div class="empty">The news feed could not load: '+esc(err.message||'Network or server error')+'. Please refresh or contact DeshBrief.</div>';}}
+async function loadTrending(){const el=document.getElementById('trendingArticles');try{const r=await fetch('/api/articles/trending?limit=5');const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));const query=new URLSearchParams(location.search).get('q')?.trim().toLowerCase()||'';if(query)d.articles=d.articles.filter(a=>[a.title,a.summary,a.category,a.author].join(' ').toLowerCase().includes(query));if(!d.articles?.length){el.innerHTML='<div class="empty">Trending stories will appear here as readers discover articles.</div>';return;}el.innerHTML=d.articles.map(a=>`<article class="article">${a.image_url?`<a href="/article/${encodeURIComponent(a.slug)}"><img src="${esc(a.image_url)}" loading="lazy" alt=""></a>`:''}<div class="tag">${esc(a.category)} · TRENDING</div><h3><a href="/article/${encodeURIComponent(a.slug)}">${esc(a.title)}</a></h3><p>${esc(a.summary||'')}</p><div class="meta">${Number(a.views).toLocaleString()} reads · ${esc(a.author)}</div></article>`).join('');}catch(err){el.innerHTML='<div class="empty">Trending stories could not load: '+esc(err.message||'Network or server error')+'.</div>';}}
 load();loadTrending();
 
 const newsletterForm=document.getElementById('newsletterForm');
@@ -411,4 +431,5 @@ newsletterForm.addEventListener('submit',async event=>{
   finally{button.disabled=false;button.textContent='Subscribe';}
 });
 
-</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script></body></html>
+</script><script>(async()=>{try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const pos=document.querySelector('[data-ad-position]');const slot=c.slots?.[pos?.dataset.adPosition];if(!pos||!slot)return;const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(c.client);document.head.appendChild(sc);pos.style.display='block';pos.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn('Ads not configured')}})();</script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script><script src="/deshbrief-header.js" defer></script>
+</body></html>
