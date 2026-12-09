@@ -357,7 +357,35 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 }
 </style>
 
-<style id="db-linkedin-social-style">.db-linkedin-social{display:inline-flex;align-items:center;gap:7px;margin:8px 12px 0 0;color:inherit;text-decoration:none;font:12px Arial,sans-serif}.db-linkedin-social svg{width:18px;height:18px;fill:currentColor;vertical-align:middle}.db-linkedin-social:hover{opacity:.78}</style></head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
+<style id="db-linkedin-social-style">.db-linkedin-social{display:inline-flex;align-items:center;gap:7px;margin:8px 12px 0 0;color:inherit;text-decoration:none;font:12px Arial,sans-serif}.db-linkedin-social svg{width:18px;height:18px;fill:currentColor;vertical-align:middle}.db-linkedin-social:hover{opacity:.78}</style><style id="db-home-latest-inline">
+/* Keep HOME and the LATEST ticker on the same navigation row. */
+.nav .db-latest-ticker{
+  display:flex!important;align-items:stretch!important;flex:0 0 clamp(220px,27vw,350px)!important;
+  width:clamp(220px,27vw,350px)!important;min-width:220px!important;height:44px!important;min-height:44px!important;
+  margin:0!important;border:0!important;border-left:1px solid #333!important;border-bottom:0!important;
+  box-sizing:border-box!important;overflow:hidden!important;background:#080808!important;
+}
+.nav .db-latest-ticker .db-latest-label{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+  padding:0 13px!important;font-size:11px!important;line-height:1!important;
+}
+.nav .db-latest-ticker .db-latest-window{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+.nav .db-latest-ticker .db-latest-track{display:flex!important;align-items:center!important;width:max-content!important;white-space:nowrap!important;animation:dbTickerMove 70s linear infinite!important}
+.nav .db-latest-ticker .db-latest-track a{
+  display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;
+  padding:0 12px!important;border:0!important;font:600 11px/1.3 Arial,sans-serif!important;
+  text-transform:none!important;color:#f2f2f2!important;white-space:nowrap!important;
+}
+.nav .db-latest-ticker .db-latest-track a:before{content:""!important;width:6px!important;height:6px!important;flex:0 0 6px!important;border-radius:50%!important;background:#d92730!important}
+.nav .db-latest-ticker .db-latest-window:hover .db-latest-track,
+.nav .db-latest-ticker .db-latest-window:focus-within .db-latest-track{animation-play-state:paused!important}
+@media(max-width:760px){
+  .nav .db-latest-ticker{flex-basis:220px!important;width:220px!important;min-width:220px!important;height:42px!important;min-height:42px!important}
+  .nav .db-latest-ticker .db-latest-label{padding:0 10px!important;font-size:10px!important}
+  .nav .db-latest-ticker .db-latest-track a{padding:0 10px!important;font-size:10px!important}
+}
+</style>
+</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
 <form class="db-header-search" id="db-header-search" role="search" autocomplete="off">
   <input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2">
   <button type="submit" aria-label="Search">⌕</button>
@@ -365,16 +393,16 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 </form>
 <span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
-<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/">Home</a><div class="db-latest-ticker" aria-label="Latest news">
+  <div class="db-latest-label">LATEST</div>
+  <div class="db-latest-window"><div class="db-latest-track" id="db-latest-track"><span class="db-search-empty">Loading latest headlines…</span></div></div>
+</div><a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
 <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
-<div class="db-latest-ticker" aria-label="Latest news">
-  <div class="db-latest-label">LATEST</div>
-  <div class="db-latest-window"><div class="db-latest-track" id="db-latest-track"><span class="db-search-empty">Loading latest headlines…</span></div></div>
-</div>
+
 
 <main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Contact DeshBrief</h1><p>We welcome news tips, reader feedback, correction requests, partnership enquiries and questions about our publication.</p><h2>Editorial enquiries</h2><p>Email: <a href="mailto:editor@deshbriefnews.com">editor@deshbriefnews.com</a></p><h2>Corrections</h2><p>If you believe an article contains a factual error, include the article URL, the passage in question and a reliable source supporting the correction.</p><h2>General enquiries</h2><p>Email: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p><p>These are contact addresses for the site owner to configure and monitor before public launch.</p>
 <h2>Send us a message</h2>
@@ -532,7 +560,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
    const section=document.createElement('section');section.id='db-global-market-watch';section.className='db-global-market-watch';section.setAttribute('aria-label','Market Watch');
    section.innerHTML='<div class="db-global-market-inner"><div class="db-global-market-head"><div><span class="db-global-market-kicker">MARKETS AT A GLANCE</span><h2 class="db-global-market-title">Market Watch</h2></div><a href="/markets">Full Markets Dashboard →</a></div><div class="db-global-market-viewport" id="db-global-market-ticker"><span class="market-fallback">Loading market quotes…</span></div><p class="db-global-market-disclaimer">Financial data by EODHD; market coverage and delays depend on provider entitlements.</p></div>';
    const latest=document.querySelector('.db-latest-ticker'),nav=document.querySelector('nav.nav'),main=document.querySelector('main');
-   if(latest&&latest.parentNode)latest.insertAdjacentElement('afterend',section);else if(nav&&nav.parentNode)nav.insertAdjacentElement('afterend',section);else if(main&&main.parentNode)main.insertAdjacentElement('beforebegin',section);
+   if(nav&&latest&&nav.contains(latest))nav.insertAdjacentElement('afterend',section);else if(latest&&latest.parentNode)latest.insertAdjacentElement('afterend',section);else if(nav&&nav.parentNode)nav.insertAdjacentElement('afterend',section);else if(main&&main.parentNode)main.insertAdjacentElement('beforebegin',section);
    return section.querySelector('#db-global-market-ticker');
  }
  async function load(){
