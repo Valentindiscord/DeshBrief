@@ -810,7 +810,24 @@ app.get('/article/:slug',async(req,res)=>{
   const sendReader=async(article)=>{
     try {
       let page=await fs.promises.readFile(path.join(__dirname,'public','article.html'),'utf8');
-      const escapeAttr=value=>String(value??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const escapeAttr=value=>escapeHtml(value);
+      const plainText=value=>String(value??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/(?:p|div|h[1-6]|li|blockquote|section)>/gi,'\n\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'\"').replace(/&#39;/gi,"'").trim();
+      const renderFallbackBody=article=>{
+        const blocks=Array.isArray(article?.content_blocks)?article.content_blocks:[];
+        const rendered=[];
+        for(const block of blocks){
+          if(!block||typeof block!=='object') continue;
+          const type=block.type||'paragraph';
+          if(type==='heading'&&String(block.text||'').trim()) rendered.push(`<h2>${escapeHtml(block.text)}</h2>`);
+          else if(type==='image'&&/^https?:\/\//i.test(String(block.url||''))) rendered.push(`<figure class="content-block"><img src="${escapeAttr(block.url)}" alt="${escapeAttr(block.text||'Article image')}" loading="lazy">${block.text?`<figcaption>${escapeHtml(block.text)}</figcaption>`:''}</figure>`);
+          else if(type==='link'&&/^https?:\/\//i.test(String(block.url||''))) rendered.push(`<p><a href="${escapeAttr(block.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.text||block.url)}</a></p>`);
+          else if(type==='youtube') rendered.push(`<p>${escapeHtml(block.text||'Video')}</p>`);
+          else { const text=plainText(block.html||block.text||''); if(text) rendered.push(`<p>${escapeHtml(text).replace(/\n/g,'<br>')}</p>`); }
+        }
+        if(!rendered.length){const text=plainText(article?.body||'');if(text) rendered.push(...text.split(/\n{2,}/).map(part=>part.trim()).filter(Boolean).map(part=>`<p>${escapeHtml(part).replace(/\n/g,'<br>')}</p>`));}
+        return rendered.length?rendered.join(''):'<p class="db-article-content-unavailable">The article has been published, but its full story text is not available in the saved article record. Please contact the DeshBrief newsroom.</p>';
+      };
       const title=article?.title||'DeshBrief — Latest News and Updates';
       const description=article?.summary||'Read the latest news and updates on DeshBrief.';
       const canonical=`https://${req.get('host')}/article/${encodeURIComponent(req.params.slug)}`;
@@ -832,6 +849,10 @@ app.get('/article/:slug',async(req,res)=>{
       ].filter(Boolean).join('\n');
       const articleJson=article?JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'):'';
       const bootstrap=articleJson?`<script id=\"db-article-bootstrap\" type=\"application/json\">${articleJson}</script>`:'';
+      if(article){
+        const fallback=`<p class=\"tag\">${escapeHtml(article.category||'News')}</p><h1 class=\"title\">${escapeHtml(article.title||'')}</h1><p class=\"meta\">${escapeHtml(article.author||'DeshBrief Editorial Desk')} · ${escapeHtml(article.published_at||article.created_at||'')}</p>${article.image_url&&/^https?:\/\//i.test(String(article.image_url))?`<img class=\"hero\" src=\"${escapeAttr(article.image_url)}\" alt=\"${escapeAttr(article.title||'')}\">`:''}${article.summary?`<p style=\"font:bold 19px/1.5 Arial\">${escapeHtml(article.summary)}</p>`:''}<div class=\"body\">${renderFallbackBody(article)}</div>`;
+        page=page.replace('<main class=\"wrap\" id=\"article\">Loading article…</main>',`<main class=\"wrap\" id=\"article\">${fallback}</main>`);
+      }
       page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
