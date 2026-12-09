@@ -452,20 +452,39 @@ app.post('/api/articles/:slug/quick-read',rateLimit({windowMs:60*1000,max:8}),as
     const source=[article.summary,article.body,blocksText(article.content_blocks)].filter(Boolean).join('\n\n').replace(/\s+/g,' ').slice(0,14000);
     if(source.trim().length<80) return res.status(422).json({error:'There is not enough article text to create a useful summary.'});
     const prompt=`You are the DeshBrief newsroom's article summarizer. Summarize ONLY the supplied article. Do not add outside facts, assumptions, advice, or invented details. Preserve names, dates, numbers and qualifications accurately. Write in clear, neutral English for a general Indian audience. Return valid JSON with exactly these fields: {"overview":"A concise 2-3 sentence summary","keyPoints":["3 to 5 concise factual bullet points"]}. Article title: ${article.title}\n\nArticle text:\n${source}`;
-    const geminiModel=String(process.env.GEMINI_MODEL||'gemini-2.5-flash').trim();
-    const apiResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(geminiModel)+':generateContent',{
-      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700,responseMimeType:'application/json'}}),
-      signal:AbortSignal.timeout(25000)
-    });
-    const result=await apiResponse.json().catch(()=>({}));
-    if(!apiResponse.ok){
-      const apiMessage=result.error?.message||'Unknown Gemini API error';
-      console.error('Gemini Quick Read API error:',apiResponse.status,apiMessage.slice(0,500));
-      if(apiResponse.status===400||apiResponse.status===404) return res.status(502).json({error:'The configured AI model is unavailable. Set GEMINI_MODEL to a model enabled for your Gemini API key (for example, gemini-2.5-flash).'});
-      if(apiResponse.status===401||apiResponse.status===403) return res.status(503).json({error:'The Gemini API key is invalid or does not have permission. Check GEMINI_API_KEY in Render.'});
-      return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});
+    // Discover models enabled for this API key, then try the configured model and compatible fallbacks.
+    const preferred=String(process.env.GEMINI_MODEL||'').trim().replace(/^models\//,'');
+    const candidates=[];
+    if(preferred)candidates.push(preferred);
+    let availableModels=[];
+    try{
+      const listResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(apiKey),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
+      const listData=await listResponse.json().catch(()=>({}));
+      if(listResponse.ok&&Array.isArray(listData.models)) availableModels=listData.models.filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(Boolean);
+      else if(listResponse.status===401||listResponse.status===403){console.error('Gemini model discovery denied:',listData.error?.message||listResponse.status);return res.status(503).json({error:'Gemini rejected the API key. Check GEMINI_API_KEY and enable the Generative Language API for its Google Cloud project.'});}
+    }catch(discoveryError){console.warn('Gemini model discovery unavailable:',discoveryError.message);}
+    const rank=name=>{const n=name.toLowerCase();if(n.includes('2.5-flash'))return 0;if(n.includes('2.0-flash'))return 1;if(n.includes('1.5-flash'))return 2;if(n.includes('flash'))return 3;return 10;};
+    availableModels.sort((a,b)=>rank(a)-rank(b));
+    for(const name of ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash']) if(!availableModels.length||availableModels.includes(name)) candidates.push(name);
+    candidates.push(...availableModels);
+    const uniqueCandidates=[...new Set(candidates)].slice(0,8);
+    let apiResponse=null,result={},usedModel='';
+    for(const model of uniqueCandidates){
+      const attempt=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700,responseMimeType:'application/json'}}),
+        signal:AbortSignal.timeout(25000)
+      });
+      const payload=await attempt.json().catch(()=>({}));
+      if(attempt.ok){apiResponse=attempt;result=payload;usedModel=model;break;}
+      const message=payload.error?.message||'Unknown Gemini API error';
+      console.warn('Gemini Quick Read model attempt failed:',model,attempt.status,message.slice(0,300));
+      if(attempt.status===401||attempt.status===403)return res.status(503).json({error:'Gemini rejected the API key or its permissions. Check GEMINI_API_KEY and enable the Generative Language API for its Google Cloud project.'});
+      if(attempt.status===429)return res.status(503).json({error:'The Gemini API quota has been reached. Check Google AI Studio usage limits, then try again.'});
+      if(attempt.status!==400&&attempt.status!==404){apiResponse=attempt;result=payload;break;}
     }
+    if(!apiResponse||!apiResponse.ok){console.error('No Gemini model succeeded. Tried:',uniqueCandidates.join(', '));return res.status(502).json({error:availableModels.length?'No Gemini model available to this API key accepted the summary request. Check model access and API quota in Google AI Studio.':'Could not discover a Gemini model for this API key. Verify GEMINI_API_KEY and enable the Generative Language API.'});}
+    console.info('Gemini Quick Read generated with model:',usedModel);
     const raw=result.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
     if(!raw) return res.status(502).json({error:'The AI returned an empty summary. Please try again.'});
     let parsed;try{parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{return res.status(502).json({error:'The AI returned an unreadable summary. Please try again.'});}
