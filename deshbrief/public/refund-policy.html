@@ -1,42 +1,249 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Refund &amp; Cancellation Policy | DeshBrief</title><meta name="description" content="Refund &amp;amp; Cancellation Policy | DeshBrief for DeshBrief readers.">
-<style>
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.7 Arial,sans-serif;color:#171717;background:#fff}
-a{color:inherit}
-.mast,.footer{background:#080808;color:white;padding:20px max(18px,calc((100vw - 850px)/2))}
-.logo{font-size:32px;font-weight:800;text-decoration:none;color:white}
-.logo span{color:#d92730}
-main{max-width:850px;margin:35px auto;padding:0 18px 60px}
-h1{font-size:40px;line-height:1.1;margin-bottom:8px}
-h2{margin-top:28px;font-size:21px}
-p,li{color:#444}
-.muted{color:#777;font-size:14px}
-.footer{font-size:12px}
-.links{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
-.links a{color:white}
-.note{border-left:3px solid #d92730;padding:10px 16px;background:#f6f6f6;margin:22px 0}
-@media(max-width:600px){h1{font-size:32px}}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refund &amp; Cancellation Policy | DeshBrief</title>
+<meta name="description" content="Refund &amp;amp; Cancellation Policy | DeshBrief for DeshBrief readers.">
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.7 Arial,sans-serif;color:#171717}a{color:inherit}.mast,.footer{background:#080808;color:white;padding:20px max(18px,calc((100vw - 850px)/2))}.logo{font-size:32px;font-weight:800;text-decoration:none;color:white}.logo span{color:#d92730}main{max-width:850px;margin:35px auto;padding:0 18px 60px}h1{font-size:40px;line-height:1.1}h2{margin-top:28px;font-size:21px}p{color:#444}.footer{font-size:12px}.links{display:flex;gap:18px;margin-top:12px}.links a{color:white}
+/* DeshBrief reader theme */
 :root{color-scheme:light}
 html[data-deshbrief-theme="dark"]{color-scheme:dark}
-html[data-deshbrief-theme="dark"] body{background:#111418;color:#e8eaed}
-html[data-deshbrief-theme="dark"] main{background:#111418;color:#e8eaed}
-html[data-deshbrief-theme="dark"] h1,html[data-deshbrief-theme="dark"] h2,
-html[data-deshbrief-theme="dark"] p,html[data-deshbrief-theme="dark"] li{color:#e0e4e9}
-html[data-deshbrief-theme="dark"] .note{background:#1b2027;border-color:#d92730}
-html[data-deshbrief-theme="dark"] .muted{color:#aab2bd}
+html[data-deshbrief-theme="dark"] body{background:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] main,
+html[data-deshbrief-theme="dark"] .wrap,
+html[data-deshbrief-theme="dark"] .content,
+html[data-deshbrief-theme="dark"] .article,
+html[data-deshbrief-theme="dark"] .article-body,
+html[data-deshbrief-theme="dark"] .weather-main{background-color:#111418!important;color:#e8eaed!important}
+html[data-deshbrief-theme="dark"] section:not(.market-watch),
+html[data-deshbrief-theme="dark"] .card,
+html[data-deshbrief-theme="dark"] .article-card,
+html[data-deshbrief-theme="dark"] .story,
+html[data-deshbrief-theme="dark"] .weather-card,
+html[data-deshbrief-theme="dark"] .panel,
+html[data-deshbrief-theme="dark"] .box{background-color:#1b2027!important;color:#e8eaed!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] h1,
+html[data-deshbrief-theme="dark"] h2,
+html[data-deshbrief-theme="dark"] h3,
+html[data-deshbrief-theme="dark"] h4,
+html[data-deshbrief-theme="dark"] p,
+html[data-deshbrief-theme="dark"] li,
+html[data-deshbrief-theme="dark"] label,
+html[data-deshbrief-theme="dark"] small,
+html[data-deshbrief-theme="dark"] .muted{color:#e0e4e9}
+html[data-deshbrief-theme="dark"] a{color:#f0f2f5}
+html[data-deshbrief-theme="dark"] input,
+html[data-deshbrief-theme="dark"] textarea,
+html[data-deshbrief-theme="dark"] select{background:#20262e!important;color:#f2f4f7!important;border-color:#46505d!important}
+html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;border-color:#343b45!important}
+html[data-deshbrief-theme="dark"] .market-source,
+html[data-deshbrief-theme="dark"] .market-disclaimer{color:#aeb7c2!important}
+#deshbrief-theme-toggle{position:fixed;right:18px;bottom:18px;z-index:99999;border:1px solid #c8cdd3;border-radius:999px;background:#fff;color:#171717;padding:11px 16px;font:600 13px Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;gap:8px}
+#deshbrief-theme-toggle:hover{transform:translateY(-1px)}
+html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;color:#fff;border-color:#596575}
+#deshbrief-theme-toggle:focus-visible{outline:3px solid #d92730;outline-offset:3px}
+@media(max-width:600px){#deshbrief-theme-toggle{right:12px;bottom:12px;padding:10px 13px}}
+
+
+/* DeshBrief footer social links: consistent compact icons and spacing */
+.social-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:12px}
+.social-links a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;line-height:1.4}
+.social-links .social-icon-label{display:inline-flex;align-items:center;gap:7px}
+.social-links .social-icon-label svg{width:18px;height:18px;min-width:18px;max-width:18px;flex:0 0 18px;display:block}
+
+/* DeshBrief utility bar + Apple-inspired system typography */
+:root{--db-system-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var(--db-system-font)!important}
+.utility-bar{background:#f2f2f2;color:#262626;border-bottom:1px solid #dedede;padding:8px max(18px,calc((100vw - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;font:12px/1.4 var(--db-system-font)}
+.utility-clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.utility-clock span+span{border-left:1px solid #c9c9c9;padding-left:12px}
+.support-button{display:inline-flex;align-items:center;justify-content:center;background:#d92730;color:#fff!important;border:0;border-radius:3px;padding:8px 17px;font:700 12px var(--db-system-font);text-decoration:none;white-space:nowrap}
+.support-button:hover{background:#b91f27;color:#fff!important}
+@media(max-width:560px){.utility-bar{padding:8px 12px}.utility-clock{gap:7px;font-size:11px}.utility-clock span+span{padding-left:7px}.support-button{padding:8px 11px;font-size:11px}}
+
+
+/* DeshBrief unified masthead: logo, clock, support and account controls on one row */
+.mast{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(10px,1.8vw,28px)!important;min-height:88px;flex-wrap:nowrap!important}
+.mast .logo{flex:0 0 auto;white-space:nowrap}
+.mast .utility-clock{display:flex;align-items:center;gap:10px;flex:0 1 auto;margin-left:auto;color:#fff;font:12px/1.4 var(--db-system-font,Arial,sans-serif);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mast .utility-clock span+span{border-left:1px solid #555;padding-left:10px}
+.mast .support-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:#d92730;color:#fff!important;border:0;border-radius:3px;padding:9px 15px;font:700 12px var(--db-system-font,Arial,sans-serif);text-decoration:none;white-space:nowrap}
+.mast .tools,.mast .article-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-left:0}
+.mast .tools select,.mast .tools a,.mast .article-tools a{background:#080808;color:#fff;border:1px solid #555;padding:9px 11px;font-size:11px;white-space:nowrap}
+@media(max-width:760px){.mast{min-height:0;gap:9px!important;padding:13px 12px!important;flex-wrap:wrap!important}.mast .logo{font-size:28px!important}.mast .utility-clock{margin-left:auto;font-size:10px;gap:6px}.mast .utility-clock span+span{padding-left:6px}.mast .support-button{padding:8px 9px;font-size:10px}.mast .tools,.mast .article-tools{gap:6px}.mast .tools select,.mast .tools a,.mast .article-tools a{padding:8px 7px;font-size:10px}}
+@media(max-width:430px){.mast{justify-content:flex-start!important}.mast .utility-clock{order:3;width:100%;margin:0}.mast .support-button{margin-left:auto}.mast .tools,.mast .article-tools{margin-left:auto}}
+
+/* Shared DeshBrief category navigation */
+.nav{background:#191919;color:#fff;display:flex;overflow:auto;padding:0 max(8px,calc((100vw - 1240px)/2));white-space:nowrap}
+/* DeshBrief publication-style footer */
+.db-footer{
+  display:block!important;width:100%!important;max-width:none!important;
+  background:#080808!important;color:#f5f5f5!important;
+  padding:42px max(24px,calc((100vw - 1180px)/2)) 24px!important;
+  margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+.db-footer *{box-sizing:border-box}
+.db-footer-top{
+  display:grid!important;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;
+  gap:34px;padding-bottom:30px;border-bottom:1px solid #333;
+}
+.db-footer-brand{min-width:0}
+.db-footer-brand .logo{display:inline-block;color:#fff;text-decoration:none;font-size:32px;font-weight:800;line-height:1.1}
+.db-footer-brand .logo span{color:#d92730}
+.db-footer-tagline{color:#bdbdbd;font-size:14px;line-height:1.6;margin:14px 0 0}
+.db-footer-group{min-width:0}
+.db-footer-group h3{
+  color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;margin:4px 0 16px;line-height:1.3;
+}
+.db-footer-group ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.db-footer-group li{margin:0;padding:0}
+.db-footer-group a{
+  color:#d0d0d0!important;text-decoration:none!important;font-size:14px;
+  line-height:1.45;display:inline-block;overflow-wrap:anywhere;
+}
+.db-footer-group a:hover{color:#fff!important;text-decoration:underline!important}
+.db-footer-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding-top:20px;flex-wrap:wrap;
+}
+.db-footer-copy{color:#aaa;font-size:12px;margin:0;line-height:1.5}
+.db-footer-socials{display:flex!important;align-items:center;justify-content:flex-end;gap:18px!important;flex-wrap:wrap!important;margin:0!important}
+.db-footer-socials a{color:#fff!important;text-decoration:none!important;display:inline-flex!important;align-items:center}
+.db-footer-socials svg{width:18px;height:18px}
+.db-footer-socials .social-icon-label{display:inline-flex;align-items:center;gap:7px}
+.db-footer-socials a:hover{opacity:.8}
+@media(max-width:900px){
+ .db-footer{padding:34px 24px 22px!important}
+ .db-footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+}
+@media(max-width:600px){
+ .db-footer{padding:30px 22px 22px!important}
+ .db-footer-top{grid-template-columns:minmax(0,1fr)!important;gap:24px!important}
+ .db-footer-brand .logo{font-size:30px}
+ .db-footer-group h3{margin-bottom:12px}
+ .db-footer-group ul{gap:12px}
+ .db-footer-group a{font-size:15px}
+ .db-footer-bottom{align-items:flex-start;flex-direction:column;gap:16px}
+ .db-footer-socials{justify-content:flex-start!important;gap:20px!important}
+}
+
 </style>
 <script>
 (function(){
- try{
-  var saved=localStorage.getItem('deshbrief-theme');
-  if(saved==='dark'||saved==='light')document.documentElement.setAttribute('data-deshbrief-theme',saved);
- }catch(e){}
+  var key='deshbrief-reader-theme';
+  var saved='light';
+  try{saved=localStorage.getItem(key)||'light'}catch(e){}
+  function apply(theme){
+    document.documentElement.setAttribute('data-deshbrief-theme',theme);
+    var button=document.getElementById('deshbrief-theme-toggle');
+    if(button){
+      button.innerHTML=theme==='dark'?'☀️ <span>Light mode</span>':'🌙 <span>Dark mode</span>';
+      button.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
+      button.setAttribute('aria-pressed',theme==='dark'?'true':'false');
+    }
+  }
+  apply(saved);
+  document.addEventListener('DOMContentLoaded',function(){
+    var button=document.createElement('button');
+    button.id='deshbrief-theme-toggle';
+    button.type='button';
+    button.addEventListener('click',function(){
+      var next=document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'light':'dark';
+      try{localStorage.setItem(key,next)}catch(e){}
+      apply(next);
+    });
+    document.body.appendChild(button);
+    apply(document.documentElement.getAttribute('data-deshbrief-theme')||saved);
+  });
 })();
 </script>
+
+<style>
+/* Shared masthead alignment and news-category navigation */
+.mast{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:clamp(12px,1.5vw,24px)!important;min-height:88px!important;
+  padding:16px max(20px,calc((100vw - 1240px)/2))!important;
+  flex-wrap:nowrap!important;box-sizing:border-box!important;
+}
+.mast>.logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast>.utility-clock{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:12px!important;margin-left:auto!important;flex:0 0 auto!important;
+  white-space:nowrap!important;color:#fff!important;font-size:12px!important;
+  line-height:1.35!important;font-variant-numeric:tabular-nums!important;
+}
+.mast>.utility-clock span{display:inline-block!important;white-space:nowrap!important}
+.mast>.utility-clock span+span{border-left:1px solid #555!important;padding-left:12px!important}
+.mast>.support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast>.tools{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(14px,1.8vw,26px)!important;width:100%!important;max-width:none!important;
+  padding:13px max(20px,calc((100vw - 1240px)/2))!important;
+  background:#191919!important;box-sizing:border-box!important;
+  overflow-x:auto!important;white-space:nowrap!important;
+}
+.nav a{display:inline-block!important;flex:0 0 auto!important;text-decoration:none!important}
+@media(max-width:900px){
+ .mast{gap:10px!important;padding:13px 16px!important;flex-wrap:wrap!important;min-height:0!important}
+ .mast>.logo{margin-right:auto!important}
+ .mast>.utility-clock{margin-left:0!important;order:3!important;width:100%!important;justify-content:flex-start!important}
+ .mast>.support-button{order:2!important}
+ .mast>.tools{order:4!important;margin-left:auto!important}
+ .nav{justify-content:flex-start!important;gap:20px!important;padding:12px 16px!important}
+}
+@media(max-width:560px){
+ .mast{column-gap:10px!important;row-gap:10px!important}
+ .mast>.logo{font-size:29px!important}
+ .mast>.utility-clock{font-size:12px!important}
+ .mast>.support-button{font-size:12px!important;padding:10px 12px!important}
+ .mast>.tools{width:100%!important;justify-content:flex-start!important;margin-left:0!important}
+ .nav{gap:18px!important;padding:12px 16px!important}
+ .nav a{font-size:13px!important}
+}
+</style><style>
+/* DeshBrief consistent masthead and category bar */
+.mast{display:flex!important;align-items:center!important;gap:clamp(12px,1.5vw,24px)!important;justify-content:flex-start!important;min-height:88px!important;padding:16px max(18px,calc((100vw - 1240px)/2))!important;flex-wrap:nowrap!important;box-sizing:border-box!important}
+.mast .logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .mast-date{display:flex!important;align-items:center!important;margin-left:clamp(8px,1.4vw,22px)!important;margin-right:auto!important;white-space:nowrap!important;color:#fff!important;font-size:12px!important;font-variant-numeric:tabular-nums!important}
+.mast .support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .tools,.mast .article-tools{display:flex!important;align-items:center!important;gap:10px!important;margin-left:0!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;max-width:none!important;background:#191919!important;color:#fff!important;padding:0 max(12px,calc((100vw - 1240px)/2))!important;box-sizing:border-box!important;overflow-x:auto!important;white-space:nowrap!important}
+.nav a{display:block!important;flex:0 0 auto!important;padding:15px clamp(12px,1.5vw,23px)!important;border-right:1px solid #333!important;font-size:12px!important;font-weight:800!important;text-transform:uppercase!important;text-decoration:none!important;color:#fff!important}
+.nav a:first-child{border-left:1px solid #333!important}
+.nav a:hover{color:#e3262e!important}
+@media(max-width:900px){.mast{min-height:76px!important;padding:13px 16px!important;gap:10px!important}.mast .logo{font-size:30px!important}.mast .mast-date{margin-left:4px!important;font-size:11px!important}.mast .support-button{font-size:12px!important;padding:10px 12px!important}.mast .tools,.mast .article-tools{margin-left:auto!important}.nav{justify-content:flex-start!important;padding:0 8px!important}.nav a{padding:14px 13px!important;font-size:11px!important}}
+@media(max-width:560px){.mast{flex-wrap:wrap!important;row-gap:8px!important}.mast .mast-date{margin-right:auto!important}.mast .support-button{margin-left:auto!important}.mast .tools,.mast .article-tools{margin-left:0!important}.nav a{padding:13px 12px!important;font-size:10px!important}}
+</style>
+<style id="deshbrief-apple-system-fonts">
+/* Apple system typography with sensible fallbacks on Windows and Android */
+:root{--db-system-font:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:var(--db-system-font)!important}
+body *:not(svg):not(path){font-family:var(--db-system-font)!important}
+</style>
+
+<style id="deshbrief-social-footer">
+.db-social-links{display:flex;align-items:center;gap:12px;margin-top:18px}
+.db-social-links a{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;border-radius:50%;color:#fff;background:#1e1e1e;text-decoration:none;transition:background .18s ease,transform .18s ease}
+.db-social-links a:hover,.db-social-links a:focus-visible{background:#d92730;transform:translateY(-2px);outline:none}
+.db-social-links svg{display:block;width:21px;height:21px;fill:currentColor}
+@media(max-width:760px){.db-social-links{margin-top:14px;gap:10px}.db-social-links a{width:44px;height:44px}.db-social-links svg{width:20px;height:20px}}
+</style>
+
 </head>
-<body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a></header>
+<body>
+<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
+<nav class="nav" aria-label="News categories">
+<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
+<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+</nav>
+
 
 <main><h1>Refund &amp; Cancellation Policy</h1><p class="muted">Last updated: 5 December 2026</p>
 <p>This policy applies to optional reader-support payments made through DeshBrief, if and when an online payment facility is enabled.</p>
@@ -45,6 +252,45 @@ html[data-deshbrief-theme="dark"] .muted{color:#aab2bd}
 <h2>3. Review and processing</h2><p>We will review the information and, where appropriate, coordinate with our payment provider and payment method to resolve the issue. Any approved refund will be processed through the payment provider or original payment method where supported. The time taken for the amount to appear depends on the payment provider, bank and payment network.</p>
 <h2>4. Case-by-case assessment</h2><p>Because reader support is voluntary, a change of mind after a correctly completed payment may not automatically qualify for a refund. However, every request will be considered fairly in light of the circumstances and applicable law, payment-provider rules and network requirements. Nothing in this policy limits rights that cannot legally be excluded.</p>
 <h2>5. Cancellation</h2><p>Reader support is intended as a one-time payment. There is no ongoing plan to cancel. If a payment page ever displays a recurring or subscription option, do not proceed unless that is what you intend; contact us if the payment details are unclear.</p>
-<h2>6. Contact</h2><p>Refund and payment queries: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a>.</p></main><footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a>
-<div class="links"><a href="/">Home</a><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/privacy">Privacy Policy</a><a href="/cookie-policy">Cookie Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/pricing">Pricing</a><a href="/refund-policy">Refund Policy</a><a href="/support">Reader Support</a><a href="/weather">Weather</a></div>
-<p>© 2026 DeshBrief</p><p>Publisher: Jeevan Kumar, Founder &amp; Editor-in-Chief, DeshBrief · <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p></footer></body></html>
+<h2>6. Contact</h2><p>Refund and payment queries: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a>.</p></main>
+<footer class="footer db-footer">
+  <div class="db-footer-top">
+    <div class="db-footer-brand"><a class="logo" href="/">Desh<span>Brief</span></a><p class="db-footer-tagline">Independent journalism. Clear context. A wider view.</p>
+<div class="db-social-links" aria-label="DeshBrief social media">
+  <a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4z"/></svg>
+  </a>
+  <a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20z"/></svg>
+  </a>
+  <a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4H7.2zm4.8 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>
+  </a>
+</div>
+</div>
+    <nav class="db-footer-group" aria-label="Explore DeshBrief">
+      <h3>Explore</h3><ul>
+        <li><a href="/">Home</a></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
+      </ul>
+    </nav>
+    <nav class="db-footer-group" aria-label="About DeshBrief">
+      <h3>About DeshBrief</h3><ul>
+        <li><a href="/about">About Us</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/cookie-policy.html">Cookie Policy</a></li><li><a href="/terms.html">Terms &amp; Conditions</a></li>
+      </ul>
+    </nav>
+    <nav class="db-footer-group" aria-label="Reader support">
+      <h3>Reader Support</h3><ul>
+        <li><a href="/support.html">Support DeshBrief</a></li><li><a href="/pricing.html">Reader Support Details</a></li><li><a href="/refund-policy.html">Refund Policy</a></li><li><a href="/#newsletter-title">Subscribe to Newsletter</a></li>
+      </ul>
+    </nav>
+    <nav class="db-footer-group" aria-label="Connect with DeshBrief">
+      <h3>Connect</h3><ul>
+        <li><a href="mailto:contact@deshbriefnews.com?subject=Editorial%20or%20Advertising%20Enquiry">Editorial &amp; Advertising Enquiries</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="db-footer-bottom">
+    <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p></div>
+</footer>
+<script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script></body>
+</html>

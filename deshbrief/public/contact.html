@@ -66,6 +66,60 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 .mast .tools select,.mast .tools a,.mast .article-tools a{background:#080808;color:#fff;border:1px solid #555;padding:9px 11px;font-size:11px;white-space:nowrap}
 @media(max-width:760px){.mast{min-height:0;gap:9px!important;padding:13px 12px!important;flex-wrap:wrap!important}.mast .logo{font-size:28px!important}.mast .utility-clock{margin-left:auto;font-size:10px;gap:6px}.mast .utility-clock span+span{padding-left:6px}.mast .support-button{padding:8px 9px;font-size:10px}.mast .tools,.mast .article-tools{gap:6px}.mast .tools select,.mast .tools a,.mast .article-tools a{padding:8px 7px;font-size:10px}}
 @media(max-width:430px){.mast{justify-content:flex-start!important}.mast .utility-clock{order:3;width:100%;margin:0}.mast .support-button{margin-left:auto}.mast .tools,.mast .article-tools{margin-left:auto}}
+
+/* DeshBrief publication-style footer */
+.db-footer{
+  display:block!important;width:100%!important;max-width:none!important;
+  background:#080808!important;color:#f5f5f5!important;
+  padding:42px max(24px,calc((100vw - 1180px)/2)) 24px!important;
+  margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+.db-footer *{box-sizing:border-box}
+.db-footer-top{
+  display:grid!important;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;
+  gap:34px;padding-bottom:30px;border-bottom:1px solid #333;
+}
+.db-footer-brand{min-width:0}
+.db-footer-brand .logo{display:inline-block;color:#fff;text-decoration:none;font-size:32px;font-weight:800;line-height:1.1}
+.db-footer-brand .logo span{color:#d92730}
+.db-footer-tagline{color:#bdbdbd;font-size:14px;line-height:1.6;margin:14px 0 0}
+.db-footer-group{min-width:0}
+.db-footer-group h3{
+  color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;margin:4px 0 16px;line-height:1.3;
+}
+.db-footer-group ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.db-footer-group li{margin:0;padding:0}
+.db-footer-group a{
+  color:#d0d0d0!important;text-decoration:none!important;font-size:14px;
+  line-height:1.45;display:inline-block;overflow-wrap:anywhere;
+}
+.db-footer-group a:hover{color:#fff!important;text-decoration:underline!important}
+.db-footer-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding-top:20px;flex-wrap:wrap;
+}
+.db-footer-copy{color:#aaa;font-size:12px;margin:0;line-height:1.5}
+.db-footer-socials{display:flex!important;align-items:center;justify-content:flex-end;gap:18px!important;flex-wrap:wrap!important;margin:0!important}
+.db-footer-socials a{color:#fff!important;text-decoration:none!important;display:inline-flex!important;align-items:center}
+.db-footer-socials svg{width:18px;height:18px}
+.db-footer-socials .social-icon-label{display:inline-flex;align-items:center;gap:7px}
+.db-footer-socials a:hover{opacity:.8}
+@media(max-width:900px){
+ .db-footer{padding:34px 24px 22px!important}
+ .db-footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+}
+@media(max-width:600px){
+ .db-footer{padding:30px 22px 22px!important}
+ .db-footer-top{grid-template-columns:minmax(0,1fr)!important;gap:24px!important}
+ .db-footer-brand .logo{font-size:30px}
+ .db-footer-group h3{margin-bottom:12px}
+ .db-footer-group ul{gap:12px}
+ .db-footer-group a{font-size:15px}
+ .db-footer-bottom{align-items:flex-start;flex-direction:column;gap:16px}
+ .db-footer-socials{justify-content:flex-start!important;gap:20px!important}
+}
+
 </style>
 <script>
 (function(){
@@ -97,7 +151,88 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 })();
 </script>
 
-</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><div class="utility-clock" role="group" aria-label="Current date and time"><span id="db-current-date">--/--/----</span><span id="db-current-time">--:-- IST</span></div><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><select aria-label="Language" class="header-language"><option selected>English</option></select><a href="/admin">NEWSROOM LOGIN</a></div></header><main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Contact DeshBrief</h1><p>We welcome news tips, reader feedback, correction requests, partnership enquiries and questions about our publication.</p><h2>Editorial enquiries</h2><p>Email: <a href="mailto:editor@deshbriefnews.com">editor@deshbriefnews.com</a></p><h2>Corrections</h2><p>If you believe an article contains a factual error, include the article URL, the passage in question and a reliable source supporting the correction.</p><h2>General enquiries</h2><p>Email: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p><p>These are contact addresses for the site owner to configure and monitor before public launch.</p>
+<style>
+/* Shared masthead alignment and news-category navigation */
+.mast{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:clamp(12px,1.5vw,24px)!important;min-height:88px!important;
+  padding:16px max(20px,calc((100vw - 1240px)/2))!important;
+  flex-wrap:nowrap!important;box-sizing:border-box!important;
+}
+.mast>.logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast>.utility-clock{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:12px!important;margin-left:auto!important;flex:0 0 auto!important;
+  white-space:nowrap!important;color:#fff!important;font-size:12px!important;
+  line-height:1.35!important;font-variant-numeric:tabular-nums!important;
+}
+.mast>.utility-clock span{display:inline-block!important;white-space:nowrap!important}
+.mast>.utility-clock span+span{border-left:1px solid #555!important;padding-left:12px!important}
+.mast>.support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast>.tools{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(14px,1.8vw,26px)!important;width:100%!important;max-width:none!important;
+  padding:13px max(20px,calc((100vw - 1240px)/2))!important;
+  background:#191919!important;box-sizing:border-box!important;
+  overflow-x:auto!important;white-space:nowrap!important;
+}
+.nav a{display:inline-block!important;flex:0 0 auto!important;text-decoration:none!important}
+@media(max-width:900px){
+ .mast{gap:10px!important;padding:13px 16px!important;flex-wrap:wrap!important;min-height:0!important}
+ .mast>.logo{margin-right:auto!important}
+ .mast>.utility-clock{margin-left:0!important;order:3!important;width:100%!important;justify-content:flex-start!important}
+ .mast>.support-button{order:2!important}
+ .mast>.tools{order:4!important;margin-left:auto!important}
+ .nav{justify-content:flex-start!important;gap:20px!important;padding:12px 16px!important}
+}
+@media(max-width:560px){
+ .mast{column-gap:10px!important;row-gap:10px!important}
+ .mast>.logo{font-size:29px!important}
+ .mast>.utility-clock{font-size:12px!important}
+ .mast>.support-button{font-size:12px!important;padding:10px 12px!important}
+ .mast>.tools{width:100%!important;justify-content:flex-start!important;margin-left:0!important}
+ .nav{gap:18px!important;padding:12px 16px!important}
+ .nav a{font-size:13px!important}
+}
+</style><style>
+/* DeshBrief consistent masthead and category bar */
+.mast{display:flex!important;align-items:center!important;gap:clamp(12px,1.5vw,24px)!important;justify-content:flex-start!important;min-height:88px!important;padding:16px max(18px,calc((100vw - 1240px)/2))!important;flex-wrap:nowrap!important;box-sizing:border-box!important}
+.mast .logo{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .mast-date{display:flex!important;align-items:center!important;margin-left:clamp(8px,1.4vw,22px)!important;margin-right:auto!important;white-space:nowrap!important;color:#fff!important;font-size:12px!important;font-variant-numeric:tabular-nums!important}
+.mast .support-button{flex:0 0 auto!important;white-space:nowrap!important}
+.mast .tools,.mast .article-tools{display:flex!important;align-items:center!important;gap:10px!important;margin-left:0!important;flex:0 0 auto!important;white-space:nowrap!important}
+.nav{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;max-width:none!important;background:#191919!important;color:#fff!important;padding:0 max(12px,calc((100vw - 1240px)/2))!important;box-sizing:border-box!important;overflow-x:auto!important;white-space:nowrap!important}
+.nav a{display:block!important;flex:0 0 auto!important;padding:15px clamp(12px,1.5vw,23px)!important;border-right:1px solid #333!important;font-size:12px!important;font-weight:800!important;text-transform:uppercase!important;text-decoration:none!important;color:#fff!important}
+.nav a:first-child{border-left:1px solid #333!important}
+.nav a:hover{color:#e3262e!important}
+@media(max-width:900px){.mast{min-height:76px!important;padding:13px 16px!important;gap:10px!important}.mast .logo{font-size:30px!important}.mast .mast-date{margin-left:4px!important;font-size:11px!important}.mast .support-button{font-size:12px!important;padding:10px 12px!important}.mast .tools,.mast .article-tools{margin-left:auto!important}.nav{justify-content:flex-start!important;padding:0 8px!important}.nav a{padding:14px 13px!important;font-size:11px!important}}
+@media(max-width:560px){.mast{flex-wrap:wrap!important;row-gap:8px!important}.mast .mast-date{margin-right:auto!important}.mast .support-button{margin-left:auto!important}.mast .tools,.mast .article-tools{margin-left:0!important}.nav a{padding:13px 12px!important;font-size:10px!important}}
+</style>
+<style id="deshbrief-apple-system-fonts">
+/* Apple system typography with sensible fallbacks on Windows and Android */
+:root{--db-system-font:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:var(--db-system-font)!important}
+body *:not(svg):not(path){font-family:var(--db-system-font)!important}
+</style>
+
+<style id="deshbrief-social-footer">
+.db-social-links{display:flex;align-items:center;gap:12px;margin-top:18px}
+.db-social-links a{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;border-radius:50%;color:#fff;background:#1e1e1e;text-decoration:none;transition:background .18s ease,transform .18s ease}
+.db-social-links a:hover,.db-social-links a:focus-visible{background:#d92730;transform:translateY(-2px);outline:none}
+.db-social-links svg{display:block;width:21px;height:21px;fill:currentColor}
+@media(max-width:760px){.db-social-links{margin-top:14px;gap:10px}.db-social-links a{width:44px;height:44px}.db-social-links svg{width:20px;height:20px}}
+</style>
+
+</head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
+<nav class="nav" aria-label="News categories">
+<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
+<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+</nav>
+<main><p style="color:#d92730;font-size:11px;font-weight:bold">DESHBRIEF</p><h1>Contact DeshBrief</h1><p>We welcome news tips, reader feedback, correction requests, partnership enquiries and questions about our publication.</p><h2>Editorial enquiries</h2><p>Email: <a href="mailto:editor@deshbriefnews.com">editor@deshbriefnews.com</a></p><h2>Corrections</h2><p>If you believe an article contains a factual error, include the article URL, the passage in question and a reliable source supporting the correction.</p><h2>General enquiries</h2><p>Email: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p><p>These are contact addresses for the site owner to configure and monitor before public launch.</p>
 <h2>Send us a message</h2>
 <p>Use this form for news tips, feedback, corrections or other enquiries. Your message will be sent to the DeshBrief newsroom.</p>
 <form id="contactForm" style="display:grid;gap:12px;max-width:620px">
@@ -108,7 +243,41 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
   <button type="submit" style="justify-self:start;background:#d92730;color:white;border:0;border-radius:6px;padding:12px 22px;font-weight:700;cursor:pointer">Send message</button>
   <p id="contactMessage" role="status" aria-live="polite"></p>
 </form>
-</main><footer class="footer"><a class="logo" href="/">Desh<span>Brief</span></a><div class="links"><a href="/">Home</a><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/privacy">Privacy Policy</a><a href="/cookie-policy">Cookie Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/pricing">Pricing</a><a href="/refund-policy">Refund Policy</a><a href="/support">Reader Support</a><a href="/weather">Weather</a></div><p>© 2026 DeshBrief</p><p class="site-credit" style="font-size:10px;color:#999;margin-top:10px">Built with the help of ChatGPT.</p><div class="links social-links" aria-label="Follow DeshBrief" style="flex-wrap:wrap"><a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer">X</a><a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer">Instagram</a></div></footer>
+</main><footer class="footer db-footer">
+  <div class="db-footer-top">
+    <div class="db-footer-brand"><a class="logo" href="/">Desh<span>Brief</span></a><p class="db-footer-tagline">Independent journalism. Clear context. A wider view.</p>
+<div class="db-social-links" aria-label="DeshBrief social media">
+  <a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4z"/></svg>
+  </a>
+  <a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20z"/></svg>
+  </a>
+  <a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4H7.2zm4.8 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>
+  </a>
+</div>
+</div>
+    
+    <nav class="db-footer-group" aria-label="About DeshBrief">
+      <h3>About DeshBrief</h3><ul>
+        <li><a href="/about">About Us</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/cookie-policy.html">Cookie Policy</a></li><li><a href="/terms.html">Terms &amp; Conditions</a></li>
+      </ul>
+    </nav>
+    <nav class="db-footer-group" aria-label="Reader support">
+      <h3>Reader Support</h3><ul>
+        <li><a href="/support.html">Support DeshBrief</a></li><li><a href="/pricing.html">Reader Support Details</a></li><li><a href="/refund-policy.html">Refund Policy</a></li><li><a href="/#newsletter-title">Subscribe to Newsletter</a></li>
+      </ul>
+    </nav>
+    <nav class="db-footer-group" aria-label="Connect with DeshBrief">
+      <h3>Connect</h3><ul>
+        <li><a href="mailto:contact@deshbriefnews.com?subject=Editorial%20or%20Advertising%20Enquiry">Editorial &amp; Advertising Enquiries</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="db-footer-bottom">
+    <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p></div>
+</footer>
 <script>
 (function(){
   const form=document.getElementById('contactForm');
@@ -130,4 +299,4 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
   });
 })();
 </script>
-<script>(function(){function updateDeshBriefClock(){var now=new Date();var date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);var time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(now);var d=document.getElementById('db-current-date'),t=document.getElementById('db-current-time');if(d)d.textContent=date;if(t)t.textContent=time+' IST'}updateDeshBriefClock();setInterval(updateDeshBriefClock,30000)})();</script></body></html>
+<script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script></body></html>
