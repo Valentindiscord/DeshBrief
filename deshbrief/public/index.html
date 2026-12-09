@@ -175,7 +175,15 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 }
 
 
-.db-home-market-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.db-home-market-item{background:#fff;border:1px solid #e2e4e7;border-radius:7px;padding:10px 12px;min-width:0}.db-home-market-item strong{display:block;font-size:11px}.db-home-market-item b{display:block;font-size:16px;margin:4px 0}.db-home-market-item small{font-size:10px}.db-home-market-item .up{color:#16834b}.db-home-market-item .down{color:#c62828}@media(max-width:760px){.db-home-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.db-home-market-grid{display:block;overflow:hidden;width:100%;min-height:82px;position:relative}
+.db-home-market-track{display:flex;gap:9px;width:max-content;animation:dbHomeMarketScroll 34s linear infinite}
+.db-home-market-grid:hover .db-home-market-track{animation-play-state:paused}
+.db-home-market-group{display:flex;gap:9px;flex:0 0 auto}
+.db-home-market-item{display:flex;flex-direction:column;justify-content:center;width:190px;min-height:78px;background:#fff;border:1px solid #e2e4e7;border-radius:7px;padding:10px 12px;flex:0 0 auto}
+.db-home-market-item strong{display:block;font-size:11px}.db-home-market-item b{display:block;font-size:16px;margin:4px 0}.db-home-market-item small{font-size:10px}.db-home-market-item .up{color:#16834b}.db-home-market-item .down{color:#c62828}
+@keyframes dbHomeMarketScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.db-home-market-track{animation:none}.db-home-market-grid{overflow-x:auto}}
+@media(max-width:760px){.db-home-market-item{width:165px}}
 </style>
 <script>
 (function(){
@@ -545,4 +553,4 @@ newsletterForm.addEventListener('submit',async event=>{
 })();
 </script>
 
-<script id="db-home-market-api">(async()=>{const el=document.getElementById('deshbrief-market-ticker');if(!el)return;try{const r=await fetch('/api/markets/overview');const d=await r.json();if(!r.ok)throw Error(d.error||'Market data unavailable');el.innerHTML=(d.indices||[]).slice(0,5).map(x=>`<a class="db-home-market-item" href="/markets"><strong>${String(x.name||'').replace(/[&<>]/g,'')}</strong><b>${Number(x.price).toLocaleString('en-IN',{maximumFractionDigits:2})}</b><small class="${Number(x.changePct)>=0?'up':'down'}">${Number(x.changePct)>0?'+':''}${Number(x.changePct).toFixed(2)}%</small></a>`).join('')||'<span class="market-fallback">No index quotes available. <a href="/markets">Open Markets</a></span>'}catch(e){el.innerHTML=`<span class="market-fallback">${String(e.message||'Market data unavailable').replace(/[&<>]/g,'')} · <a href="/markets">Open Markets</a></span>`}})();</script></body></html>
+<script id="db-home-market-api">(async()=>{const el=document.getElementById('deshbrief-market-ticker');if(!el)return;try{const r=await fetch('/api/markets/overview');const d=await r.json();if(!r.ok)throw Error(d.error||'Market data unavailable');const items=(d.indices||[]).slice(0,8);const cards=items.map(x=>`<a class="db-home-market-item" href="/markets"><strong>${String(x.name||'').replace(/[&<>]/g,'')}</strong><b>${Number(x.price).toLocaleString('en-IN',{maximumFractionDigits:2})}</b><small class="${Number(x.changePct)>=0?'up':'down'}">${Number(x.changePct)>0?'+':''}${Number(x.changePct).toFixed(2)}%</small></a>`).join('');el.innerHTML=cards?`<div class="db-home-market-track"><div class="db-home-market-group">${cards}</div><div class="db-home-market-group" aria-hidden="true">${cards}</div></div>`:'<span class="market-fallback">No index quotes available. <a href="/markets">Open Markets</a></span>'}catch(e){el.innerHTML=`<span class="market-fallback">${String(e.message||'Market data unavailable').replace(/[&<>]/g,'')} · <a href="/markets">Open Markets</a></span>`}})();</script></body></html>
