@@ -80,6 +80,40 @@ html[data-deshbrief-theme="dark"] .muted{color:#aab2bd}
  .db-footer-socials{justify-content:flex-start!important;gap:20px!important}
 }
 
+
+/* Shared DeshBrief scrolling Market Watch */
+.db-global-market-watch{background:#f4f4f1;border-top:1px solid #dedede;border-bottom:1px solid #dedede;padding:18px 0 12px;margin:0;width:100%;overflow:hidden}
+.db-global-market-inner{max-width:1320px;margin:0 auto;padding:0 22px}
+.db-global-market-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.db-global-market-kicker{display:block;color:#d92730;font:800 10px/1.3 Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase}
+.db-global-market-title{margin:3px 0 0;color:#111;font:800 20px/1.2 Arial,sans-serif;text-transform:uppercase}
+.db-global-market-head a{font:12px Arial,sans-serif;color:#555;text-decoration:underline;white-space:nowrap}
+.db-global-market-viewport{width:100%;overflow:hidden;min-height:76px;position:relative}
+.db-global-market-track{display:flex;gap:10px;width:max-content;animation:dbGlobalMarketScroll 38s linear infinite}
+.db-global-market-viewport:hover .db-global-market-track{animation-play-state:paused}
+.db-global-market-group{display:flex;gap:10px;flex:0 0 auto}
+.db-global-market-card{display:flex;flex-direction:column;justify-content:center;width:178px;min-height:72px;box-sizing:border-box;padding:10px 13px;background:#fff;border:1px solid #e0e3e7;border-radius:8px;color:#111;text-decoration:none}
+.db-global-market-card strong{font:700 11px Arial,sans-serif}
+.db-global-market-card b{font:800 17px Arial,sans-serif;margin:5px 0}
+.db-global-market-card small{font:11px Arial,sans-serif;color:#16834b}
+.db-global-market-card small.down{color:#c62828}
+.db-global-market-disclaimer{margin:8px 0 0;color:#737b84;font:10px/1.4 Arial,sans-serif}
+@keyframes dbGlobalMarketScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.db-global-market-track{animation:none}.db-global-market-viewport{overflow-x:auto}}
+@media(max-width:650px){.db-global-market-inner{padding:0 14px}.db-global-market-card{width:155px}.db-global-market-title{font-size:18px}}
+html[data-deshbrief-theme="dark"] .db-global-market-watch{background:#171c22;border-color:#343b45}
+html[data-deshbrief-theme="dark"] .db-global-market-title{color:#f2f4f7}
+html[data-deshbrief-theme="dark"] .db-global-market-card{background:#20262e;border-color:#3a424d;color:#f2f4f7}
+html[data-deshbrief-theme="dark"] .db-global-market-head a,html[data-deshbrief-theme="dark"] .db-global-market-disclaimer{color:#aeb7c2}
+
+
+.db-home-market-grid{display:block!important;overflow:hidden;width:100%;min-height:82px;position:relative}
+.db-home-market-track{display:flex;gap:9px;width:max-content;animation:dbHomeMarketScroll 34s linear infinite}
+.db-home-market-grid:hover .db-home-market-track{animation-play-state:paused}
+.db-home-market-group{display:flex;gap:9px;flex:0 0 auto}
+@keyframes dbHomeMarketScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.db-home-market-track{animation:none}.db-home-market-grid{overflow-x:auto}}
+
 </style>
 <script>
 (function(){
@@ -259,7 +293,7 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 }
 </style>
 
-</head>
+<style id="db-linkedin-social-style">.db-linkedin-social{display:inline-flex;align-items:center;gap:7px;margin:8px 12px 0 0;color:inherit;text-decoration:none;font:12px Arial,sans-serif}.db-linkedin-social svg{width:18px;height:18px;fill:currentColor;vertical-align:middle}.db-linkedin-social:hover{opacity:.78}</style></head>
 <body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
 <form class="db-header-search" id="db-header-search" role="search" autocomplete="off">
   <input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2">
@@ -320,7 +354,7 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
     <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p>
     
   </div>
-</footer><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script>
+<a class="db-linkedin-social" href="https://www.linkedin.com/company/deshbrief" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3.5 9h3.4v11.5H3.5zM9 9h3.2v1.6h.1A3.5 3.5 0 0 1 15.5 8.8c3.5 0 4.1 2.3 4.1 5.2v6.5h-3.4v-5.8c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v5.9H9z"/></svg><span>LinkedIn</span></a></footer><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script>
 <script id="db-search-latest-script">
 (()=>{
   const api='/api/articles';
@@ -379,6 +413,57 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
     if(results&&form&&!form.contains(e.target))results.classList.remove('is-open');
   });
   load();
+})();
+</script>
+
+
+
+
+
+<script id="db-global-market-watch-script">
+(function(){
+ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function tvFallback(el){
+   if(!el||el.dataset.tvFallback==='1')return;
+   el.dataset.tvFallback='1';
+   el.innerHTML='<div class="tradingview-widget-container" style="width:100%"><div class="tradingview-widget-container__widget"></div></div>';
+   const widget=el.querySelector('.tradingview-widget-container');
+   const script=document.createElement('script');script.async=true;
+   script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+   script.textContent=JSON.stringify({symbols:[
+     {proName:'NSE:NIFTY',title:'NIFTY 50'},{proName:'BSE:SENSEX',title:'SENSEX'},
+     {proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'NASDAQ:NDX',title:'NASDAQ 100'},
+     {proName:'DJ:DJI',title:'DOW JONES'},{proName:'FX_IDC:USDINR',title:'USD / INR'},
+     {proName:'TVC:GOLD',title:'GOLD'},{proName:'TVC:USOIL',title:'CRUDE OIL'}
+   ],showSymbolLogo:true,colorTheme:document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'dark':'light',isTransparent:false,displayMode:'adaptive',locale:'en'});
+   widget.appendChild(script);
+ }
+ window.dbMarketTradingViewFallback=tvFallback;
+ function getTarget(){
+   return document.getElementById('db-global-market-ticker')||
+     document.getElementById('deshbrief-market-ticker')||
+     document.getElementById('marketStrip');
+ }
+ function createStrip(){
+   let el=getTarget();if(el)return el;
+   const section=document.createElement('section');section.id='db-global-market-watch';section.className='db-global-market-watch';section.setAttribute('aria-label','Market Watch');
+   section.innerHTML='<div class="db-global-market-inner"><div class="db-global-market-head"><div><span class="db-global-market-kicker">MARKETS AT A GLANCE</span><h2 class="db-global-market-title">Market Watch</h2></div><a href="/markets">Full Markets Dashboard →</a></div><div class="db-global-market-viewport" id="db-global-market-ticker"><span class="market-fallback">Loading market quotes…</span></div><p class="db-global-market-disclaimer">Financial data by EODHD; market coverage and delays depend on provider entitlements.</p></div>';
+   const latest=document.querySelector('.db-latest-ticker'),nav=document.querySelector('nav.nav'),main=document.querySelector('main');
+   if(latest&&latest.parentNode)latest.insertAdjacentElement('afterend',section);else if(nav&&nav.parentNode)nav.insertAdjacentElement('afterend',section);else if(main&&main.parentNode)main.insertAdjacentElement('beforebegin',section);
+   return section.querySelector('#db-global-market-ticker');
+ }
+ async function load(){
+   const el=getTarget()||createStrip();if(!el)return;
+   try{
+     const r=await fetch('/api/markets/overview',{headers:{Accept:'application/json'}});
+     const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+     const items=(d.indices||[]).slice(0,8).filter(x=>Number.isFinite(Number(x.price)));
+     if(!items.length)throw new Error('No market quotes returned');
+     const cards=items.map(x=>'<a class="db-global-market-card" href="/markets"><strong>'+esc(x.name)+'</strong><b>'+Number(x.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'</b><small class="'+(Number(x.changePct)>=0?'up':'down')+'">'+(Number(x.changePct)>0?'+':'')+Number(x.changePct||0).toFixed(2)+'%</small></a>').join('');
+     el.innerHTML='<div class="db-global-market-track"><div class="db-global-market-group">'+cards+'</div><div class="db-global-market-group" aria-hidden="true">'+cards+'</div></div>';
+   }catch(e){tvFallback(el)}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
 })();
 </script>
 
