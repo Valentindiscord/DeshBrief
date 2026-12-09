@@ -100,20 +100,7 @@ async function dbReady() {
     consented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
-  // Bring older production databases forward without dropping or rewriting articles.
   await pool.query(`ALTER TABLE articles
-    ADD COLUMN IF NOT EXISTS slug TEXT,
-    ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS summary TEXT NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'India',
-    ADD COLUMN IF NOT EXISTS author TEXT NOT NULL DEFAULT 'DeshBrief Desk',
-    ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
-    ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'draft',
-    ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb,
-    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS keywords TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS hashtags TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS content_blocks JSONB NOT NULL DEFAULT '[]'::jsonb`);
@@ -391,7 +378,7 @@ app.get('/api/articles',async(req,res)=>{
       FROM articles WHERE status='published' ${where}
       ORDER BY COALESCE(published_at,created_at) DESC`,params);
     res.json({articles:rows});
-  } catch(e){console.error('Public articles query failed:',e.message);res.status(500).json({error:'Could not load articles. Please check the Render database logs.'});}
+  } catch(e){res.status(500).json({error:'Could not load articles'});}
 });
 // Trending stories are ranked by recorded article views from the last 7 days.
 app.get('/api/articles/trending',async(req,res)=>{
@@ -423,146 +410,11 @@ app.post('/api/articles/:slug/view',async(req,res)=>{
 app.get('/api/articles/:slug',async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Database is not configured yet'});
   try {
-    const {rows}=await pool.query(`SELECT * FROM articles
-      WHERE LOWER(TRIM(slug))=LOWER(TRIM($1)) AND LOWER(TRIM(status))='published'
-      LIMIT 1`,[req.params.slug]);
-    if(!rows[0]) return res.status(404).json({error:'Article not found or not published'});
+    const {rows}=await pool.query(`SELECT * FROM articles WHERE slug=$1 AND status='published'`,[req.params.slug]);
+    if(!rows[0]) return res.status(404).json({error:'Article not found'});
     res.json({article:rows[0]});
-  } catch(e){console.error('Public article query failed:',e.message);res.status(500).json({error:'Could not load article'});}
+  } catch(e){res.status(500).json({error:'Could not load article'});}
 });
-
-// DeshBrief Markets — EODHD server-side integration.
-// Keep EODHD_API_TOKEN private in Render. Public clients only call /api/markets/*.
-const marketCache = new Map();
-const MARKET_UNIVERSE = [
-  {symbol:'RELIANCE.NSE',name:'Reliance Industries',sector:'Energy'},
-  {symbol:'TCS.NSE',name:'Tata Consultancy Services',sector:'Information Technology'},
-  {symbol:'HDFCBANK.NSE',name:'HDFC Bank',sector:'Financial Services'},
-  {symbol:'ICICIBANK.NSE',name:'ICICI Bank',sector:'Financial Services'},
-  {symbol:'INFY.NSE',name:'Infosys',sector:'Information Technology'},
-  {symbol:'BHARTIARTL.NSE',name:'Bharti Airtel',sector:'Telecommunication'},
-  {symbol:'ITC.NSE',name:'ITC',sector:'Consumer Goods'},
-  {symbol:'SBIN.NSE',name:'State Bank of India',sector:'Financial Services'},
-  {symbol:'LT.NSE',name:'Larsen & Toubro',sector:'Industrials'},
-  {symbol:'HINDUNILVR.NSE',name:'Hindustan Unilever',sector:'Consumer Goods'},
-  {symbol:'BAJFINANCE.NSE',name:'Bajaj Finance',sector:'Financial Services'},
-  {symbol:'MARUTI.NSE',name:'Maruti Suzuki',sector:'Automotive'},
-  {symbol:'SUNPHARMA.NSE',name:'Sun Pharmaceutical',sector:'Healthcare'},
-  {symbol:'TATAMOTORS.NSE',name:'Tata Motors',sector:'Automotive'},
-  {symbol:'TATASTEEL.NSE',name:'Tata Steel',sector:'Materials'},
-  {symbol:'AXISBANK.NSE',name:'Axis Bank',sector:'Financial Services'},
-  {symbol:'WIPRO.NSE',name:'Wipro',sector:'Information Technology'},
-  {symbol:'ONGC.NSE',name:'ONGC',sector:'Energy'},
-  {symbol:'NTPC.NSE',name:'NTPC',sector:'Utilities'},
-  {symbol:'POWERGRID.NSE',name:'Power Grid Corporation',sector:'Utilities'}
-];
-const MARKET_INDICES = [
-  {symbol:process.env.EODHD_NIFTY_SYMBOL||'NIFTY.INDX',name:'NIFTY 50',region:'India'},
-  {symbol:process.env.EODHD_SENSEX_SYMBOL||'SENSEX.INDX',name:'SENSEX',region:'India'},
-  {symbol:process.env.EODHD_SP500_SYMBOL||'GSPC.INDX',name:'S&P 500',region:'United States'},
-  {symbol:process.env.EODHD_NASDAQ_SYMBOL||'NDX.INDX',name:'NASDAQ 100',region:'United States'},
-  {symbol:process.env.EODHD_DOW_SYMBOL||'DJI.INDX',name:'Dow Jones',region:'United States'}
-];
-function marketCached(key, ttlMs, loader) {
-  const cached=marketCache.get(key);
-  if(cached && cached.expires>Date.now()) return Promise.resolve(cached.value);
-  return loader().then(value=>{marketCache.set(key,{value,expires:Date.now()+ttlMs});return value;});
-}
-async function eodhdRequest(endpoint, params={}) {
-  const token=process.env.EODHD_API_TOKEN;
-  if(!token) { const e=new Error('Market data API is not configured. Add EODHD_API_TOKEN in Render.'); e.status=503; throw e; }
-  const url=new URL('https://eodhd.com/api/'+endpoint.replace(/^\//,''));
-  url.searchParams.set('api_token',token); url.searchParams.set('fmt','json');
-  Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null)url.searchParams.set(k,typeof v==='object'?JSON.stringify(v):String(v));});
-  const response=await fetch(url,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(14000)});
-  const data=await response.json().catch(()=>null);
-  if(!response.ok || data?.error) {
-    const msg=String(data?.message||data?.error||`EODHD returned HTTP ${response.status}`).slice(0,240);
-    const e=new Error(response.status===401?'EODHD rejected the API token. Check EODHD_API_TOKEN.':response.status===403?'Your EODHD plan does not include this dataset or exchange. Check plan access and ticker coverage.':response.status===429?'EODHD API rate limit reached. Please retry after the provider reset.':msg);
-    e.status=response.status||502; throw e;
-  }
-  return data;
-}
-function marketNumber(value){const n=Number(value);return Number.isFinite(n)?n:null;}
-function normalizeMarketQuote(q, fallback={}) {
-  if(!q || typeof q!=='object') return null;
-  const price=marketNumber(q.close??q.price??q.adjusted_close);
-  if(price===null) return null;
-  const change=marketNumber(q.change??q.refund_1d);
-  const changePct=marketNumber(q.change_p??q.refund_1d_p);
-  return {symbol:q.code&&q.exchange?`${q.code}.${q.exchange}`:(q.code||fallback.symbol||''),name:q.name||fallback.name||q.code||fallback.symbol||'Instrument',price,change,changePct,volume:marketNumber(q.volume??q.avgvol_1d),currency:q.currency_symbol||q.currency||'INR',asOf:q.timestamp||q.date||q.last_day_data_date||null,source:'EODHD'};
-}
-async function getMarketQuote(symbol, fallback={}) {
-  try { const data=await eodhdRequest(`real-time/${encodeURIComponent(symbol)}`); const quote=normalizeMarketQuote(data,fallback); if(quote) return quote; }
-  catch(error) { /* Fall back to the latest completed daily bar below. */ }
-  try {
-    const from=new Date(Date.now()-10*86400000).toISOString().slice(0,10);
-    const rows=await eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from,period:'d'});
-    if(Array.isArray(rows)&&rows.length){const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null;const close=marketNumber(last.adjusted_close??last.close);const prior=prev?marketNumber(prev.adjusted_close??prev.close):null;if(close!==null)return {symbol,name:fallback.name||symbol,price:close,change:prior===null?null:close-prior,changePct:prior===null||!prior?null:((close-prior)/prior)*100,volume:marketNumber(last.volume),currency:'INR',asOf:last.date||null,source:'EODHD',delayed:true};}
-  } catch(error) { return {unavailable:true,symbol,name:fallback.name||symbol,error:error.message}; }
-  return {unavailable:true,symbol,name:fallback.name||symbol,error:'No quote or daily history is available for this symbol.'};
-}
-app.get('/api/markets/config',(_req,res)=>res.json({configured:!!process.env.EODHD_API_TOKEN,provider:'EODHD',currency:'INR',refreshSeconds:300,coverageNote:'Market data availability, delay and exchange coverage depend on your EODHD subscription and instrument entitlements.'}));
-app.get('/api/markets/overview',rateLimit({windowMs:60*1000,max:30}),async(_req,res)=>{
-  try {
-    const data=await marketCached('overview-v1',5*60*1000,async()=>{
-      const indexResults=await Promise.all(MARKET_INDICES.map(x=>getMarketQuote(x.symbol,x)));
-      let screener=[];
-      try { const raw=await eodhdRequest('screener',{filters:[['exchange','=','nse']],sort:'market_capitalization.desc',limit:100,offset:0}); screener=Array.isArray(raw?.data)?raw.data:(Array.isArray(raw)?raw:[]); }
-      catch(error){ console.warn('EODHD NSE screener unavailable:',error.message); }
-      const stocks=screener.map(x=>normalizeMarketQuote(x,{name:x.name,symbol:x.code+'.'+(x.exchange||'NSE')})).filter(Boolean).map((q,i)=>({...q,sector:screener[i]?.sector||'Other',industry:screener[i]?.industry||''}));
-      const gainers=[...stocks].filter(x=>x.changePct!==null).sort((a,b)=>b.changePct-a.changePct).slice(0,10);
-      const losers=[...stocks].filter(x=>x.changePct!==null).sort((a,b)=>a.changePct-b.changePct).slice(0,10);
-      const mostActive=[...stocks].filter(x=>x.volume!==null).sort((a,b)=>b.volume-a.volume).slice(0,10);
-      const sectorsMap=new Map(); stocks.forEach(x=>{const key=x.sector||'Other';const v=sectorsMap.get(key)||{sector:key,total:0,count:0};if(x.changePct!==null){v.total+=x.changePct;v.count++;}sectorsMap.set(key,v);});
-      const sectors=[...sectorsMap.values()].filter(x=>x.count).map(x=>({sector:x.sector,changePct:x.total/x.count,stocks:x.count})).sort((a,b)=>b.changePct-a.changePct);
-      return {indices:indexResults.filter(x=>x&&!x.unavailable).map((x)=>({...x,region:MARKET_INDICES.find(i=>i.symbol===x.symbol)?.region||'Global'})),indexUnavailable:indexResults.filter(x=>x?.unavailable),gainers,losers,mostActive,sectors,universeCount:stocks.length,deliveryAvailable:false,updatedAt:new Date().toISOString(),dataDate:stocks[0]?.asOf||null};
-    });
-    if(!process.env.EODHD_API_TOKEN) return res.status(503).json({error:'Market data API is not configured. Add EODHD_API_TOKEN in Render.',provider:'EODHD'});
-    res.set('Cache-Control','public, max-age=60, stale-while-revalidate=240').json(data);
-  } catch(error){console.error('Markets overview failed:',error.message);res.status(error.status||502).json({error:error.message||'Market data is temporarily unavailable.'});}
-});
-app.get('/api/markets/search',rateLimit({windowMs:60*1000,max:30}),async(req,res)=>{
-  const q=String(req.query.q||'').trim().slice(0,60);
-  if(q.length<2) return res.json({results:[]});
-  try {
-    const data=await marketCached('search:'+q.toLowerCase(),10*60*1000,()=>eodhdRequest(`search/${encodeURIComponent(q)}`,{limit:12}));
-    const rows=Array.isArray(data)?data:[];
-    res.json({results:rows.filter(x=>String(x.exchange||'').toUpperCase()==='NSE').slice(0,10).map(x=>({symbol:`${x.Code||x.code}.NSE`,name:x.Name||x.name||x.Code||x.code,exchange:x.Exchange||x.exchange,currency:x.Currency||x.currency||'INR',type:x.Type||x.type||'Equity'}))});
-  } catch(error){res.status(error.status||502).json({error:error.message});}
-});
-app.get('/api/markets/watchlist',rateLimit({windowMs:60*1000,max:30}),async(req,res)=>{
-  const symbols=String(req.query.symbols||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(NSE|BSE|US|LSE|NASDAQ|NYSE)$/.test(x)).slice(0,12);
-  if(!symbols.length) return res.json({quotes:[]});
-  try {
-    const quotes=await Promise.all(symbols.map(symbol=>marketCached('quote:'+symbol,60*1000,()=>getMarketQuote(symbol,{symbol,name:symbol.split('.')[0]}))));
-    res.json({quotes:quotes.filter(x=>x&&!x.unavailable)});
-  } catch(error){res.status(error.status||502).json({error:error.message});}
-});
-app.get('/api/markets/ipos',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
-  try { const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
-    const rows=await marketCached('ipos:'+today,30*60*1000,()=>eodhdRequest('calendar/ipos',{from:today,to:later}));
-    res.json({items:Array.isArray(rows)?rows:[]});
-  } catch(error){res.status(error.status||502).json({error:error.message});}
-});
-app.get('/api/markets/corporate-actions',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
-  try { const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
-    const [dividends,splits]=await Promise.all([
-      marketCached('dividends:'+today,30*60*1000,()=>eodhdRequest('calendar/dividends',{from:today,to:later})),
-      marketCached('splits:'+today,30*60*1000,()=>eodhdRequest('calendar/splits',{from:today,to:later}))
-    ]);
-    res.json({dividends:Array.isArray(dividends)?dividends:[],splits:Array.isArray(splits)?splits:[]});
-  } catch(error){res.status(error.status||502).json({error:error.message});}
-});
-app.get('/api/markets/monthly-returns',rateLimit({windowMs:60*1000,max:20}),async(req,res)=>{
-  try {
-    const symbols=String(req.query.symbols||'NIFTY.INDX,SENSEX.INDX').split(',').map(x=>x.trim()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(INDX|NSE|BSE|US)$/.test(x)).slice(0,8);
-    const from=new Date();from.setMonth(from.getMonth()-12);const start=from.toISOString().slice(0,10),end=new Date().toISOString().slice(0,10);
-    const series=await Promise.all(symbols.map(async symbol=>{try{const rows=await marketCached('monthly:'+symbol,30*60*1000,()=>eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from:start,to:end,period:'m'}));const values=Array.isArray(rows)?rows:[];return {symbol,values:values.map((r,i)=>({date:r.date,close:marketNumber(r.adjusted_close??r.close),returnPct:i?(((Number(r.adjusted_close??r.close)/Number(values[i-1].adjusted_close??values[i-1].close))-1)*100):null}))};}catch(error){return {symbol,error:error.message,values:[]};}}));
-    res.json({series});
-  } catch(error){res.status(error.status||502).json({error:error.message});}
-});
-
 // Reader comments are private until approved by an administrator.
 app.post('/api/articles/:slug/comments',rateLimit({windowMs:10*60*1000,max:5}),async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Comments are temporarily unavailable'});
@@ -772,24 +624,7 @@ app.get('/article/:slug',async(req,res)=>{
   const sendReader=async(article)=>{
     try {
       let page=await fs.promises.readFile(path.join(__dirname,'public','article.html'),'utf8');
-      const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const escapeAttr=value=>escapeHtml(value);
-      const plainText=value=>String(value??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/(?:p|div|h[1-6]|li|blockquote|section)>/gi,'\n\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'\"').replace(/&#39;/gi,"'").trim();
-      const renderFallbackBody=article=>{
-        const blocks=Array.isArray(article?.content_blocks)?article.content_blocks:[];
-        const rendered=[];
-        for(const block of blocks){
-          if(!block||typeof block!=='object') continue;
-          const type=block.type||'paragraph';
-          if(type==='heading'&&String(block.text||'').trim()) rendered.push(`<h2>${escapeHtml(block.text)}</h2>`);
-          else if(type==='image'&&/^https?:\/\//i.test(String(block.url||''))) rendered.push(`<figure class="content-block"><img src="${escapeAttr(block.url)}" alt="${escapeAttr(block.text||'Article image')}" loading="lazy">${block.text?`<figcaption>${escapeHtml(block.text)}</figcaption>`:''}</figure>`);
-          else if(type==='link'&&/^https?:\/\//i.test(String(block.url||''))) rendered.push(`<p><a href="${escapeAttr(block.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.text||block.url)}</a></p>`);
-          else if(type==='youtube') rendered.push(`<p>${escapeHtml(block.text||'Video')}</p>`);
-          else { const text=plainText(block.html||block.text||''); if(text) rendered.push(`<p>${escapeHtml(text).replace(/\n/g,'<br>')}</p>`); }
-        }
-        if(!rendered.length){const text=plainText(article?.body||'');if(text) rendered.push(...text.split(/\n{2,}/).map(part=>part.trim()).filter(Boolean).map(part=>`<p>${escapeHtml(part).replace(/\n/g,'<br>')}</p>`));}
-        return rendered.length?rendered.join(''):'<p class="db-article-content-unavailable">The article has been published, but its full story text is not available in the saved article record. Please contact the DeshBrief newsroom.</p>';
-      };
+      const escapeAttr=value=>String(value??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       const title=article?.title||'DeshBrief — Latest News and Updates';
       const description=article?.summary||'Read the latest news and updates on DeshBrief.';
       const canonical=`https://${req.get('host')}/article/${encodeURIComponent(req.params.slug)}`;
@@ -809,33 +644,7 @@ app.get('/article/:slug',async(req,res)=>{
         `<meta name="twitter:description" content="${escapeAttr(description)}">`,
         imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
       ].filter(Boolean).join('\n');
-      const articleJson=article?JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'):'';
-      const bootstrap=articleJson?`<script id=\"db-article-bootstrap\" type=\"application/json\">${articleJson}</script>`:'';
-      if(article){
-        const articleText=plainText([article.summary||'',article.body||'',JSON.stringify(article.content_blocks||[])].join(' '));
-        const readMinutes=Math.max(1,Math.ceil((articleText.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu)||[]).length/200));
-        const articleLink=`https://${req.get('host')}/article/${encodeURIComponent(req.params.slug)}`;
-        const fallback=`<p class=\"tag\">${escapeHtml(article.category||'News')}</p>
-          <h1 class=\"title\">${escapeHtml(article.title||'')}</h1>
-          <div class=\"db-article-meta-actions\">
-            <div class=\"db-article-meta\">
-              <div class=\"db-article-byline\"><strong>Author:</strong> ${escapeHtml(article.author||'DeshBrief Editorial Desk')} <span class=\"meta-sep\">|</span> ${escapeHtml(article.category||'News')} <span class=\"meta-sep\">|</span> ${escapeHtml(article.published_at||article.created_at||'')}</div>
-              <div class=\"db-read-time\"><strong>Read Time:</strong> ${readMinutes} min</div>
-            </div>
-            <div class=\"db-article-action-row\">
-              <a class=\"db-google-favorites\" href=\"https://www.google.com/preferences/favorites?q=${encodeURIComponent('https://deshbriefnews.com')}\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"db-google-g\">G</span><span>Add to favorites</span></a>
-              <a class=\"db-article-share-fallback\" href=\"https://wa.me/?text=${encodeURIComponent((article.title||'DeshBrief')+' '+articleLink)}\" target=\"_blank\" rel=\"noopener noreferrer\">↗ Share</a>
-              <button class=\"db-copy-article-link\" type=\"button\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>this.textContent='Copied').catch(()=>prompt('Copy article link',location.href))\">Copy link</button>
-            </div>
-          </div>
-          ${article.image_url&&/^https?:\/\//i.test(String(article.image_url))?`<img class=\"hero\" src=\"${escapeAttr(article.image_url)}\" alt=\"${escapeAttr(article.title||'')}\">`:''}
-          ${article.summary?`<p class=\"db-article-summary\">${escapeHtml(article.summary)}</p>`:''}
-          <div class=\"body\">${renderFallbackBody(article)}</div>`;
-        page=page.replace('<main class=\"wrap\" id=\"article\">Loading article…</main>',`<main class=\"wrap\" id=\"article\">${fallback}</main>`);
-      } else {
-        const missing=`<section class=\"db-article-load-error\"><h1>We’re retrieving this story</h1><p>The article record could not be found in the published-news feed. Please refresh or return to the latest headlines.</p><p><a href=\"/\">Return to DeshBrief home</a></p><button type=\"button\" onclick=\"location.reload()\">Try again</button></section>`;
-        page=page.replace('<main class=\"wrap\" id=\"article\">Loading article…</main>',`<main class=\"wrap\" id=\"article\">${missing}</main>`);
-      }
+      const bootstrap=article ? `<script>window.__DESHBRIEF_ARTICLE__=${JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')};</script>` : '';
       page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
@@ -846,49 +655,18 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    // Match slugs case-insensitively and tolerate historical status casing.
-    // The public homepage only links published stories; this prevents a casing
-    // mismatch from producing an empty reader page for an otherwise live story.
-    let result=await pool.query(
-      "SELECT * FROM articles WHERE LOWER(slug)=LOWER($1) AND LOWER(TRIM(status))='published' LIMIT 1",
-      [req.params.slug]
-    );
-    if(!result.rows[0]) {
-      // Some older records may contain leading/trailing whitespace in the slug.
-      result=await pool.query(
-        "SELECT * FROM articles WHERE LOWER(TRIM(slug))=LOWER(TRIM($1)) AND LOWER(TRIM(status))='published' LIMIT 1",
-        [req.params.slug]
-      );
-    }
-    return sendReader(result.rows[0]||null);
+    const {rows}=await pool.query("SELECT * FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
-    try {
-      let page=await require('fs').promises.readFile(path.join(__dirname,'public','article.html'),'utf8');
-      const message='We could not retrieve this story from the newsroom database. Please refresh in a moment or return to the latest news.';
-      const safe=message.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      page=page.replace('<main class="wrap" id="article">Loading article…</main>',
-        `<main class="wrap" id="article"><section class="db-article-load-error"><h1>Article temporarily unavailable</h1><p>${safe}</p><p><a href="/">Return to DeshBrief home</a></p><button type="button" onclick="location.reload()">Try again</button></section></main>`);
-      res.status(503).type('html').send(page);
-    } catch(renderError) {
-      console.error('Article error page rendering failed:',renderError.message);
-      res.status(503).send('Article temporarily unavailable. Please try again.');
-    }
+    return sendReader(null);
   }
 });
 app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
 app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weather.html')));
-app.get('/markets',(_req,res)=>res.sendFile(path.join(__dirname,'public','markets.html')));
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
-// Friendly aliases for every reader-support and policy page used in the footer.
-app.get('/cookie-policy',(_req,res)=>res.sendFile(path.join(__dirname,'public','cookie-policy.html')));
-app.get('/terms',(_req,res)=>res.sendFile(path.join(__dirname,'public','terms.html')));
-app.get('/support',(_req,res)=>res.sendFile(path.join(__dirname,'public','support.html')));
-app.get('/pricing',(_req,res)=>res.sendFile(path.join(__dirname,'public','pricing.html')));
-app.get('/refund-policy',(_req,res)=>res.sendFile(path.join(__dirname,'public','refund-policy.html')));
-app.get('/sitemap',(_req,res)=>res.redirect(301,'/sitemap.xml'));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
