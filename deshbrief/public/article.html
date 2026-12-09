@@ -603,6 +603,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
  .db-tradingview-ticker{height:46px!important;min-height:46px!important;margin-top:6px!important}
 }
 @media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
+.db-article-content-unavailable{padding:18px;border:1px solid #e2b8b8;background:#fff8f8;color:#713b3b;font:15px/1.6 Arial,sans-serif;border-radius:6px}.db-article-load-error{padding:30px 24px;border:1px solid #e2b8b8;background:#fff8f8;border-radius:8px;font-family:Arial,sans-serif}.db-article-load-error h1{font-size:24px}.db-article-load-error button{border:0;border-radius:4px;background:#d92730;color:#fff;padding:11px 18px;font-weight:700;cursor:pointer}html[data-deshbrief-theme="dark"] .db-article-content-unavailable,html[data-deshbrief-theme="dark"] .db-article-load-error{background:#241b1c;color:#f3dddd;border-color:#704447}
 </style>
 </head><body>
 <div class="db-info-bar" role="region" aria-label="Date and New Delhi weather">
@@ -624,7 +625,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 <span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="article-tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
 <a href="/">Home</a>
-</div><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
 <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
@@ -673,23 +674,27 @@ html,body{max-width:100%;overflow-x:hidden!important}
   <div class="db-footer-bottom">
     <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p></div>
 </footer><script>
-const slug=location.pathname.split('/').pop();const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=decodeURIComponent(location.pathname.replace(/\/+$/,'').split('/').pop()||'');const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeUrl(v){try{const u=new URL(v,location.origin);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
 function renderBlocks(blocks,body){
  const host=document.createElement('div');host.className='body';
  const safeRich=(html)=>{const doc=new DOMParser().parseFromString(String(html||''),'text/html');const allowed=new Set(['P','BR','STRONG','B','EM','I','U','S','H2','H3','H4','UL','OL','LI','BLOCKQUOTE','A','SPAN','IMG','IFRAME']);
   const clean=(node)=>{[...node.childNodes].forEach(child=>{if(child.nodeType===Node.TEXT_NODE)return;if(child.nodeType!==Node.ELEMENT_NODE){child.remove();return}if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return}for(const a of [...child.attributes]){if(child.tagName==='A'&&a.name==='href'&&safeUrl(a.value))continue;if(child.tagName==='IMG'&&a.name==='src'&&safeUrl(a.value))continue;if(child.tagName==='IFRAME'&&a.name==='src'&&/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$/.test(a.value))continue;child.removeAttribute(a.name)}if(child.tagName==='IMG'){child.setAttribute('loading','lazy');child.style.maxWidth='100%';child.style.height='auto'}if(child.tagName==='IFRAME'){child.setAttribute('loading','lazy');child.setAttribute('allowfullscreen','');child.style.width='100%';child.style.aspectRatio='16/9';child.style.border='0'}clean(child)})};clean(doc.body);return doc.body};
  const ytId=(v)=>{try{const u=new URL(v);if(u.hostname==='youtu.be')return u.pathname.slice(1);if(u.hostname.endsWith('youtube.com'))return u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop()}catch(e){}return ''};
- if(Array.isArray(blocks)&&blocks.length){blocks.forEach(b=>{const type=b.type||'paragraph';
-  if(type==='heading'){const h=document.createElement('h2');h.textContent=b.text||'';host.appendChild(h)}
-  else if(type==='richtext'){host.appendChild(safeRich(b.html||b.text||''))}
-  else if(type==='youtube'){const id=ytId(b.url);if(!/^[\w-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id;frame.title=b.text||'YouTube video';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.style.cssText='width:100%;aspect-ratio:16/9;border:0';host.appendChild(frame)}
-  else if(type==='image'){const url=safeUrl(b.url);if(!url)return;const fig=document.createElement('figure');fig.className='content-block';const img=document.createElement('img');img.src=url;img.alt=b.text||'Article image';img.loading='lazy';fig.appendChild(img);if(b.text){const cap=document.createElement('figcaption');cap.textContent=b.text;fig.appendChild(cap)}host.appendChild(fig)}
-  else if(type==='link'){const url=safeUrl(b.url);if(!url)return;const p=document.createElement('p');const a=document.createElement('a');a.href=url;a.textContent=b.text||url;a.target='_blank';a.rel='noopener noreferrer';p.appendChild(a);host.appendChild(p)}
-  else{const p=document.createElement('p');p.textContent=b.text||'';host.appendChild(p)}
- })}else if(body){host.appendChild(safeRich(body))}return host
+ let rendered=0;
+ if(Array.isArray(blocks)){blocks.forEach(b=>{if(!b||typeof b!=='object')return;const type=b.type||'paragraph';
+  if(type==='heading'&&String(b.text||'').trim()){const h=document.createElement('h2');h.textContent=b.text;host.appendChild(h);rendered++}
+  else if(type==='richtext'&&(b.html||b.text)){const fragment=safeRich(b.html||b.text);if(fragment.textContent.trim()||fragment.querySelector('img,iframe')){host.appendChild(fragment);rendered++}}
+  else if(type==='youtube'){const id=ytId(b.url);if(!/^[\w-]{11}$/.test(id))return;const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id;frame.title=b.text||'YouTube video';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.style.cssText='width:100%;aspect-ratio:16/9;border:0';host.appendChild(frame);rendered++}
+  else if(type==='image'){const url=safeUrl(b.url);if(!url)return;const fig=document.createElement('figure');fig.className='content-block';const img=document.createElement('img');img.src=url;img.alt=b.text||'Article image';img.loading='lazy';fig.appendChild(img);if(b.text){const cap=document.createElement('figcaption');cap.textContent=b.text;fig.appendChild(cap)}host.appendChild(fig);rendered++}
+  else if(type==='link'){const url=safeUrl(b.url);if(!url)return;const p=document.createElement('p');const a=document.createElement('a');a.href=url;a.textContent=b.text||url;a.target='_blank';a.rel='noopener noreferrer';p.appendChild(a);host.appendChild(p);rendered++}
+  else if(String(b.text||'').trim()){const p=document.createElement('p');p.textContent=b.text;host.appendChild(p);rendered++}
+ })}
+ // Older articles and some editor saves have body text but no usable content blocks.
+ if(!rendered&&String(body||'').trim()){host.appendChild(safeRich(body));rendered=1}
+ if(!rendered){const p=document.createElement('p');p.className='db-article-content-unavailable';p.textContent='The article has been published, but its full story text is not available in the saved article record. Please contact the DeshBrief newsroom.';host.appendChild(p)}
+ return host
 }
-async function loadAds(){try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const client=c.client;if(!document.querySelector('script[data-adsense]')){const sc=document.createElement('script');sc.async=true;sc.dataset.adsense='1';sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(client);document.head.appendChild(sc)}document.querySelectorAll('[data-ad-position]').forEach(el=>{const key=el.dataset.adPosition==='article-top'?'articleTop':'articleMiddle';const slot=c.slots?.[key];if(!slot)return;el.classList.remove('ad-slot');el.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}catch(e){console.warn('Ads not configured')}}
 function estimateReadMinutes(article){
  const parts=[article.summary||'',article.body||''];
  const collect=value=>{if(typeof value==='string')parts.push(value);else if(Array.isArray(value))value.forEach(collect);else if(value&&typeof value==='object')Object.values(value).forEach(collect)};
@@ -699,7 +704,11 @@ function estimateReadMinutes(article){
  return Math.max(1,Math.ceil(words/200));
 }
 function renderComments(slug){const list=document.getElementById('commentList');fetch('/api/articles/'+encodeURIComponent(slug)+'/comments').then(r=>r.json()).then(d=>{list.innerHTML='';if(!d.comments?.length){list.textContent='No comments yet. Be the first to comment.';return}d.comments.forEach(c=>{const box=document.createElement('div');box.className='comment';const name=document.createElement('strong');name.textContent=c.name;const date=document.createElement('small');date.className='meta';date.textContent=' · '+new Date(c.created_at).toLocaleDateString();const text=document.createElement('p');text.textContent=c.comment;box.append(name,date,text);list.appendChild(box)})}).catch(()=>{list.textContent='Comments could not be loaded.'})}
-fetch('/api/articles/'+encodeURIComponent(slug)).then(r=>r.json().then(d=>{if(!r.ok)throw Error(d.error);return d.article})).then(a=>{document.title=a.title+' | DeshBrief';try{const key='deshbrief-view-'+a.slug;const last=Number(localStorage.getItem(key)||0);if(Date.now()-last>24*60*60*1000){localStorage.setItem(key,String(Date.now()));fetch('/api/articles/'+encodeURIComponent(a.slug)+'/view',{method:'POST',keepalive:true}).catch(()=>{});}}catch(e){}
+(()=>{
+ let bootstrapArticle=null;
+ try{const node=document.getElementById('db-article-bootstrap');if(node&&node.textContent.trim())bootstrapArticle=JSON.parse(node.textContent)}catch(error){console.warn('Article bootstrap data could not be parsed:',error)}
+ const articlePromise=bootstrapArticle?Promise.resolve(bootstrapArticle):fetch('/api/articles/'+encodeURIComponent(slug),{headers:{'Accept':'application/json'}}).then(async r=>{const raw=await r.text();let d={};try{d=raw?JSON.parse(raw):{}}catch(error){throw new Error('The article service returned an unreadable response.')}if(!r.ok)throw new Error(d.error||('Unable to load article (HTTP '+r.status+').'));if(!d.article)throw new Error('The article was not found or is no longer published.');return d.article});
+ articlePromise.then(a=>{if(!a||!a.title)throw new Error('The published article record is incomplete.');document.title=a.title+' | DeshBrief';try{const key='deshbrief-view-'+a.slug;const last=Number(localStorage.getItem(key)||0);if(Date.now()-last>24*60*60*1000){localStorage.setItem(key,String(Date.now()));fetch('/api/articles/'+encodeURIComponent(a.slug)+'/view',{method:'POST',keepalive:true}).catch(()=>{});}}catch(e){}
 const root=document.getElementById('article');const readMinutes=estimateReadMinutes(a);
 root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><div class="db-article-meta-actions"><div class="db-article-meta"><div class="db-article-byline"><strong>Author:</strong> ${esc(a.author||'DeshBrief Editorial Desk')}<span class="meta-sep">|</span>${esc(a.category||'News')}<span class="meta-sep">|</span>${new Date(a.published_at||a.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} IST</div><div class="db-read-time"><strong>Read Time:</strong> <span>${readMinutes} min${readMinutes===1?'':'s'}</span></div></div><div class="db-article-action-row">
   <button class="db-google-favorites" id="dbGoogleFavorites" type="button" aria-label="Add DeshBrief to Google favorites"><span class="db-google-g" aria-hidden="true">G</span><span>Add to favorites</span></button>
@@ -786,7 +795,8 @@ if(dbGoogleFavoriteButton){dbGoogleFavoriteButton.addEventListener('click',funct
 });
 document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const payload=Object.fromEntries(f);const m=document.getElementById('commentMessage');m.textContent='Sending…';try{const r=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not submit comment');m.textContent=d.message;e.target.reset()}catch(err){m.textContent=err.message}};
 
-}).catch(e=>document.getElementById('article').textContent=e.message);
+}).catch(e=>{const root=document.getElementById('article');root.innerHTML='';const box=document.createElement('section');box.className='db-article-load-error';const heading=document.createElement('h1');heading.textContent='This article could not be loaded';const message=document.createElement('p');message.textContent=e.message||'Please try again in a moment.';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>location.reload();box.append(heading,message,retry);root.appendChild(box)});
+})();
 </script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script>
 
 <script id="db-search-latest-script">
