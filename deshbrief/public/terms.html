@@ -233,36 +233,16 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 @media(max-width:760px){.db-social-links{margin-top:14px;gap:10px}.db-social-links a{width:44px;height:44px}.db-social-links svg{width:20px;height:20px}}
 </style>
 
-<link rel="stylesheet" href="/deshbrief-header.css">
 </head>
 <body>
-<div class="db-site-header">
-  <header class="db-masthead">
-    <a class="db-logo" href="/" aria-label="DeshBrief home">Desh<span>Brief</span></a>
-    <div class="db-info-inner" aria-label="Date and weather">
-      <span class="db-calendar" aria-hidden="true">▦</span>
-      <span class="db-info-date" id="db-header-date">Loading date…</span>
-      <span class="db-info-divider" aria-hidden="true">|</span>
-      <span class="db-weather-icon" aria-hidden="true">🌤️</span>
-      <span class="db-info-weather" id="db-header-weather">New Delhi · Weather loading…</span>
-    </div>
-    <form class="db-header-search" action="/" method="get" role="search">
-      <span class="db-search-icon" aria-hidden="true">⌕</span>
-      <input type="search" name="q" placeholder="Search news, stocks, topics…" aria-label="Search news, stocks and topics">
-      <button type="submit" aria-label="Search">⌕</button>
-    </form>
-    <a class="db-support-button" href="/contact?topic=support">Support Us <span aria-hidden="true">→</span></a>
-    <a class="db-login-button" href="/admin"><span aria-hidden="true">●</span> NEWSROOM LOGIN</a>
-  </header>
-  <nav class="db-nav" aria-label="News categories">
-    <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
-    <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-    <a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
-    <a href="/markets.html">Markets</a><a href="/category/health">Health</a>
-    <a href="/category/politics">Politics</a><a href="/category/auto">Auto</a><a href="/weather">Weather</a>
-  </nav>
-  <section class="db-latest-ticker" aria-label="Latest news"><div class="db-latest-label">LATEST</div><div class="db-latest-window"><div class="db-latest-track" id="db-header-latest"><span>Loading latest headlines…</span></div></div></section>
-</div>
+<header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a><span class="mast-date" id="db-current-date">--/--/----</span><a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
+<nav class="nav" aria-label="News categories">
+<a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
+<a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/health">Health</a><a href="/category/politics">Politics</a>
+<a href="/category/auto">Auto</a><a href="/weather">Weather</a>
+</nav>
 
 
 <main><h1>Terms &amp; Conditions</h1><p class="muted">Last updated: 5 December 2026</p>
@@ -289,6 +269,9 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
   <a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4H7.2zm4.8 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>
   </a>
+        <a href="https://www.linkedin.com/company/deshbrief" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3.5 9h3.4v11.5H3.5zM9 9h3.2v1.6h.1A3.5 3.5 0 0 1 15.5 8.8c3.5 0 4.1 2.3 4.1 5.2v6.5h-3.4v-5.8c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v5.9H9z"/></svg>
+        </a>
 </div>
 </div>
     <nav class="db-footer-group" aria-label="Explore DeshBrief">
@@ -315,6 +298,5 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
   <div class="db-footer-bottom">
     <p class="db-footer-copy">© 2026 DeshBrief. All rights reserved.</p></div>
 </footer>
-<script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script><script src="/deshbrief-header.js" defer></script>
-</body>
+<script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script></body>
 </html>
