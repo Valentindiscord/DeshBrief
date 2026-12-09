@@ -589,7 +589,7 @@ app.post('/api/articles/:slug/quick-read',rateLimit({windowMs:60*1000,max:8}),as
       signal:AbortSignal.timeout(25000)
     });
     const result=await apiResponse.json().catch(()=>({}));
-    if(!apiResponse.ok){console.error('Gemini Quick Read API error:',apiResponse.status,JSON.stringify(result).slice(0,800));return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});}
+    if(!apiResponse.ok){console.error('Gemini Quick Read API error:',apiResponse.status,JSON.stringify(result).slice(0,800));if(apiResponse.status===429)return res.status(503).json({error:'Gemini API quota reached. Check Google AI Studio usage and billing, or wait for the quota reset.'});if(apiResponse.status===401||apiResponse.status===403)return res.status(503).json({error:'The Gemini API key is invalid or does not have permission. Check GEMINI_API_KEY in Render.'});if(apiResponse.status===400||apiResponse.status===404)return res.status(502).json({error:'The configured Gemini model is unavailable. Set GEMINI_MODEL to a model enabled for your API key.'});return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});}
     const raw=result.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
     if(!raw) return res.status(502).json({error:'The AI returned an empty summary. Please try again.'});
     let parsed;try{parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{return res.status(502).json({error:'The AI returned an unreadable summary. Please try again.'});}

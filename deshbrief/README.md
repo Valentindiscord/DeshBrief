@@ -49,3 +49,17 @@ The dashboard includes index quotes, NSE screener gainers/losers/volume, sector 
 5. Because DeshBrief is a public publication, obtain written confirmation of commercial display/redistribution rights from EODHD. Its published personal plans are not automatically commercial redistribution licences.
 
 The EODHD pricing page currently lists its personal All-in-One plan at USD 99.99/month, and separately links to commercial/B2B plans. Pricing and entitlements can change; confirm current terms before subscribing.
+
+
+## Final UI repair notes (December 2026)
+
+- Article metadata, reading time, Google Add to favorites, Share and Copy Link are aligned in a responsive header row.
+- The NDTV-inspired Quick Read card is restored, expanded by default, and requests its summary from `/api/articles/:slug/quick-read`.
+- The Quick Read endpoint uses `GEMINI_API_KEY` and optional `GEMINI_MODEL` (default: `gemini-2.5-flash`). Gemini quota exhaustion must be resolved in Google AI Studio; the UI now displays a clear quota message.
+- A scrolling Market Watch strip is available on public pages. It uses DeshBrief's `/api/markets/overview` data and falls back to TradingView's ticker widget if the API is unavailable.
+- Markets navigation uses the full DeshBrief category navigation. LinkedIn is included in public-page footer links.
+
+Render environment variables:
+- `GEMINI_API_KEY` (required for AI Quick Read)
+- `GEMINI_MODEL` (optional; default `gemini-2.5-flash`)
+- `EODHD_API_TOKEN` (required for EODHD market data)
