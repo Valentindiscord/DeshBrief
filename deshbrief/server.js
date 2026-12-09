@@ -100,7 +100,20 @@ async function dbReady() {
     consented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  // Bring older production databases forward without dropping or rewriting articles.
   await pool.query(`ALTER TABLE articles
+    ADD COLUMN IF NOT EXISTS slug TEXT,
+    ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS summary TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'India',
+    ADD COLUMN IF NOT EXISTS author TEXT NOT NULL DEFAULT 'DeshBrief Desk',
+    ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'draft',
+    ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb,
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS keywords TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS hashtags TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS content_blocks JSONB NOT NULL DEFAULT '[]'::jsonb`);
@@ -378,7 +391,7 @@ app.get('/api/articles',async(req,res)=>{
       FROM articles WHERE status='published' ${where}
       ORDER BY COALESCE(published_at,created_at) DESC`,params);
     res.json({articles:rows});
-  } catch(e){res.status(500).json({error:'Could not load articles'});}
+  } catch(e){console.error('Public articles query failed:',e.message);res.status(500).json({error:'Could not load articles. Please check the Render database logs.'});}
 });
 // Trending stories are ranked by recorded article views from the last 7 days.
 app.get('/api/articles/trending',async(req,res)=>{
@@ -413,7 +426,7 @@ app.get('/api/articles/:slug',async(req,res)=>{
     const {rows}=await pool.query(`SELECT * FROM articles WHERE slug=$1 AND status='published'`,[req.params.slug]);
     if(!rows[0]) return res.status(404).json({error:'Article not found'});
     res.json({article:rows[0]});
-  } catch(e){res.status(500).json({error:'Could not load article'});}
+  } catch(e){console.error('Public article query failed:',e.message);res.status(500).json({error:'Could not load article'});}
 });
 // Reader comments are private until approved by an administrator.
 app.post('/api/articles/:slug/comments',rateLimit({windowMs:10*60*1000,max:5}),async(req,res)=>{
@@ -644,8 +657,7 @@ app.get('/article/:slug',async(req,res)=>{
         `<meta name="twitter:description" content="${escapeAttr(description)}">`,
         imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
       ].filter(Boolean).join('\n');
-      const bootstrap = article ? `<script id="db-article-bootstrap" type="application/json">${JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')}</script>` : '';
-      page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
+      page=page.replace('</head>',`${meta}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
     } catch(error) {
@@ -655,7 +667,7 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    const {rows}=await pool.query("SELECT * FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    const {rows}=await pool.query("SELECT title,summary,image_url FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
     return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
@@ -667,11 +679,6 @@ app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weathe
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
-app.get(['/terms','/terms-and-conditions'],(_req,res)=>res.sendFile(path.join(__dirname,'public','terms.html')));
-app.get(['/refund','/refund-policy'],(_req,res)=>res.sendFile(path.join(__dirname,'public','refund-policy.html')));
-app.get(['/cookie-policy','/cookies'],(_req,res)=>res.sendFile(path.join(__dirname,'public','cookie-policy.html')));
-app.get(['/support','/reader-support'],(_req,res)=>res.sendFile(path.join(__dirname,'public','support.html')));
-app.get('/pricing',(_req,res)=>res.sendFile(path.join(__dirname,'public','pricing.html')));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
