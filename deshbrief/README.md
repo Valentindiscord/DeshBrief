@@ -32,3 +32,20 @@ Use a paid persistent PostgreSQL instance for production. Do not store article d
 
 ## Important before public launch
 This is a functional foundation, not a fully audited publishing platform. Before public launch, add a shared rate-limit store for multi-instance deployments, a full CSRF strategy, audit logs, backups, external image storage, consent/privacy pages, editorial review workflow, and independent security testing. Current login supports bcrypt hashes and has basic same-origin checks and in-process rate limits; this is not a substitute for a security audit. Translation calls incur provider charges. Articles shown in the demo are clearly labelled sample content, not live reporting.
+
+
+## DeshBrief Markets (EODHD API)
+
+The `/markets` dashboard uses EODHD server-side APIs. Configure `EODHD_API_TOKEN` in Render; never place the token in browser code. Optional index ticker overrides: `EODHD_NIFTY_SYMBOL`, `EODHD_SENSEX_SYMBOL`, `EODHD_SP500_SYMBOL`, `EODHD_NASDAQ_SYMBOL`, and `EODHD_DOW_SYMBOL`. The default symbols should be checked against the instrument coverage in your EODHD account before production use.
+
+The dashboard includes index quotes, NSE screener gainers/losers/volume, sector averages, browser-local watchlists, IPO calendar, dividends/splits, and monthly history. NSE delivery-percentage data is explicitly marked unavailable because the selected EODHD endpoints do not document that metric; do not display invented delivery values. Calendar, screener, intraday and exchange datasets depend on subscription entitlements. For all requested modules, compare the EODHD All-in-One plan and confirm India/NSE coverage and commercial redistribution rights with EODHD before subscribing or publishing data. EODHD data may be delayed and is informational only.
+
+
+### EODHD setup checklist
+1. Create an EODHD account and obtain an API token from its dashboard: https://eodhd.com/register.
+2. Before buying a plan, confirm that the account covers NSE listings, the NIFTY/SENSEX index symbols you intend to use, screener data, and the IPO/corporate-action calendar endpoints. EODHD notes that coverage differs by API and market.
+3. Add `EODHD_API_TOKEN` as a secret environment variable in Render. Do not add it to frontend files or commit it to GitHub.
+4. Verify the index symbols using EODHD's Search API and set the optional `EODHD_*_SYMBOL` overrides if their codes differ.
+5. Because DeshBrief is a public publication, obtain written confirmation of commercial display/redistribution rights from EODHD. Its published personal plans are not automatically commercial redistribution licences.
+
+The EODHD pricing page currently lists its personal All-in-One plan at USD 99.99/month, and separately links to commercial/B2B plans. Pricing and entitlements can change; confirm current terms before subscribing.

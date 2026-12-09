@@ -429,6 +429,137 @@ app.get('/api/articles/:slug',async(req,res)=>{
   } catch(e){console.error('Public article query failed:',e.message);res.status(500).json({error:'Could not load article'});}
 });
 
+// DeshBrief Markets — EODHD server-side integration.
+// Keep EODHD_API_TOKEN private in Render. Public clients only call /api/markets/*.
+const marketCache = new Map();
+const MARKET_UNIVERSE = [
+  {symbol:'RELIANCE.NSE',name:'Reliance Industries',sector:'Energy'},
+  {symbol:'TCS.NSE',name:'Tata Consultancy Services',sector:'Information Technology'},
+  {symbol:'HDFCBANK.NSE',name:'HDFC Bank',sector:'Financial Services'},
+  {symbol:'ICICIBANK.NSE',name:'ICICI Bank',sector:'Financial Services'},
+  {symbol:'INFY.NSE',name:'Infosys',sector:'Information Technology'},
+  {symbol:'BHARTIARTL.NSE',name:'Bharti Airtel',sector:'Telecommunication'},
+  {symbol:'ITC.NSE',name:'ITC',sector:'Consumer Goods'},
+  {symbol:'SBIN.NSE',name:'State Bank of India',sector:'Financial Services'},
+  {symbol:'LT.NSE',name:'Larsen & Toubro',sector:'Industrials'},
+  {symbol:'HINDUNILVR.NSE',name:'Hindustan Unilever',sector:'Consumer Goods'},
+  {symbol:'BAJFINANCE.NSE',name:'Bajaj Finance',sector:'Financial Services'},
+  {symbol:'MARUTI.NSE',name:'Maruti Suzuki',sector:'Automotive'},
+  {symbol:'SUNPHARMA.NSE',name:'Sun Pharmaceutical',sector:'Healthcare'},
+  {symbol:'TATAMOTORS.NSE',name:'Tata Motors',sector:'Automotive'},
+  {symbol:'TATASTEEL.NSE',name:'Tata Steel',sector:'Materials'},
+  {symbol:'AXISBANK.NSE',name:'Axis Bank',sector:'Financial Services'},
+  {symbol:'WIPRO.NSE',name:'Wipro',sector:'Information Technology'},
+  {symbol:'ONGC.NSE',name:'ONGC',sector:'Energy'},
+  {symbol:'NTPC.NSE',name:'NTPC',sector:'Utilities'},
+  {symbol:'POWERGRID.NSE',name:'Power Grid Corporation',sector:'Utilities'}
+];
+const MARKET_INDICES = [
+  {symbol:process.env.EODHD_NIFTY_SYMBOL||'NIFTY.INDX',name:'NIFTY 50',region:'India'},
+  {symbol:process.env.EODHD_SENSEX_SYMBOL||'SENSEX.INDX',name:'SENSEX',region:'India'},
+  {symbol:process.env.EODHD_SP500_SYMBOL||'GSPC.INDX',name:'S&P 500',region:'United States'},
+  {symbol:process.env.EODHD_NASDAQ_SYMBOL||'NDX.INDX',name:'NASDAQ 100',region:'United States'},
+  {symbol:process.env.EODHD_DOW_SYMBOL||'DJI.INDX',name:'Dow Jones',region:'United States'}
+];
+function marketCached(key, ttlMs, loader) {
+  const cached=marketCache.get(key);
+  if(cached && cached.expires>Date.now()) return Promise.resolve(cached.value);
+  return loader().then(value=>{marketCache.set(key,{value,expires:Date.now()+ttlMs});return value;});
+}
+async function eodhdRequest(endpoint, params={}) {
+  const token=process.env.EODHD_API_TOKEN;
+  if(!token) { const e=new Error('Market data API is not configured. Add EODHD_API_TOKEN in Render.'); e.status=503; throw e; }
+  const url=new URL('https://eodhd.com/api/'+endpoint.replace(/^\//,''));
+  url.searchParams.set('api_token',token); url.searchParams.set('fmt','json');
+  Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null)url.searchParams.set(k,typeof v==='object'?JSON.stringify(v):String(v));});
+  const response=await fetch(url,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(14000)});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok || data?.error) {
+    const msg=String(data?.message||data?.error||`EODHD returned HTTP ${response.status}`).slice(0,240);
+    const e=new Error(response.status===401?'EODHD rejected the API token. Check EODHD_API_TOKEN.':response.status===403?'Your EODHD plan does not include this dataset or exchange. Check plan access and ticker coverage.':response.status===429?'EODHD API rate limit reached. Please retry after the provider reset.':msg);
+    e.status=response.status||502; throw e;
+  }
+  return data;
+}
+function marketNumber(value){const n=Number(value);return Number.isFinite(n)?n:null;}
+function normalizeMarketQuote(q, fallback={}) {
+  if(!q || typeof q!=='object') return null;
+  const price=marketNumber(q.close??q.price??q.adjusted_close);
+  if(price===null) return null;
+  const change=marketNumber(q.change??q.refund_1d);
+  const changePct=marketNumber(q.change_p??q.refund_1d_p);
+  return {symbol:q.code&&q.exchange?`${q.code}.${q.exchange}`:(q.code||fallback.symbol||''),name:q.name||fallback.name||q.code||fallback.symbol||'Instrument',price,change,changePct,volume:marketNumber(q.volume??q.avgvol_1d),currency:q.currency_symbol||q.currency||'INR',asOf:q.timestamp||q.date||q.last_day_data_date||null,source:'EODHD'};
+}
+async function getMarketQuote(symbol, fallback={}) {
+  try { const data=await eodhdRequest(`real-time/${encodeURIComponent(symbol)}`); const quote=normalizeMarketQuote(data,fallback); if(quote) return quote; }
+  catch(error) { /* Fall back to the latest completed daily bar below. */ }
+  try {
+    const from=new Date(Date.now()-10*86400000).toISOString().slice(0,10);
+    const rows=await eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from,period:'d'});
+    if(Array.isArray(rows)&&rows.length){const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null;const close=marketNumber(last.adjusted_close??last.close);const prior=prev?marketNumber(prev.adjusted_close??prev.close):null;if(close!==null)return {symbol,name:fallback.name||symbol,price:close,change:prior===null?null:close-prior,changePct:prior===null||!prior?null:((close-prior)/prior)*100,volume:marketNumber(last.volume),currency:'INR',asOf:last.date||null,source:'EODHD',delayed:true};}
+  } catch(error) { return {unavailable:true,symbol,name:fallback.name||symbol,error:error.message}; }
+  return {unavailable:true,symbol,name:fallback.name||symbol,error:'No quote or daily history is available for this symbol.'};
+}
+app.get('/api/markets/config',(_req,res)=>res.json({configured:!!process.env.EODHD_API_TOKEN,provider:'EODHD',currency:'INR',refreshSeconds:300,coverageNote:'Market data availability, delay and exchange coverage depend on your EODHD subscription and instrument entitlements.'}));
+app.get('/api/markets/overview',rateLimit({windowMs:60*1000,max:30}),async(_req,res)=>{
+  try {
+    const data=await marketCached('overview-v1',5*60*1000,async()=>{
+      const indexResults=await Promise.all(MARKET_INDICES.map(x=>getMarketQuote(x.symbol,x)));
+      let screener=[];
+      try { const raw=await eodhdRequest('screener',{filters:[['exchange','=','nse']],sort:'market_capitalization.desc',limit:100,offset:0}); screener=Array.isArray(raw?.data)?raw.data:(Array.isArray(raw)?raw:[]); }
+      catch(error){ console.warn('EODHD NSE screener unavailable:',error.message); }
+      const stocks=screener.map(x=>normalizeMarketQuote(x,{name:x.name,symbol:x.code+'.'+(x.exchange||'NSE')})).filter(Boolean).map((q,i)=>({...q,sector:screener[i]?.sector||'Other',industry:screener[i]?.industry||''}));
+      const gainers=[...stocks].filter(x=>x.changePct!==null).sort((a,b)=>b.changePct-a.changePct).slice(0,10);
+      const losers=[...stocks].filter(x=>x.changePct!==null).sort((a,b)=>a.changePct-b.changePct).slice(0,10);
+      const mostActive=[...stocks].filter(x=>x.volume!==null).sort((a,b)=>b.volume-a.volume).slice(0,10);
+      const sectorsMap=new Map(); stocks.forEach(x=>{const key=x.sector||'Other';const v=sectorsMap.get(key)||{sector:key,total:0,count:0};if(x.changePct!==null){v.total+=x.changePct;v.count++;}sectorsMap.set(key,v);});
+      const sectors=[...sectorsMap.values()].filter(x=>x.count).map(x=>({sector:x.sector,changePct:x.total/x.count,stocks:x.count})).sort((a,b)=>b.changePct-a.changePct);
+      return {indices:indexResults.filter(x=>x&&!x.unavailable).map((x)=>({...x,region:MARKET_INDICES.find(i=>i.symbol===x.symbol)?.region||'Global'})),indexUnavailable:indexResults.filter(x=>x?.unavailable),gainers,losers,mostActive,sectors,universeCount:stocks.length,deliveryAvailable:false,updatedAt:new Date().toISOString(),dataDate:stocks[0]?.asOf||null};
+    });
+    if(!process.env.EODHD_API_TOKEN) return res.status(503).json({error:'Market data API is not configured. Add EODHD_API_TOKEN in Render.',provider:'EODHD'});
+    res.set('Cache-Control','public, max-age=60, stale-while-revalidate=240').json(data);
+  } catch(error){console.error('Markets overview failed:',error.message);res.status(error.status||502).json({error:error.message||'Market data is temporarily unavailable.'});}
+});
+app.get('/api/markets/search',rateLimit({windowMs:60*1000,max:30}),async(req,res)=>{
+  const q=String(req.query.q||'').trim().slice(0,60);
+  if(q.length<2) return res.json({results:[]});
+  try {
+    const data=await marketCached('search:'+q.toLowerCase(),10*60*1000,()=>eodhdRequest(`search/${encodeURIComponent(q)}`,{limit:12}));
+    const rows=Array.isArray(data)?data:[];
+    res.json({results:rows.filter(x=>String(x.exchange||'').toUpperCase()==='NSE').slice(0,10).map(x=>({symbol:`${x.Code||x.code}.NSE`,name:x.Name||x.name||x.Code||x.code,exchange:x.Exchange||x.exchange,currency:x.Currency||x.currency||'INR',type:x.Type||x.type||'Equity'}))});
+  } catch(error){res.status(error.status||502).json({error:error.message});}
+});
+app.get('/api/markets/watchlist',rateLimit({windowMs:60*1000,max:30}),async(req,res)=>{
+  const symbols=String(req.query.symbols||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(NSE|BSE|US|LSE|NASDAQ|NYSE)$/.test(x)).slice(0,12);
+  if(!symbols.length) return res.json({quotes:[]});
+  try {
+    const quotes=await Promise.all(symbols.map(symbol=>marketCached('quote:'+symbol,60*1000,()=>getMarketQuote(symbol,{symbol,name:symbol.split('.')[0]}))));
+    res.json({quotes:quotes.filter(x=>x&&!x.unavailable)});
+  } catch(error){res.status(error.status||502).json({error:error.message});}
+});
+app.get('/api/markets/ipos',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
+  try { const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
+    const rows=await marketCached('ipos:'+today,30*60*1000,()=>eodhdRequest('calendar/ipos',{from:today,to:later}));
+    res.json({items:Array.isArray(rows)?rows:[]});
+  } catch(error){res.status(error.status||502).json({error:error.message});}
+});
+app.get('/api/markets/corporate-actions',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
+  try { const today=new Date().toISOString().slice(0,10), later=new Date(Date.now()+1000*60*60*24*90).toISOString().slice(0,10);
+    const [dividends,splits]=await Promise.all([
+      marketCached('dividends:'+today,30*60*1000,()=>eodhdRequest('calendar/dividends',{from:today,to:later})),
+      marketCached('splits:'+today,30*60*1000,()=>eodhdRequest('calendar/splits',{from:today,to:later}))
+    ]);
+    res.json({dividends:Array.isArray(dividends)?dividends:[],splits:Array.isArray(splits)?splits:[]});
+  } catch(error){res.status(error.status||502).json({error:error.message});}
+});
+app.get('/api/markets/monthly-returns',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
+  const symbols=String(req.query.symbols||'NIFTY.INDX,SENSEX.INDX').split(',').map(x=>x.trim()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(INDX|NSE|BSE|US)$/.test(x)).slice(0,8);
+  try { const from=new Date();from.setMonth(from.getMonth()-12);const start=from.toISOString().slice(0,10),end=new Date().toISOString().slice(0,10);
+    const series=await Promise.all(symbols.map(async symbol=>{try{const rows=await marketCached('monthly:'+symbol,30*60*1000,()=>eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from:start,to:end,period:'m'}));const values=Array.isArray(rows)?rows:[];return {symbol,values:values.map((r,i)=>({date:r.date,close:marketNumber(r.adjusted_close??r.close),returnPct:i?(((Number(r.adjusted_close??r.close)/Number(values[i-1].adjusted_close??values[i-1].close))-1)*100):null}))};}catch(error){return {symbol,error:error.message,values:[]};}}));
+    res.json({series});
+  } catch(error){res.status(error.status||502).json({error:error.message});}
+});
+
 // Gemini-powered article summaries. API keys remain server-side in Render.
 const quickReadCache = new Map();
 app.post('/api/articles/:slug/quick-read',rateLimit({windowMs:60*1000,max:8}),async(req,res)=>{
@@ -452,39 +583,13 @@ app.post('/api/articles/:slug/quick-read',rateLimit({windowMs:60*1000,max:8}),as
     const source=[article.summary,article.body,blocksText(article.content_blocks)].filter(Boolean).join('\n\n').replace(/\s+/g,' ').slice(0,14000);
     if(source.trim().length<80) return res.status(422).json({error:'There is not enough article text to create a useful summary.'});
     const prompt=`You are the DeshBrief newsroom's article summarizer. Summarize ONLY the supplied article. Do not add outside facts, assumptions, advice, or invented details. Preserve names, dates, numbers and qualifications accurately. Write in clear, neutral English for a general Indian audience. Return valid JSON with exactly these fields: {"overview":"A concise 2-3 sentence summary","keyPoints":["3 to 5 concise factual bullet points"]}. Article title: ${article.title}\n\nArticle text:\n${source}`;
-    // Discover models enabled for this API key, then try the configured model and compatible fallbacks.
-    const preferred=String(process.env.GEMINI_MODEL||'').trim().replace(/^models\//,'');
-    const candidates=[];
-    if(preferred)candidates.push(preferred);
-    let availableModels=[];
-    try{
-      const listResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(apiKey),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
-      const listData=await listResponse.json().catch(()=>({}));
-      if(listResponse.ok&&Array.isArray(listData.models)) availableModels=listData.models.filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(Boolean);
-      else if(listResponse.status===401||listResponse.status===403){console.error('Gemini model discovery denied:',listData.error?.message||listResponse.status);return res.status(503).json({error:'Gemini rejected the API key. Check GEMINI_API_KEY and enable the Generative Language API for its Google Cloud project.'});}
-    }catch(discoveryError){console.warn('Gemini model discovery unavailable:',discoveryError.message);}
-    const rank=name=>{const n=name.toLowerCase();if(n.includes('2.5-flash'))return 0;if(n.includes('2.0-flash'))return 1;if(n.includes('1.5-flash'))return 2;if(n.includes('flash'))return 3;return 10;};
-    availableModels.sort((a,b)=>rank(a)-rank(b));
-    for(const name of ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash']) if(!availableModels.length||availableModels.includes(name)) candidates.push(name);
-    candidates.push(...availableModels);
-    const uniqueCandidates=[...new Set(candidates)].slice(0,8);
-    let apiResponse=null,result={},usedModel='';
-    for(const model of uniqueCandidates){
-      const attempt=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700,responseMimeType:'application/json'}}),
-        signal:AbortSignal.timeout(25000)
-      });
-      const payload=await attempt.json().catch(()=>({}));
-      if(attempt.ok){apiResponse=attempt;result=payload;usedModel=model;break;}
-      const message=payload.error?.message||'Unknown Gemini API error';
-      console.warn('Gemini Quick Read model attempt failed:',model,attempt.status,message.slice(0,300));
-      if(attempt.status===401||attempt.status===403)return res.status(503).json({error:'Gemini rejected the API key or its permissions. Check GEMINI_API_KEY and enable the Generative Language API for its Google Cloud project.'});
-      if(attempt.status===429)return res.status(503).json({error:'The Gemini API quota has been reached. Check Google AI Studio usage limits, then try again.'});
-      if(attempt.status!==400&&attempt.status!==404){apiResponse=attempt;result=payload;break;}
-    }
-    if(!apiResponse||!apiResponse.ok){console.error('No Gemini model succeeded. Tried:',uniqueCandidates.join(', '));return res.status(502).json({error:availableModels.length?'No Gemini model available to this API key accepted the summary request. Check model access and API quota in Google AI Studio.':'Could not discover a Gemini model for this API key. Verify GEMINI_API_KEY and enable the Generative Language API.'});}
-    console.info('Gemini Quick Read generated with model:',usedModel);
+    const apiResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700,responseMimeType:'application/json'}}),
+      signal:AbortSignal.timeout(25000)
+    });
+    const result=await apiResponse.json().catch(()=>({}));
+    if(!apiResponse.ok){console.error('Gemini Quick Read API error:',apiResponse.status,JSON.stringify(result).slice(0,800));return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});}
     const raw=result.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
     if(!raw) return res.status(502).json({error:'The AI returned an empty summary. Please try again.'});
     let parsed;try{parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{return res.status(502).json({error:'The AI returned an unreadable summary. Please try again.'});}
@@ -743,6 +848,7 @@ app.get('/article/:slug',async(req,res)=>{
 });
 app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
 app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weather.html')));
+app.get('/markets',(_req,res)=>res.sendFile(path.join(__dirname,'public','markets.html')));
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
