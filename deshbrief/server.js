@@ -452,13 +452,20 @@ app.post('/api/articles/:slug/quick-read',rateLimit({windowMs:60*1000,max:8}),as
     const source=[article.summary,article.body,blocksText(article.content_blocks)].filter(Boolean).join('\n\n').replace(/\s+/g,' ').slice(0,14000);
     if(source.trim().length<80) return res.status(422).json({error:'There is not enough article text to create a useful summary.'});
     const prompt=`You are the DeshBrief newsroom's article summarizer. Summarize ONLY the supplied article. Do not add outside facts, assumptions, advice, or invented details. Preserve names, dates, numbers and qualifications accurately. Write in clear, neutral English for a general Indian audience. Return valid JSON with exactly these fields: {"overview":"A concise 2-3 sentence summary","keyPoints":["3 to 5 concise factual bullet points"]}. Article title: ${article.title}\n\nArticle text:\n${source}`;
-    const apiResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{
+    const geminiModel=String(process.env.GEMINI_MODEL||'gemini-2.5-flash').trim();
+    const apiResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(geminiModel)+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700,responseMimeType:'application/json'}}),
       signal:AbortSignal.timeout(25000)
     });
     const result=await apiResponse.json().catch(()=>({}));
-    if(!apiResponse.ok){console.error('Gemini Quick Read API error:',apiResponse.status,JSON.stringify(result).slice(0,800));return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});}
+    if(!apiResponse.ok){
+      const apiMessage=result.error?.message||'Unknown Gemini API error';
+      console.error('Gemini Quick Read API error:',apiResponse.status,apiMessage.slice(0,500));
+      if(apiResponse.status===400||apiResponse.status===404) return res.status(502).json({error:'The configured AI model is unavailable. Set GEMINI_MODEL to a model enabled for your Gemini API key (for example, gemini-2.5-flash).'});
+      if(apiResponse.status===401||apiResponse.status===403) return res.status(503).json({error:'The Gemini API key is invalid or does not have permission. Check GEMINI_API_KEY in Render.'});
+      return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});
+    }
     const raw=result.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
     if(!raw) return res.status(502).json({error:'The AI returned an empty summary. Please try again.'});
     let parsed;try{parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{return res.status(502).json({error:'The AI returned an unreadable summary. Please try again.'});}
