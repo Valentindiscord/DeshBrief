@@ -605,6 +605,41 @@ html,body{max-width:100%;overflow-x:hidden!important}
 @media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
 .db-article-content-unavailable{padding:18px;border:1px solid #e2b8b8;background:#fff8f8;color:#713b3b;font:15px/1.6 Arial,sans-serif;border-radius:6px}.db-article-load-error{padding:30px 24px;border:1px solid #e2b8b8;background:#fff8f8;border-radius:8px;font-family:Arial,sans-serif}.db-article-load-error h1{font-size:24px}.db-article-load-error button{border:0;border-radius:4px;background:#d92730;color:#fff;padding:11px 18px;font-weight:700;cursor:pointer}html[data-deshbrief-theme="dark"] .db-article-content-unavailable,html[data-deshbrief-theme="dark"] .db-article-load-error{background:#241b1c;color:#f3dddd;border-color:#704447}
 </style>
+<style id="db-compact-layout-fix">
+:root{--db-content-width:1240px}
+html,body{max-width:100%;overflow-x:hidden}
+.mast{min-height:72px!important;padding:12px max(18px,calc((100vw - var(--db-content-width))/2))!important;gap:clamp(10px,1.4vw,20px)!important}
+.mast .logo{font-size:clamp(27px,2.1vw,34px)!important}
+.nav{min-height:46px!important;height:46px!important;max-height:46px!important}
+.nav>a{min-height:46px!important;padding:0 clamp(10px,1.05vw,16px)!important;font-size:12px!important}
+.db-latest-ticker{height:44px!important;min-height:44px!important;max-width:var(--db-content-width)!important}
+.db-latest-label{font-size:14px!important}
+.db-latest-track a{font-size:12px!important}
+.db-tradingview-ticker{height:42px!important;min-height:42px!important;max-height:42px!important}
+.wrap{max-width:var(--db-content-width)!important;padding:24px 22px 46px!important}
+.title{font-size:clamp(30px,3.1vw,40px)!important;line-height:1.12!important;letter-spacing:-.6px!important}
+.body{font-size:17px!important;line-height:1.75!important;white-space:normal!important}
+.body p{margin:0 0 1.1em!important}
+.content-block h2{font-size:23px!important}
+.hero{max-height:420px!important}
+.db-article-meta-actions{grid-template-columns:minmax(0,1fr) auto!important;gap:14px!important}
+.db-article-action-row{flex-wrap:wrap!important;gap:8px!important}
+.db-google-favorites,.db-article-share-menu summary,.db-copy-article-link{min-height:40px!important;padding:8px 13px!important;font-size:13px!important}
+.db-copy-article-link{width:auto!important}
+.article-summary{font-size:17px!important;line-height:1.65!important;font-weight:650!important}
+.newsletter-section{background:#f4f4f1;border-top:1px solid #dedede;padding:28px 16px;margin:24px 0 0;font-family:var(--db-system-font,Arial,sans-serif)}
+.newsletter-inner{max-width:760px;margin:0 auto;text-align:center}
+.newsletter-inner h2{font-size:20px;margin:0 0 8px}
+.newsletter-inner p{font-size:13px;line-height:1.55;color:#626b75;margin:8px auto 16px}
+.newsletter-form{display:flex;gap:8px;max-width:560px;margin:0 auto}
+.newsletter-form input{flex:1;min-width:0;padding:11px;border:1px solid #bbb;background:#fff;font:inherit}
+.newsletter-form button{border:0;background:#d92730;color:#fff;font-weight:800;padding:11px 18px;cursor:pointer}
+.newsletter-consent{display:flex;align-items:flex-start;gap:8px;justify-content:center;font-size:11px;color:#626b75;margin:12px auto;max-width:560px;text-align:left}
+.newsletter-message{font-size:12px;min-height:18px;margin-top:10px;color:#176b3a}
+html[data-deshbrief-theme="dark"] .newsletter-section{background:#1b2027;color:#e8eaed;border-color:#343b45}
+html[data-deshbrief-theme="dark"] .newsletter-inner p,html[data-deshbrief-theme="dark"] .newsletter-consent{color:#c2c8d0}
+@media(max-width:760px){.mast{min-height:0!important;flex-wrap:wrap!important;padding:12px!important}.mast .logo{font-size:27px!important}.nav{justify-content:flex-start!important}.wrap{padding:20px 15px 36px!important}.db-article-meta-actions{grid-template-columns:1fr!important}.db-article-action-row{justify-content:flex-start!important}.newsletter-form{flex-direction:column}.newsletter-form button{width:100%}}
+</style>
 </head><body>
 <div class="db-info-bar" role="region" aria-label="Date and New Delhi weather">
   <div class="db-info-inner">
@@ -627,7 +662,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 <a href="/">Home</a>
 <a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
@@ -640,7 +675,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 
 
 <section class="market-watch" aria-label="Market Watch"><div class="market-inner"><div class="market-heading"><div><span class="market-kicker">MARKETS AT A GLANCE</span><h2>Market Watch</h2></div><a class="market-source" href="/markets">Full Markets Dashboard →</a></div><div id="deshbrief-market-ticker" class="db-home-market-grid"><span class="market-fallback">Loading market quotes…</span></div><p class="market-disclaimer">Financial data by EODHD; coverage and delays depend on provider entitlements. <a href="/markets">View full market data and disclosures.</a></p></div></section>
-<main class="wrap" id="article">Loading article…</main><footer class="footer db-footer">
+<main class="wrap" id="article">Loading article…</main><section class="newsletter-section" aria-labelledby="article-newsletter-title"><div class="newsletter-inner"><h2 id="article-newsletter-title">The DeshBrief Newsletter</h2><p>Get important headlines and a concise news roundup in your inbox.</p><form id="articleNewsletterForm" class="newsletter-form"><input type="email" name="email" placeholder="Your email address" aria-label="Your email address" required maxlength="254"><button type="submit">Subscribe</button></form><label class="newsletter-consent"><input type="checkbox" id="articleNewsletterConsent" required><span>I agree to receive DeshBrief newsletter emails. I understand I can request removal at any time.</span></label><div id="articleNewsletterMessage" class="newsletter-message" role="status" aria-live="polite"></div></div></section><footer class="footer db-footer">
   <div class="db-footer-top">
     <div class="db-footer-brand"><a href="/" style="font-size:26px;font-weight:bold;text-decoration:none">Desh<span style="color:#d92730">Brief</span></a><p class="db-footer-tagline">Independent journalism. Clear context. A wider view.</p>
 <div class="db-social-links" aria-label="DeshBrief social media">
@@ -652,7 +687,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 </div>
     <nav class="db-footer-group" aria-label="Explore DeshBrief">
       <h3>Explore</h3><ul>
-        <li><a href="/">Home</a></li><li><a href="/markets">Markets</a></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
+        <li><a href="/">Home</a></li><li></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
       </ul>
     </nav>
     <nav class="db-footer-group" aria-label="About DeshBrief">
@@ -795,7 +830,7 @@ if(dbGoogleFavoriteButton){dbGoogleFavoriteButton.addEventListener('click',funct
 });
 document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const payload=Object.fromEntries(f);const m=document.getElementById('commentMessage');m.textContent='Sending…';try{const r=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not submit comment');m.textContent=d.message;e.target.reset()}catch(err){m.textContent=err.message}};
 
-}).catch(e=>{const root=document.getElementById('article');root.innerHTML='';const box=document.createElement('section');box.className='db-article-load-error';const heading=document.createElement('h1');heading.textContent='This article could not be loaded';const message=document.createElement('p');message.textContent=e.message||'Please try again in a moment.';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>location.reload();box.append(heading,message,retry);root.appendChild(box)});
+}).catch(e=>{const root=document.getElementById('article');if(root&&root.textContent.trim()&&root.textContent.trim()!=='Loading article…'){console.warn('Client enhancement failed; keeping server-rendered article visible:',e);return;}if(!root)return;root.innerHTML='';const box=document.createElement('section');box.className='db-article-load-error';const heading=document.createElement('h1');heading.textContent='This article could not be loaded';const message=document.createElement('p');message.textContent=e.message||'Please try again in a moment.';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>location.reload();box.append(heading,message,retry);root.appendChild(box)});
 })();
 </script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script>
 
@@ -937,4 +972,4 @@ document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();con
 })();
 </script>
 
-</body></html>
+<script>(function(){const form=document.getElementById('articleNewsletterForm');if(!form)return;form.addEventListener('submit',async function(e){e.preventDefault();const msg=document.getElementById('articleNewsletterMessage');const button=form.querySelector('button');if(!document.getElementById('articleNewsletterConsent').checked){msg.textContent='Please confirm your consent to subscribe.';return;}button.disabled=true;msg.textContent='Submitting…';try{const r=await fetch('/api/newsletter/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.email.value,consent:true})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Subscription failed');msg.textContent=d.message||'Thank you for subscribing.';form.reset();}catch(err){msg.textContent=err.message||'Please try again later.';}finally{button.disabled=false;}});})();</script></body></html>
