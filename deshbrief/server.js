@@ -552,9 +552,10 @@ app.get('/api/markets/corporate-actions',rateLimit({windowMs:60*1000,max:20}),as
     res.json({dividends:Array.isArray(dividends)?dividends:[],splits:Array.isArray(splits)?splits:[]});
   } catch(error){res.status(error.status||502).json({error:error.message});}
 });
-app.get('/api/markets/monthly-returns',rateLimit({windowMs:60*1000,max:20}),async(_req,res)=>{
-  const symbols=String(req.query.symbols||'NIFTY.INDX,SENSEX.INDX').split(',').map(x=>x.trim()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(INDX|NSE|BSE|US)$/.test(x)).slice(0,8);
-  try { const from=new Date();from.setMonth(from.getMonth()-12);const start=from.toISOString().slice(0,10),end=new Date().toISOString().slice(0,10);
+app.get('/api/markets/monthly-returns',rateLimit({windowMs:60*1000,max:20}),async(req,res)=>{
+  try {
+    const symbols=String(req.query.symbols||'NIFTY.INDX,SENSEX.INDX').split(',').map(x=>x.trim()).filter(x=>/^[A-Z0-9&_-]{1,24}\.(INDX|NSE|BSE|US)$/.test(x)).slice(0,8);
+    const from=new Date();from.setMonth(from.getMonth()-12);const start=from.toISOString().slice(0,10),end=new Date().toISOString().slice(0,10);
     const series=await Promise.all(symbols.map(async symbol=>{try{const rows=await marketCached('monthly:'+symbol,30*60*1000,()=>eodhdRequest(`eod/${encodeURIComponent(symbol)}`,{from:start,to:end,period:'m'}));const values=Array.isArray(rows)?rows:[];return {symbol,values:values.map((r,i)=>({date:r.date,close:marketNumber(r.adjusted_close??r.close),returnPct:i?(((Number(r.adjusted_close??r.close)/Number(values[i-1].adjusted_close??values[i-1].close))-1)*100):null}))};}catch(error){return {symbol,error:error.message,values:[]};}}));
     res.json({series});
   } catch(error){res.status(error.status||502).json({error:error.message});}
