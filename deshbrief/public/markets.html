@@ -81,71 +81,66 @@ html[data-deshbrief-theme="dark"] .db-global-market-head a,html[data-deshbrief-t
 .db-info-weather{gap:5px}
 @media(max-width:600px){.db-info-inner{padding:7px 12px;gap:7px;font-size:12px}.db-info-date{overflow:hidden;text-overflow:ellipsis}.db-info-weather{overflow:hidden;text-overflow:ellipsis}}
 </style>
-
-<style id="db-ht-header-layout">
-/* DeshBrief masthead inspired by the reference: info strip, brand/search/actions row, nav, then ticker. */
-.db-info-bar{background:#f7f7f7!important;color:#39424d!important;border-bottom:1px solid #e4e4e4!important}
-.db-info-inner{max-width:1500px!important;min-height:42px!important;padding:9px  max(22px,calc((100vw - 1500px)/2))!important;gap:10px!important;font-size:14px!important}
-.db-info-time,.db-info-time + .db-info-separator{display:none!important}
-.mast{width:100%!important;min-height:96px!important;padding:18px max(22px,calc((100vw - 1500px)/2))!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(14px,2vw,34px)!important;flex-wrap:nowrap!important;background:#080808!important}
-.mast .logo{flex:0 0 auto!important;font-size:40px!important;letter-spacing:-2px!important;white-space:nowrap!important}
-.mast .db-header-search{display:flex!important;position:relative!important;flex:1 1 540px!important;max-width:560px!important;min-width:180px!important;height:52px!important;margin:0 auto!important}
-.mast .db-header-search input{flex:1 1 auto!important;min-width:0!important;width:100%!important;height:52px!important;border:0!important;border-radius:0!important;background:#fff!important;color:#222!important;padding:0 18px!important;font-size:15px!important;outline-offset:2px}
-.mast .db-header-search button{flex:0 0 56px!important;width:56px!important;height:52px!important;border:0!important;border-radius:0!important;background:#d92730!important;color:#fff!important;font-size:24px!important;cursor:pointer}
+<style id="db-exact-mockup-header">
+/* Exact DeshBrief masthead layout based on the supplied reference mockup */
+:root{--db-header-black:#050505;--db-header-red:#ed101c}
+body{overflow-x:hidden}
+.db-info-bar{width:100%!important;min-height:232px!important;display:flex!important;align-items:flex-end!important;background:var(--db-header-black)!important;color:#fff!important;border:0!important;font:600 21px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important}
+.db-info-inner{width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0 38px 19px!important;display:flex!important;align-items:center!important;gap:18px!important;white-space:nowrap!important;overflow:hidden!important}
+.db-info-calendar{display:inline-flex!important;align-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important}
+.db-info-calendar svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.db-info-date{font-size:21px!important;font-weight:700!important;color:#fff!important}
+.db-info-separator{font-size:28px!important;line-height:1!important;color:#eee!important;margin:0 2px!important}
+.db-info-time,.db-time-separator{display:none!important}
+.db-info-weather{display:inline-flex!important;align-items:center!important;gap:10px!important;color:#fff!important;font-size:21px!important;font-weight:700!important}
+.mast{width:100%!important;min-height:126px!important;margin:0!important;padding:16px 38px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(18px,2.6vw,44px)!important;flex-wrap:nowrap!important;background:var(--db-header-black)!important;color:#fff!important;border-top:1px solid #eee!important;border-bottom:1px solid #eee!important}
+.mast .logo{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;padding-right:42px!important;margin:0!important;border-right:2px solid #eee!important;color:#fff!important;font-size:72px!important;line-height:1!important;letter-spacing:-4px!important;font-weight:850!important;white-space:nowrap!important}
+.mast .logo span{color:var(--db-header-red)!important}
+.mast .db-header-search{position:relative!important;display:flex!important;align-items:stretch!important;flex:1 1 650px!important;min-width:220px!important;max-width:660px!important;height:60px!important;margin:0!important;order:initial!important;border:2px solid #ddd!important;border-radius:13px!important;background:#171717!important;overflow:visible!important}
+.mast .db-header-search:before{content:""!important;position:absolute!important;left:22px!important;top:17px!important;width:16px!important;height:16px!important;border:3px solid #fff!important;border-radius:50%!important;z-index:2!important;pointer-events:none!important}
+.mast .db-header-search:after{content:""!important;position:absolute!important;left:40px!important;top:35px!important;width:10px!important;height:3px!important;background:#fff!important;transform:rotate(48deg)!important;border-radius:2px!important;z-index:2!important;pointer-events:none!important}
+.mast .db-header-search input{flex:1 1 auto!important;min-width:0!important;width:100%!important;height:56px!important;padding:0 18px 0 60px!important;border:0!important;border-radius:11px 0 0 11px!important;background:#171717!important;color:#fff!important;font:500 20px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;outline-offset:3px!important}
+.mast .db-header-search input::placeholder{color:#eee!important;opacity:1!important}
+.mast .db-header-search button{flex:0 0 74px!important;width:74px!important;height:56px!important;border:0!important;border-radius:0 10px 10px 0!important;background:var(--db-header-red)!important;color:#fff!important;font-size:0!important;cursor:pointer!important}
+.mast .db-header-search button:before{content:"";display:block;width:18px;height:18px;border:3px solid #fff;border-radius:50%;margin:auto;transform:translate(-2px,-2px)}
+.mast .db-header-search button:after{content:"";position:absolute;width:11px;height:3px;background:#fff;transform:translate(6px,9px) rotate(48deg);border-radius:2px}
 .mast .db-header-search .db-search-results{z-index:10000!important}
 .mast .mast-date{display:none!important}
-.mast .support-button{flex:0 0 auto!important;padding:13px 18px!important;font-size:13px!important}
-.mast .tools,.mast .article-tools{flex:0 0 auto!important;margin:0!important}
-.mast .tools a,.mast .article-tools a{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:10px 14px!important;background:transparent!important;border:1px solid #666!important;color:#fff!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
-.nav{width:100%!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}
+.mast .support-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:60px!important;margin:0!important;padding:0 28px!important;border:0!important;border-radius:12px!important;background:var(--db-header-red)!important;color:#fff!important;font:800 19px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;white-space:nowrap!important}
+.mast .tools,.mast .article-tools{display:flex!important;align-items:center!important;flex:0 0 auto!important;margin:0!important}
+.mast .tools a,.mast .article-tools a{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:60px!important;padding:0 22px 0 54px!important;border:2px solid #ddd!important;border-radius:12px!important;background:transparent!important;color:#fff!important;font:800 18px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;white-space:nowrap!important;position:relative!important}
+.mast .tools a:before,.mast .article-tools a:before{content:""!important;position:absolute!important;left:20px!important;top:15px!important;width:13px!important;height:13px!important;border-radius:50%!important;background:#fff!important}
+.mast .tools a:after,.mast .article-tools a:after{content:""!important;position:absolute!important;left:16px!important;top:31px!important;width:21px!important;height:12px!important;border-radius:12px 12px 4px 4px!important;background:#fff!important}
+.nav{width:100%!important;min-height:67px!important;display:flex!important;align-items:stretch!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 38px!important;margin:0!important;background:#080808!important;color:#fff!important;border-bottom:2px solid #eee!important;white-space:nowrap!important}
+.nav>a{display:flex!important;align-items:center!important;justify-content:center!important;flex:1 0 auto!important;min-height:65px!important;padding:0 clamp(13px,1.7vw,29px)!important;border:0!important;border-right:2px solid #444!important;color:#fff!important;font:800 18px/1 Arial,sans-serif!important;text-transform:uppercase!important;white-space:nowrap!important}
+.nav>a:first-child{border-left:0!important}
+.nav>a:hover,.nav>a.active{background:var(--db-header-red)!important;color:#fff!important}
 .nav .db-latest-ticker{display:none!important}
-.db-latest-ticker{display:flex!important;align-items:stretch!important;width:100%!important;min-width:0!important;height:50px!important;min-height:50px!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#080808!important;color:#fff!important;border-top:1px solid #282828!important;border-bottom:1px solid #333!important;box-sizing:border-box!important}
-.db-latest-ticker .db-latest-label{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;padding:0 22px!important;background:#d92730!important;color:#fff!important;font-size:13px!important;font-weight:800!important;letter-spacing:.3px!important}
-.db-latest-ticker .db-latest-window{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
-.db-latest-ticker .db-latest-track{display:flex!important;align-items:center!important;width:max-content!important;white-space:nowrap!important;animation:dbTickerMove 70s linear infinite!important}
-.db-latest-ticker .db-latest-track a{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;padding:0 18px!important;border:0!important;color:#f2f2f2!important;font:600 13px/1.3 var(--db-system-font,Arial,sans-serif)!important;text-transform:none!important;white-space:nowrap!important}
-.db-latest-ticker .db-latest-track a:before{content:""!important;width:7px!important;height:7px!important;flex:0 0 7px!important;margin-right:12px!important;border-radius:50%!important;background:#d92730!important}
-.db-latest-ticker .db-latest-window:hover .db-latest-track,.db-latest-ticker .db-latest-window:focus-within .db-latest-track{animation-play-state:paused!important}
-@media(max-width:900px){
- .mast{gap:12px!important;min-height:82px!important;padding:13px 16px!important}
- .mast .logo{font-size:32px!important}
- .mast .db-header-search{max-width:none!important;flex:1 1 260px!important}
- .mast .support-button{padding:10px 11px!important;font-size:11px!important}
- .mast .tools a,.mast .article-tools a{font-size:10px!important;padding:9px 10px!important}
-}
-@media(max-width:650px){
- .db-info-inner{min-height:36px!important;padding:7px 12px!important;font-size:12px!important}
- .mast{min-height:0!important;padding:12px!important;display:grid!important;grid-template-columns:auto 1fr!important;gap:10px!important}
- .mast .logo{font-size:29px!important}
- .mast .db-header-search{grid-column:1/-1!important;grid-row:2!important;max-width:none!important;width:100%!important;height:42px!important}
- .mast .db-header-search input,.mast .db-header-search button{height:42px!important}
- .mast .db-header-search button{flex-basis:46px!important;width:46px!important}
- .mast .support-button{grid-column:1!important;grid-row:3!important;justify-self:start!important}
- .mast .tools,.mast .article-tools{grid-column:2!important;grid-row:3!important;justify-self:end!important}
- .mast .support-button,.mast .tools a,.mast .article-tools a{min-height:38px!important;padding:8px 10px!important;font-size:10px!important}
- .db-latest-ticker{height:43px!important;min-height:43px!important}
- .db-latest-ticker .db-latest-label{padding:0 13px!important;font-size:11px!important}
- .db-latest-ticker .db-latest-track a{font-size:11px!important;padding:0 12px!important}
-}
+.nav+.db-latest-ticker{display:flex!important;position:relative!important;clear:both!important;align-items:stretch!important;width:calc(100% - 76px)!important;max-width:none!important;height:57px!important;min-height:57px!important;margin:28px 38px 0!important;padding:0!important;overflow:hidden!important;background:#080808!important;color:#fff!important;border:3px solid var(--db-header-red)!important;border-radius:12px!important;box-sizing:border-box!important}
+.nav+.db-latest-ticker .db-latest-label{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 150px!important;height:100%!important;margin:0!important;padding:0 22px!important;background:var(--db-header-red)!important;color:#fff!important;font:800 22px/1 Arial,sans-serif!important;letter-spacing:.2px!important;clip-path:polygon(0 0,100% 0,84% 100%,0 100%)!important;white-space:nowrap!important}
+.nav+.db-latest-ticker .db-latest-window{position:relative!important;display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+.nav+.db-latest-ticker .db-latest-track{display:flex!important;align-items:center!important;width:max-content!important;white-space:nowrap!important;animation:dbTickerMove 70s linear infinite!important}
+.nav+.db-latest-ticker .db-latest-track a{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;padding:0 24px!important;border:0!important;color:#f5f5f5!important;font:700 17px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;text-transform:none!important;white-space:nowrap!important}
+.nav+.db-latest-ticker .db-latest-track a:before{content:""!important;width:13px!important;height:13px!important;flex:0 0 13px!important;margin-right:22px!important;border-radius:50%!important;background:var(--db-header-red)!important}
+.nav+.db-latest-ticker .db-latest-window:hover .db-latest-track,.nav+.db-latest-ticker .db-latest-window:focus-within .db-latest-track{animation-play-state:paused!important}
+@media(max-width:1250px){.db-info-bar{min-height:150px!important}.mast{gap:16px!important;padding:14px 22px!important}.mast .logo{font-size:52px!important;padding-right:22px!important}.mast .db-header-search{flex-basis:420px!important}.mast .support-button{padding:0 18px!important;font-size:15px!important}.mast .tools a,.mast .article-tools a{font-size:14px!important;padding:0 14px 0 42px!important}.nav{padding:0 18px!important}.nav>a{font-size:14px!important;padding:0 16px!important}.nav+.db-latest-ticker{width:calc(100% - 44px)!important;margin-left:22px!important;margin-right:22px!important}}
+@media(max-width:760px){.db-info-bar{min-height:78px!important}.db-info-inner{padding:0 14px 13px!important;gap:8px!important}.db-info-calendar{width:22px!important;height:22px!important;flex-basis:22px!important}.db-info-date,.db-info-weather{font-size:13px!important}.db-info-weather{gap:5px!important}.db-info-separator{font-size:18px!important}.mast{min-height:0!important;display:grid!important;grid-template-columns:auto 1fr!important;gap:12px!important;padding:14px!important}.mast .logo{font-size:36px!important;padding-right:14px!important;letter-spacing:-2px!important}.mast .db-header-search{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;height:48px!important}.mast .db-header-search input,.mast .db-header-search button{height:44px!important}.mast .db-header-search button{flex-basis:54px!important;width:54px!important}.mast .support-button{grid-column:1!important;grid-row:3!important;min-height:42px!important;padding:0 12px!important;font-size:12px!important}.mast .tools,.mast .article-tools{grid-column:2!important;grid-row:3!important;justify-self:end!important}.mast .tools a,.mast .article-tools a{min-height:42px!important;padding:0 10px 0 34px!important;font-size:11px!important}.mast .tools a:before,.mast .article-tools a:before{left:10px!important;top:10px!important;width:10px!important;height:10px!important}.mast .tools a:after,.mast .article-tools a:after{left:7px!important;top:23px!important;width:16px!important;height:9px!important}.nav{min-height:48px!important;padding:0 8px!important;justify-content:flex-start!important}.nav>a{min-height:46px!important;padding:0 14px!important;font-size:11px!important}.nav+.db-latest-ticker{width:calc(100% - 24px)!important;height:44px!important;min-height:44px!important;margin:14px 12px 0!important;border-width:2px!important;border-radius:9px!important}.nav+.db-latest-ticker .db-latest-label{flex-basis:100px!important;padding:0 12px!important;font-size:14px!important}.nav+.db-latest-ticker .db-latest-track a{padding:0 12px!important;font-size:11px!important}.nav+.db-latest-ticker .db-latest-track a:before{width:7px!important;height:7px!important;flex-basis:7px!important;margin-right:10px!important}}
+@media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
 </style>
-
 </head><body>
 
-<div class="db-info-bar" role="region" aria-label="Date, time and weather">
+<div class="db-info-bar" role="region" aria-label="Date and New Delhi weather">
   <div class="db-info-inner">
+    <span class="db-info-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"/></svg></span>
     <span class="db-info-date" id="db-info-date">Loading date…</span>
     <span class="db-info-separator" aria-hidden="true">|</span>
     <span class="db-info-time" id="db-info-time">--:--</span>
-    <span class="db-info-separator" aria-hidden="true">|</span>
-    <span class="db-info-weather" id="db-info-weather">New Delhi · Weather loading…</span>
+    <span class="db-info-separator db-time-separator" aria-hidden="true">|</span>
+    <span class="db-info-weather" id="db-info-weather">🌤️ New Delhi · Weather loading…</span>
   </div>
 </div>
 <header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
-<form class="db-header-search" id="db-header-search" role="search" autocomplete="off">
-  <input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2">
-  <button type="submit" aria-label="Search">⌕</button>
-  <div class="db-search-results" id="db-search-results" role="listbox" aria-label="Search results"></div>
-</form>
+<form class="db-header-search" id="db-header-search" role="search" autocomplete="off"><input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2"><button type="submit" aria-label="Search">Search</button><div class="db-search-results" id="db-search-results" role="listbox" aria-label="Search results"></div></form>
 <a class="support-button" href="/contact?topic=support" aria-label="Support DeshBrief">Support Us&nbsp; →</a><div class="tools"><a href="/admin">NEWSROOM LOGIN</a></div></header>
 <nav class="nav" aria-label="News categories">
 <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
@@ -154,6 +149,7 @@ html[data-deshbrief-theme="dark"] .db-global-market-head a,html[data-deshbrief-t
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
+<div class="db-latest-ticker" aria-label="Latest news"><div class="db-latest-label">LATEST</div><div class="db-latest-window"><div class="db-latest-track" id="db-latest-track"><span class="db-search-empty">Loading latest headlines…</span></div></div></div>
 <section class="market-watch-strip" aria-label="Live market watch">
   <div class="market-strip-inner">
     <div class="market-strip-heading">
@@ -275,11 +271,11 @@ loadOverview();loadIPOs();loadActions();loadReturns();renderWatchlist();
   const dateEl=document.getElementById('db-info-date');
   const timeEl=document.getElementById('db-info-time');
   const weatherEl=document.getElementById('db-info-weather');
-  if(!dateEl||!weatherEl)return;
+  if(!dateEl||!timeEl||!weatherEl)return;
   function updateClock(){
     const now=new Date();
     dateEl.textContent=new Intl.DateTimeFormat('en-IN',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'Asia/Kolkata'}).format(now);
-    if(timeEl)timeEl.textContent=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(now);
+    timeEl.textContent=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(now);
   }
   updateClock();setInterval(updateClock,30000);
   const weatherCodes={0:'Clear',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',71:'Snow',80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
@@ -293,12 +289,15 @@ loadOverview();loadIPOs();loadActions();loadReturns();renderWatchlist();
       const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params);
       if(!response.ok)throw new Error('weather unavailable');
       const data=await response.json(),current=data.current,code=current.weather_code;
-      weatherEl.textContent='New Delhi '+Math.round(current.temperature_2m)+'°C '+(weatherIcons[code]||'🌤️')+' '+(weatherCodes[code]||'');
+      weatherEl.textContent=(weatherIcons[code]||'🌤️')+' New Delhi '+Math.round(current.temperature_2m)+'°C  '+(weatherCodes[code]||'');
       weatherEl.setAttribute('aria-label','Weather in New Delhi: '+Math.round(current.temperature_2m)+' degrees Celsius, '+(weatherCodes[code]||'current conditions'));
-    }catch(e){weatherEl.textContent='New Delhi · Weather unavailable';}
+    }catch(e){weatherEl.textContent='🌤️ New Delhi · Weather unavailable';}
   }
   loadWeather();
 })();
 </script>
 
+<script id="db-markets-header-search-script">
+(()=>{const form=document.getElementById('db-header-search'),input=document.getElementById('db-search-input'),track=document.getElementById('db-latest-track'),results=document.getElementById('db-search-results');if(!form||!input)return;let articles=[];const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const load=async()=>{try{const r=await fetch('/api/articles',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const d=await r.json();articles=Array.isArray(d.articles)?d.articles:[];if(track){const list=articles.slice(0,10);const html=list.map(a=>'<a href="/article/'+encodeURIComponent(a.slug||'')+'">'+esc(a.title)+'</a>').join('');track.innerHTML=html?html+html:'<span class="db-search-empty">No recent headlines available.</span>';}}catch(e){if(track)track.textContent='Latest headlines are temporarily unavailable.';}};function show(){if(!results)return;const q=input.value.trim().toLowerCase();if(q.length<2){results.classList.remove('is-open');return;}const found=articles.filter(a=>(a.title||'').toLowerCase().includes(q)).slice(0,6);results.innerHTML=found.map(a=>'<a href="/article/'+encodeURIComponent(a.slug||'')+'"><strong>'+esc(a.title)+'</strong></a>').join('')||'<div class="db-search-empty">No matching stories found.</div>';results.classList.add('is-open');}input.addEventListener('input',show);form.addEventListener('submit',e=>{e.preventDefault();show();const first=results&&results.querySelector('a');if(first)location.href=first.href;});document.addEventListener('click',e=>{if(results&&!form.contains(e.target))results.classList.remove('is-open');});load();})();
+</script>
 </body></html>
