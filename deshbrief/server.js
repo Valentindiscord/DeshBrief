@@ -428,6 +428,47 @@ app.get('/api/articles/:slug',async(req,res)=>{
     res.json({article:rows[0]});
   } catch(e){console.error('Public article query failed:',e.message);res.status(500).json({error:'Could not load article'});}
 });
+
+// Gemini-powered article summaries. API keys remain server-side in Render.
+const quickReadCache = new Map();
+app.post('/api/articles/:slug/quick-read',rateLimit({windowMs:60*1000,max:8}),async(req,res)=>{
+  const apiKey=process.env.GEMINI_API_KEY;
+  if(!apiKey) return res.status(503).json({error:'AI summaries are temporarily unavailable.'});
+  if(!pool) return res.status(503).json({error:'Article service is temporarily unavailable.'});
+  const slug=String(req.params.slug||'').slice(0,180);
+  const cached=quickReadCache.get(slug);
+  if(cached && cached.expires>Date.now()) return res.json(cached.data);
+  try {
+    const {rows}=await pool.query(`SELECT title,summary,body,content_blocks FROM articles WHERE slug=$1 AND status='published'`,[slug]);
+    const article=rows[0];
+    if(!article) return res.status(404).json({error:'Article not found'});
+    const blocksText=(value)=>{
+      if(value==null) return '';
+      if(typeof value==='string') { try{return blocksText(JSON.parse(value));}catch{return value;} }
+      if(Array.isArray(value)) return value.map(blocksText).join('\n');
+      if(typeof value==='object') return Object.entries(value).filter(([k])=>['text','content','title','caption','heading'].includes(k)).map(([,v])=>blocksText(v)).join('\n');
+      return '';
+    };
+    const source=[article.summary,article.body,blocksText(article.content_blocks)].filter(Boolean).join('\n\n').replace(/\s+/g,' ').slice(0,14000);
+    if(source.trim().length<80) return res.status(422).json({error:'There is not enough article text to create a useful summary.'});
+    const prompt=`You are the DeshBrief newsroom's article summarizer. Summarize ONLY the supplied article. Do not add outside facts, assumptions, advice, or invented details. Preserve names, dates, numbers and qualifications accurately. Write in clear, neutral English for a general Indian audience. Return valid JSON with exactly these fields: {"overview":"A concise 2-3 sentence summary","keyPoints":["3 to 5 concise factual bullet points"]}. Article title: ${article.title}\n\nArticle text:\n${source}`;
+    const apiResponse=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:700,responseMimeType:'application/json'}}),
+      signal:AbortSignal.timeout(25000)
+    });
+    const result=await apiResponse.json().catch(()=>({}));
+    if(!apiResponse.ok){console.error('Gemini Quick Read API error:',apiResponse.status,JSON.stringify(result).slice(0,800));return res.status(502).json({error:'The AI summary service could not respond. Please try again later.'});}
+    const raw=result.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+    if(!raw) return res.status(502).json({error:'The AI returned an empty summary. Please try again.'});
+    let parsed;try{parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{return res.status(502).json({error:'The AI returned an unreadable summary. Please try again.'});}
+    const data={overview:String(parsed.overview||'').slice(0,900),keyPoints:Array.isArray(parsed.keyPoints)?parsed.keyPoints.map(x=>String(x).slice(0,320)).filter(Boolean).slice(0,5):[]};
+    if(!data.overview || !data.keyPoints.length) return res.status(502).json({error:'The AI summary was incomplete. Please try again.'});
+    quickReadCache.set(slug,{data,expires:Date.now()+6*60*60*1000});
+    res.json(data);
+  } catch(error){console.error('Quick Read generation failed:',error.message);res.status(502).json({error:'Could not generate the AI summary right now. Please try again later.'});}
+});
+
 // Reader comments are private until approved by an administrator.
 app.post('/api/articles/:slug/comments',rateLimit({windowMs:10*60*1000,max:5}),async(req,res)=>{
   if(!pool) return res.status(503).json({error:'Comments are temporarily unavailable'});
