@@ -545,63 +545,62 @@ body{overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
 </style>
 <style id="db-compact-header-correction">
-/* Compact masthead correction: remove the oversized blank top area. */
+/* Compact, responsive DeshBrief masthead — preserve the original page scale. */
 html,body{max-width:100%;overflow-x:hidden!important}
-.db-info-bar{width:100%!important;height:64px!important;min-height:64px!important;max-height:64px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:0!important;margin:0!important;background:#050505!important;color:#fff!important;border:0!important;box-sizing:border-box!important}
-.db-info-inner{width:100%!important;max-width:none!important;height:64px!important;min-height:64px!important;margin:0!important;padding:0 38px!important;display:flex!important;align-items:center!important;gap:18px!important;white-space:nowrap!important;overflow:hidden!important;box-sizing:border-box!important}
-.db-info-calendar{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important}
+.db-info-bar{width:100%!important;height:46px!important;min-height:46px!important;max-height:46px!important;display:flex!important;align-items:center!important;margin:0!important;padding:0!important;background:#080808!important;color:#fff!important;box-sizing:border-box!important}
+.db-info-inner{width:100%!important;max-width:1320px!important;height:46px!important;min-height:46px!important;margin:0 auto!important;padding:0 24px!important;display:flex!important;align-items:center!important;gap:12px!important;white-space:nowrap!important;overflow:hidden!important;box-sizing:border-box!important}
+.db-info-calendar{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 20px!important;width:20px!important;height:20px!important}
 .db-info-calendar svg{width:100%!important;height:100%!important}
-.db-info-date{font-size:18px!important;line-height:1.2!important;font-weight:700!important;color:#fff!important}
-.db-info-separator{font-size:23px!important;line-height:1!important;color:#eee!important;margin:0 2px!important}
+.db-info-date,.db-info-weather{font-size:15px!important;line-height:1.2!important;font-weight:600!important;color:#fff!important}
+.db-info-separator{font-size:17px!important;line-height:1!important;color:#ddd!important;margin:0 2px!important}
 .db-info-time,.db-time-separator{display:none!important}
-.db-info-weather{display:inline-flex!important;align-items:center!important;gap:8px!important;font-size:18px!important;line-height:1.2!important;font-weight:700!important;color:#fff!important;white-space:nowrap!important}
-.mast{width:100%!important;height:126px!important;min-height:126px!important;max-height:126px!important;margin:0!important;padding:12px 38px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(14px,2vw,32px)!important;flex-wrap:nowrap!important;box-sizing:border-box!important;background:#050505!important;color:#fff!important;border-top:1px solid #eee!important;border-bottom:1px solid #eee!important}
-.mast .logo{flex:0 0 auto!important;font-size:68px!important;line-height:1!important;letter-spacing:-4px!important;padding-right:34px!important;margin:0!important;white-space:nowrap!important}
-.mast .db-header-search{flex:1 1 600px!important;min-width:180px!important;max-width:660px!important;height:60px!important;margin:0!important}
-.mast .db-header-search input,.mast .db-header-search button{height:56px!important}
-.mast .support-button{flex:0 0 auto!important;min-height:60px!important;padding:0 24px!important;font-size:18px!important;white-space:nowrap!important}
+.db-info-weather{display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}
+.mast{width:100%!important;height:100px!important;min-height:100px!important;max-height:100px!important;margin:0!important;padding:10px max(24px,calc((100vw - 1320px)/2))!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(12px,1.6vw,24px)!important;flex-wrap:nowrap!important;box-sizing:border-box!important;background:#080808!important;color:#fff!important;border-top:1px solid #444!important;border-bottom:1px solid #444!important}
+.mast .logo{flex:0 0 auto!important;font-size:44px!important;line-height:1!important;letter-spacing:-2.8px!important;padding:0 18px 0 0!important;margin:0!important;white-space:nowrap!important}
+.mast .db-header-search{flex:1 1 460px!important;min-width:160px!important;max-width:620px!important;height:54px!important;margin:0!important}
+.mast .db-header-search input,.mast .db-header-search button{height:54px!important}
+.mast .db-header-search input{font-size:15px!important}
+.mast .db-header-search button{flex:0 0 54px!important;width:54px!important}
+.mast .support-button{flex:0 0 auto!important;min-height:48px!important;padding:0 18px!important;font-size:14px!important;white-space:nowrap!important}
 .mast .tools,.mast .article-tools{display:flex!important;align-items:center!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important}
-.mast .tools a,.mast .article-tools a{min-height:60px!important;padding:0 20px 0 52px!important;font-size:17px!important;white-space:nowrap!important}
-.nav{width:100%!important;height:67px!important;min-height:67px!important;max-height:67px!important;display:flex!important;align-items:stretch!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 24px!important;margin:0!important;white-space:nowrap!important;scrollbar-width:none!important;-ms-overflow-style:none!important;box-sizing:border-box!important}
-.nav::-webkit-scrollbar{display:none!important;height:0!important}
-.nav>a{display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;min-width:max-content!important;min-height:65px!important;padding:0 clamp(8px,1.15vw,18px)!important;font-size:clamp(12px,1vw,16px)!important;white-space:nowrap!important}
-.nav+.db-latest-ticker{width:calc(100% - 76px)!important;height:56px!important;min-height:56px!important;margin:16px 38px 0!important;padding:0!important;box-sizing:border-box!important}
-.nav+.db-latest-ticker .db-latest-label{flex-basis:150px!important;font-size:21px!important}
-.nav+.db-latest-ticker .db-latest-track a{font-size:16px!important;padding:0 22px!important}
-@media(max-width:1250px){
- .db-info-bar,.db-info-inner{height:58px!important;min-height:58px!important;max-height:58px!important}
- .db-info-inner{padding:0 22px!important;gap:12px!important}
- .db-info-date,.db-info-weather{font-size:16px!important}
- .mast{height:112px!important;min-height:112px!important;max-height:112px!important;padding:10px 22px!important;gap:14px!important}
- .mast .logo{font-size:52px!important;padding-right:20px!important;letter-spacing:-3px!important}
- .mast .db-header-search{flex-basis:360px!important;height:54px!important}
- .mast .db-header-search input,.mast .db-header-search button{height:50px!important}
- .mast .support-button,.mast .tools a,.mast .article-tools a{min-height:52px!important;font-size:14px!important}
- .nav{padding:0 12px!important}
- .nav>a{padding:0 10px!important;font-size:13px!important}
- .nav+.db-latest-ticker{width:calc(100% - 44px)!important;margin:14px 22px 0!important}
+.mast .tools a,.mast .article-tools a{min-height:48px!important;padding:0 14px 0 38px!important;font-size:13px!important;white-space:nowrap!important}
+.mast .tools a:before,.mast .article-tools a:before{left:12px!important;top:14px!important;width:11px!important;height:11px!important}
+.mast .tools a:after,.mast .article-tools a:after{left:9px!important;top:27px!important;width:17px!important;height:9px!important}
+.nav{width:100%!important;height:52px!important;min-height:52px!important;max-height:52px!important;display:flex!important;align-items:stretch!important;justify-content:center!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 max(12px,calc((100vw - 1320px)/2))!important;box-sizing:border-box!important;scrollbar-width:none!important}
+.nav::-webkit-scrollbar{display:none!important}
+.nav>a{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:52px!important;padding:0 clamp(12px,1.35vw,21px)!important;font-size:14px!important;line-height:1!important;white-space:nowrap!important}
+.nav+.db-latest-ticker{display:flex!important;position:relative!important;clear:both!important;align-items:stretch!important;width:calc(100% - 48px)!important;max-width:1320px!important;height:48px!important;min-height:48px!important;margin:10px auto 0!important;padding:0!important;overflow:hidden!important;background:#080808!important;color:#fff!important;border:2px solid #d92730!important;border-radius:9px!important;box-sizing:border-box!important}
+.nav+.db-latest-ticker .db-latest-label{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 112px!important;height:100%!important;margin:0!important;padding:0 14px!important;background:#d92730!important;color:#fff!important;font:800 16px/1 Arial,sans-serif!important;white-space:nowrap!important}
+.nav+.db-latest-ticker .db-latest-window{min-width:0!important;flex:1 1 auto!important;overflow:hidden!important}
+.nav+.db-latest-ticker .db-latest-track{height:100%!important;display:flex!important;align-items:center!important;white-space:nowrap!important}
+.nav+.db-latest-ticker .db-latest-track a{font-size:13px!important;padding:0 16px!important;white-space:nowrap!important}
+.db-tradingview-ticker{display:block!important;width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;margin:8px 0 0!important;padding:0!important;overflow:hidden!important;background:#fff!important;border-top:1px solid #e5e5e5!important;border-bottom:1px solid #e5e5e5!important;box-sizing:border-box!important}
+.db-tradingview-ticker .tradingview-widget-container,.db-tradingview-ticker .tradingview-widget-container__widget{width:100%!important;height:46px!important;min-height:46px!important}
+@media(max-width:1100px){
+ .mast{gap:12px!important;padding-left:18px!important;padding-right:18px!important}
+ .mast .logo{font-size:39px!important;padding-right:10px!important}
+ .mast .db-header-search{flex-basis:300px!important}
+ .mast .support-button{padding:0 12px!important}
+ .mast .tools a,.mast .article-tools a{padding-right:10px!important;font-size:12px!important}
+ .nav{justify-content:flex-start!important}
 }
 @media(max-width:760px){
- .db-info-bar,.db-info-inner{height:52px!important;min-height:52px!important;max-height:52px!important}
  .db-info-inner{padding:0 12px!important;gap:8px!important}
- .db-info-calendar{width:20px!important;height:20px!important;flex-basis:20px!important}
  .db-info-date,.db-info-weather{font-size:12px!important}
- .db-info-separator{font-size:16px!important}
+ .db-info-calendar{width:17px!important;height:17px!important;flex-basis:17px!important}
  .mast{height:auto!important;min-height:0!important;max-height:none!important;display:grid!important;grid-template-columns:auto 1fr!important;gap:10px!important;padding:12px!important}
- .mast .logo{font-size:36px!important;padding-right:12px!important;letter-spacing:-2px!important}
- .mast .db-header-search{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;height:46px!important}
- .mast .db-header-search input,.mast .db-header-search button{height:42px!important}
- .mast .db-header-search button{flex-basis:52px!important;width:52px!important}
- .mast .support-button{grid-column:1!important;grid-row:3!important;min-height:40px!important;padding:0 10px!important;font-size:11px!important}
+ .mast .logo{font-size:34px!important;padding-right:8px!important;letter-spacing:-2px!important}
+ .mast .db-header-search{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;height:44px!important}
+ .mast .db-header-search input,.mast .db-header-search button{height:44px!important}
+ .mast .support-button{grid-column:1!important;grid-row:3!important;min-height:40px!important;padding:0 10px!important;font-size:12px!important}
  .mast .tools,.mast .article-tools{grid-column:2!important;grid-row:3!important;justify-self:end!important}
- .mast .tools a,.mast .article-tools a{min-height:40px!important;padding:0 8px 0 30px!important;font-size:10px!important}
- .mast .tools a:before,.mast .article-tools a:before{left:8px!important;top:9px!important;width:9px!important;height:9px!important}
- .mast .tools a:after,.mast .article-tools a:after{left:6px!important;top:21px!important;width:14px!important;height:8px!important}
- .nav{height:48px!important;min-height:48px!important;max-height:48px!important;justify-content:flex-start!important;padding:0 6px!important}
- .nav>a{min-height:46px!important;padding:0 12px!important;font-size:11px!important;flex:0 0 auto!important}
- .nav+.db-latest-ticker{width:calc(100% - 24px)!important;height:42px!important;min-height:42px!important;margin:12px 12px 0!important;border-width:2px!important;border-radius:9px!important}
- .nav+.db-latest-ticker .db-latest-label{flex-basis:94px!important;padding:0 10px!important;font-size:13px!important}
+ .mast .tools a,.mast .article-tools a{min-height:40px!important;padding:0 9px 0 31px!important;font-size:10px!important}
+ .nav{height:46px!important;min-height:46px!important;max-height:46px!important;justify-content:flex-start!important;padding:0 6px!important}
+ .nav>a{min-height:46px!important;padding:0 12px!important;font-size:11px!important}
+ .nav+.db-latest-ticker{width:calc(100% - 24px)!important;height:42px!important;min-height:42px!important;margin:9px 12px 0!important;border-width:2px!important;border-radius:7px!important}
+ .nav+.db-latest-ticker .db-latest-label{flex-basis:84px!important;padding:0 8px!important;font-size:12px!important}
  .nav+.db-latest-ticker .db-latest-track a{padding:0 10px!important;font-size:10px!important}
+ .db-tradingview-ticker{height:46px!important;min-height:46px!important;margin-top:6px!important}
 }
 @media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
 </style>
@@ -855,52 +854,46 @@ document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();con
 
 
 
+
 <script id="db-global-market-watch-script">
 (function(){
- const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- function tvFallback(el){
-   if(!el||el.dataset.tvFallback==='1')return;
-   el.dataset.tvFallback='1';
-   el.innerHTML='<div class="tradingview-widget-container" style="width:100%"><div class="tradingview-widget-container__widget"></div></div>';
-   const widget=el.querySelector('.tradingview-widget-container');
-   const script=document.createElement('script');script.async=true;
-   script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
-   script.textContent=JSON.stringify({symbols:[
-     {proName:'NSE:NIFTY',title:'NIFTY 50'},{proName:'BSE:SENSEX',title:'SENSEX'},
-     {proName:'FOREXCOM:SPXUSD',title:'S&P 500'},{proName:'NASDAQ:NDX',title:'NASDAQ 100'},
-     {proName:'DJ:DJI',title:'DOW JONES'},{proName:'FX_IDC:USDINR',title:'USD / INR'},
-     {proName:'TVC:GOLD',title:'GOLD'},{proName:'TVC:USOIL',title:'CRUDE OIL'}
-   ],showSymbolLogo:true,colorTheme:document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'dark':'light',isTransparent:false,displayMode:'adaptive',locale:'en'});
-   widget.appendChild(script);
- }
- window.dbMarketTradingViewFallback=tvFallback;
- function getTarget(){
-   return document.getElementById('db-global-market-ticker')||
-     document.getElementById('deshbrief-market-ticker')||
-     document.getElementById('marketStrip');
- }
- function createStrip(){
-   let el=getTarget();if(el)return el;
-   const section=document.createElement('section');section.id='db-global-market-watch';section.className='db-global-market-watch';section.setAttribute('aria-label','Market Watch');
-   section.innerHTML='<div class="db-global-market-inner"><div class="db-global-market-head"><div><span class="db-global-market-kicker">MARKETS AT A GLANCE</span><h2 class="db-global-market-title">Market Watch</h2></div><a href="/markets">Full Markets Dashboard →</a></div><div class="db-global-market-viewport" id="db-global-market-ticker"><span class="market-fallback">Loading market quotes…</span></div><p class="db-global-market-disclaimer">Financial data by EODHD; market coverage and delays depend on provider entitlements.</p></div>';
-   const latest=document.querySelector('.db-latest-ticker'),nav=document.querySelector('nav.nav'),main=document.querySelector('main');
-   if(nav&&latest&&nav.contains(latest))nav.insertAdjacentElement('afterend',section);else if(latest&&latest.parentNode)latest.insertAdjacentElement('afterend',section);else if(nav&&nav.parentNode)nav.insertAdjacentElement('afterend',section);else if(main&&main.parentNode)main.insertAdjacentElement('beforebegin',section);
-   return section.querySelector('#db-global-market-ticker');
- }
- async function load(){
-   const el=getTarget()||createStrip();if(!el)return;
-   try{
-     const r=await fetch('/api/markets/overview',{headers:{Accept:'application/json'}});
-     const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
-     const items=(d.indices||[]).slice(0,8).filter(x=>Number.isFinite(Number(x.price)));
-     if(!items.length)throw new Error('No market quotes returned');
-     const cards=items.map(x=>'<a class="db-global-market-card" href="/markets"><strong>'+esc(x.name)+'</strong><b>'+Number(x.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'</b><small class="'+(Number(x.changePct)>=0?'up':'down')+'">'+(Number(x.changePct)>0?'+':'')+Number(x.changePct||0).toFixed(2)+'%</small></a>').join('');
-     el.innerHTML='<div class="db-global-market-track"><div class="db-global-market-group">'+cards+'</div><div class="db-global-market-group" aria-hidden="true">'+cards+'</div></div>';
-   }catch(e){tvFallback(el)}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
+  function mountTradingViewTicker(){
+    if(document.querySelector('.db-tradingview-ticker')) return;
+    const latest=document.querySelector('.db-latest-ticker');
+    if(!latest) return;
+    const strip=document.createElement('div');
+    strip.className='db-tradingview-ticker';
+    strip.setAttribute('aria-label','Live market prices');
+    strip.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+    latest.insertAdjacentElement('afterend',strip);
+    const widget=strip.querySelector('.tradingview-widget-container');
+    const script=document.createElement('script');
+    script.async=true;
+    script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+    script.textContent=JSON.stringify({
+      symbols:[
+        {proName:'NSE:NIFTY',title:'NIFTY 50'},
+        {proName:'BSE:SENSEX',title:'SENSEX'},
+        {proName:'FOREXCOM:SPXUSD',title:'S&P 500'},
+        {proName:'NASDAQ:NDX',title:'NASDAQ 100'},
+        {proName:'DJ:DJI',title:'DOW JONES'},
+        {proName:'FX_IDC:USDINR',title:'USD / INR'},
+        {proName:'TVC:GOLD',title:'GOLD'},
+        {proName:'TVC:USOIL',title:'CRUDE OIL'}
+      ],
+      showSymbolLogo:true,
+      colorTheme:document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'dark':'light',
+      isTransparent:false,
+      displayMode:'adaptive',
+      locale:'en'
+    });
+    widget.appendChild(script);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mountTradingViewTicker,{once:true});
+  else mountTradingViewTicker();
 })();
 </script>
+
 
 
 <script id="db-info-bar-script">
