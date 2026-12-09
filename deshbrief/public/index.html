@@ -30,7 +30,6 @@ html[data-deshbrief-theme="dark"] .trending-section{background:#111418!important
 .market-kicker{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d92730}
 .market-source{font-size:10px;color:#686868}
 #deshbrief-market-ticker{min-height:56px;width:100%;max-width:100%;overflow:hidden}
-#deshbrief-market-ticker .tradingview-widget-container__widget{width:100%}
 .market-fallback{font-size:12px;color:#686868;padding:12px 0}
 .market-disclaimer{font-size:9px;line-height:1.4;color:#777;margin:7px 0 0}
 @media(max-width:560px){.market-watch{padding:14px 13px 11px}.market-heading h2{font-size:16px}.market-source{font-size:9px}}
@@ -175,6 +174,8 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
  .db-footer-socials{justify-content:flex-start!important;gap:20px!important}
 }
 
+
+.db-home-market-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.db-home-market-item{background:#fff;border:1px solid #e2e4e7;border-radius:7px;padding:10px 12px;min-width:0}.db-home-market-item strong{display:block;font-size:11px}.db-home-market-item b{display:block;font-size:16px;margin:4px 0}.db-home-market-item small{font-size:10px}.db-home-market-item .up{color:#16834b}.db-home-market-item .down{color:#c62828}@media(max-width:760px){.db-home-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 (function(){
@@ -390,7 +391,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 <nav class="nav" aria-label="News categories">
 <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
@@ -402,41 +403,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 
 
 
-<section class="market-watch" aria-label="Market Watch">
-  <div class="market-inner">
-    <div class="market-heading">
-      <div>
-        <span class="market-kicker">MARKETS AT A GLANCE</span>
-        <h2>Market Watch</h2>
-      </div>
-      <span class="market-source">Market data by TradingView</span>
-    </div>
-    <div class="tradingview-widget-container" id="deshbrief-market-ticker">
-      <div class="tradingview-widget-container__widget"></div>
-      <div class="market-fallback">Loading market quotes…</div>
-      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-      {
-        "symbols": [
-          {"proName":"NSE:NIFTY","title":"NIFTY 50"},
-          {"proName":"BSE:SENSEX","title":"SENSEX"},
-          {"proName":"FX_IDC:USDINR","title":"USD / INR"},
-          {"proName":"TVC:GOLD","title":"GOLD"},
-          {"proName":"TVC:USOIL","title":"CRUDE OIL"},
-          {"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},
-          {"proName":"NASDAQ:NDX","title":"NASDAQ 100"},
-          {"proName":"BINANCE:BTCUSDT","title":"BITCOIN"}
-        ],
-        "showSymbolLogo": false,
-        "colorTheme": "light",
-        "isTransparent": false,
-        "displayMode": "regular",
-        "locale": "en"
-      }
-      </script>
-    </div>
-    <p class="market-disclaimer">Quotes are supplied by TradingView and may be delayed depending on the exchange and data entitlement. DeshBrief does not provide investment advice.</p>
-  </div>
-</section>
+<section class="market-watch" aria-label="Market Watch"><div class="market-inner"><div class="market-heading"><div><span class="market-kicker">MARKETS AT A GLANCE</span><h2>Market Watch</h2></div><a class="market-source" href="/markets">Full Markets Dashboard →</a></div><div id="deshbrief-market-ticker" class="db-home-market-grid"><span class="market-fallback">Loading market quotes…</span></div><p class="market-disclaimer">Financial data by EODHD; coverage and delays depend on provider entitlements. <a href="/markets">View full market data and disclosures.</a></p></div></section>
 
 <section class="trending-section"><div class="trending-inner"><div class="heading"><h2>Trending News</h2><span class="trending-note">Most-read stories · Last 7 days</span></div><div id="trendingArticles" class="articles"><div class="empty">Loading trending stories…</div></div></div></section>
 <main class="wrap"><div class="ad-slot" data-ad-position="home">Advertisement</div><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div>
@@ -464,11 +431,12 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
   <a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4z"/></svg></a>
   <a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20z"/></svg></a>
   <a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4H7.2zm4.8 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></a>
+  <a href="https://www.linkedin.com/company/deshbrief" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3.5 9h3.4v11.5H3.5zM9 9h3.2v1.6h.1A3.5 3.5 0 0 1 15.5 8.8c3.5 0 4.1 2.3 4.1 5.2v6.5h-3.4v-5.8c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v5.9H9z"/></svg></a>
 </div>
 </div>
     <nav class="db-footer-group" aria-label="Explore DeshBrief">
       <h3>Explore</h3><ul>
-        <li><a href="/">Home</a></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
+        <li><a href="/">Home</a></li><li><a href="/markets">Markets</a></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
       </ul>
     </nav>
     <nav class="db-footer-group" aria-label="About DeshBrief">
@@ -577,4 +545,4 @@ newsletterForm.addEventListener('submit',async event=>{
 })();
 </script>
 
-</body></html>
+<script id="db-home-market-api">(async()=>{const el=document.getElementById('deshbrief-market-ticker');if(!el)return;try{const r=await fetch('/api/markets/overview');const d=await r.json();if(!r.ok)throw Error(d.error||'Market data unavailable');el.innerHTML=(d.indices||[]).slice(0,5).map(x=>`<a class="db-home-market-item" href="/markets"><strong>${String(x.name||'').replace(/[&<>]/g,'')}</strong><b>${Number(x.price).toLocaleString('en-IN',{maximumFractionDigits:2})}</b><small class="${Number(x.changePct)>=0?'up':'down'}">${Number(x.changePct)>0?'+':''}${Number(x.changePct).toFixed(2)}%</small></a>`).join('')||'<span class="market-fallback">No index quotes available. <a href="/markets">Open Markets</a></span>'}catch(e){el.innerHTML=`<span class="market-fallback">${String(e.message||'Market data unavailable').replace(/[&<>]/g,'')} · <a href="/markets">Open Markets</a></span>`}})();</script></body></html>

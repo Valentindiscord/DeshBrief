@@ -54,7 +54,6 @@ html[data-deshbrief-theme="dark"] #deshbrief-theme-toggle{background:#252c35;col
 .market-kicker{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#d92730}
 .market-source{font-size:10px;color:#686868}
 #deshbrief-market-ticker{min-height:56px;width:100%;max-width:100%;overflow:hidden}
-#deshbrief-market-ticker .tradingview-widget-container__widget{width:100%}
 .market-fallback{font-size:12px;color:#686868;padding:12px 0}
 .market-disclaimer{font:9px/1.4 Arial,sans-serif;color:#777;margin:7px 0 0}
 html[data-deshbrief-theme="dark"] .market-watch{background:#171c22!important;border-color:#343b45!important}
@@ -67,11 +66,6 @@ html[data-deshbrief-theme="dark"] .market-source,html[data-deshbrief-theme="dark
 .social-links a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;line-height:1.4}
 .social-links .social-icon-label{display:inline-flex;align-items:center;gap:7px}
 .social-links .social-icon-label svg{width:18px;height:18px;min-width:18px;max-width:18px;flex:0 0 18px;display:block}
-
-/* Article share controls */
-#articleShare.share-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0;padding:14px 0;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5}
-#articleShare.share-row a,#articleShare.share-row button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c9c9c9;border-radius:4px;background:#fff;color:#171717;padding:9px 12px;font:600 13px var(--db-system-font);text-decoration:none;cursor:pointer}
-#articleShare.share-row svg{width:20px;height:20px;max-width:20px;max-height:20px;display:block}
 
 /* DeshBrief utility bar + Apple-inspired system typography */
 :root{--db-system-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -149,20 +143,36 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 }
 
 
-/* NDTV-inspired Quick Read card */
-.db-quick-read{margin:20px 0 24px;border:2px solid transparent;border-radius:13px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,#d62be8,#654cff) border-box;color:#17191c;overflow:hidden;font-family:var(--db-system-font,Arial,sans-serif)}
-.db-quick-read-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:0;background:transparent;color:#7657ff;text-align:left;font:700 18px/1.3 var(--db-system-font,Arial,sans-serif);cursor:pointer}
-.db-quick-read-toggle>span:first-child{display:flex;align-items:center;gap:12px}.db-quick-read-toggle small{display:block;font:13px/1.4 var(--db-system-font,Arial,sans-serif);color:#647080;margin-top:3px}.db-quick-title{display:flex;flex-direction:column}
-.db-quick-spark{font-size:25px;color:#d23be8}.db-quick-chevron{font-size:21px;color:#343a40;transition:transform .18s ease}.db-quick-read.is-open .db-quick-chevron{transform:rotate(180deg)}
-.db-quick-read-panel{padding:0 22px 17px}.db-quick-read-panel[hidden]{display:none}.db-quick-status{margin:14px 0;font:14px/1.55 var(--db-system-font,Arial,sans-serif);color:#596575}.db-quick-overview{font:15px/1.65 var(--db-system-font,Arial,sans-serif);margin:10px 0}.db-quick-read-panel h3{font:700 15px var(--db-system-font,Arial,sans-serif);margin:14px 0 8px}.db-quick-read-panel ul{margin:0;padding-left:22px}.db-quick-read-panel li{margin:8px 0;font:15px/1.55 var(--db-system-font,Arial,sans-serif)}.db-quick-read-panel li::marker{color:#a65cff}.db-quick-note{font:12px/1.5 var(--db-system-font,Arial,sans-serif);color:#68717d;margin:18px 0 0}
-.db-quick-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 22px;background:#202020;color:#fff;text-decoration:none;font-family:var(--db-system-font,Arial,sans-serif)}.db-quick-footer strong{display:block;font-size:17px;letter-spacing:-.4px}.db-quick-footer span{display:block;margin-top:5px;color:#cbd0d8;font-size:14px}.db-quick-footer i{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;font-style:normal;font-size:23px}
-.db-quick-retry{margin:4px 0 12px;padding:8px 14px;border:1px solid #c8cdd4;border-radius:20px;background:#fff;color:#202124;font:600 13px var(--db-system-font,Arial,sans-serif);cursor:pointer}
-.db-article-meta-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px;row-gap:8px;margin:12px 0 18px;font-family:var(--db-system-font,Arial,sans-serif)}.db-article-meta{min-width:0}.db-article-byline{font:14px/1.5 var(--db-system-font,Arial,sans-serif);color:#526071}.db-article-byline strong,.db-read-time strong{font-weight:700}.db-article-byline a{color:#15191f;text-decoration:none}.db-article-byline .meta-sep{padding:0 8px;color:#89919b}.db-read-time{margin-top:8px;font:14px/1.4 var(--db-system-font,Arial,sans-serif);color:#526071}.db-article-action-row{grid-column:2;grid-row:1 / span 2;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:nowrap;min-height:42px}.db-google-favorites{display:inline-flex;align-items:center;min-height:42px}.db-favorite-button,.db-article-share-menu summary,.db-copy-article-link{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:8px 15px;border:1px solid #d4d8dd;border-radius:24px;background:#fff;color:#202124;font:500 14px/1.2 var(--db-system-font,Arial,sans-serif);cursor:pointer;white-space:nowrap}.db-favorite-button svg{width:21px;height:21px;flex:0 0 21px}.db-favorite-button.is-saved{border-color:#8c72ed;background:#f7f4ff;color:#5736c8}.db-article-share-menu{position:relative}.db-article-share-menu summary::-webkit-details-marker{display:none}.db-article-share-options{position:absolute;z-index:20;right:0;top:calc(100% + 8px);width:174px;padding:4px 0;background:#fff;border:1px solid #e2e5e9;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.14)}.db-article-share-options a{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#30343a;text-decoration:none;font:600 14px var(--db-system-font,Arial,sans-serif)}.db-article-share-options a:hover{background:#f4f5f7}.db-copy-article-link{width:44px;padding:0;font-size:20px}.db-copy-feedback{font:12px var(--db-system-font,Arial,sans-serif);color:#24834b;white-space:nowrap}
-#articleShare{display:none!important}
-html[data-deshbrief-theme="dark"] .db-quick-read{background:linear-gradient(#171a20,#171a20) padding-box,linear-gradient(115deg,#d62be8,#654cff) border-box;color:#f1f3f5}html[data-deshbrief-theme="dark"] .db-quick-note,html[data-deshbrief-theme="dark"] .db-quick-status{color:#aeb7c2}html[data-deshbrief-theme="dark"] .db-favorite-button,html[data-deshbrief-theme="dark"] .db-article-share-menu summary,html[data-deshbrief-theme="dark"] .db-copy-article-link{background:#171a1f;color:#f1f3f4;border-color:#454b55}html[data-deshbrief-theme="dark"] .db-article-share-options{background:#171a1f;border-color:#454b55}html[data-deshbrief-theme="dark"] .db-article-share-options a{color:#f1f3f4}
-@media(max-width:760px){.db-article-meta-actions{grid-template-columns:1fr;row-gap:12px}.db-article-action-row{grid-column:1;grid-row:auto;justify-content:flex-start;flex-wrap:wrap}.db-article-byline{font-size:13px}.db-favorite-button{padding:8px 12px}.db-quick-read-panel{padding:0 15px 15px}.db-quick-footer{padding:14px 16px}}
+.db-quick-read{margin:18px 0 22px;border:1px solid #d9dde3;border-radius:12px;background:#f7f8fa;color:#17191c;overflow:hidden;font-family:Arial,sans-serif}
+.db-quick-read-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:0;background:transparent;color:inherit;text-align:left;font:700 17px/1.3 Arial,sans-serif;cursor:pointer}
+.db-quick-read-toggle>span:first-child{display:flex;align-items:center;gap:9px}.db-quick-read-toggle small{font:12px Arial,sans-serif;color:#68717d;background:#e9edf2;padding:4px 7px;border-radius:20px}
+.db-quick-chevron{font-size:20px;transition:transform .18s ease}.db-quick-read.is-open .db-quick-chevron{transform:rotate(180deg)}
+.db-quick-read-panel{padding:0 18px 16px;border-top:1px solid #e1e4e8}.db-quick-read-panel[hidden]{display:none}
+.db-quick-status{margin:13px 0;font:14px/1.5 Arial,sans-serif;color:#59636f}.db-quick-overview{font:15px/1.65 Arial,sans-serif;margin:14px 0 10px}.db-quick-read-panel h3{font:700 14px Arial,sans-serif;margin:14px 0 8px}.db-quick-read-panel ul{margin:0;padding-left:21px}.db-quick-read-panel li{margin:7px 0;font:14px/1.55 Arial,sans-serif}.db-quick-note{font:11px/1.5 Arial,sans-serif;color:#68717d;margin:13px 0 0}
+body.dark-mode .db-quick-read,html.dark .db-quick-read,body[data-theme="dark"] .db-quick-read{background:#1b2027;color:#e8eaed;border-color:#343b45}body.dark-mode .db-quick-read-panel,html.dark .db-quick-read-panel,body[data-theme="dark"] .db-quick-read-panel{border-color:#343b45}
+@media(max-width:600px){.db-quick-read-toggle{padding:13px}.db-quick-read-panel{padding:0 14px 14px}}
 
+.db-quick-retry{margin:4px 0 12px;padding:7px 13px;border:1px solid #c8cdd4;border-radius:18px;background:#fff;color:#202124;font:600 13px var(--db-system-font,Arial,sans-serif);cursor:pointer}
+/* Article header actions: Google Favorites, share menu and copy link */
+.db-article-action-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:12px 0 18px;min-height:42px}
+.db-google-favorites{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:8px 17px;border:1px solid #c9cdd2;border-radius:24px;background:#fff;color:#202124;font:500 15px/1.2 var(--db-system-font,Arial,sans-serif);cursor:pointer;white-space:nowrap}.db-google-g{font:800 22px/1 Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 70%,#ea4335 70% 86%,#4285f4 86%);color:transparent;background-clip:text;-webkit-background-clip:text}
+.db-article-share-menu{position:relative}
+.db-article-share-menu summary,.db-copy-article-link{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:8px 17px;border:1px solid #d4d8dd;border-radius:24px;background:#fff;color:#202124;font:500 15px/1.2 var(--db-system-font,Arial,sans-serif);cursor:pointer}
+.db-article-share-menu summary::-webkit-details-marker{display:none}
+.db-article-share-options{position:absolute;z-index:20;right:0;top:calc(100% + 8px);width:174px;padding:4px 0;background:#fff;border:1px solid #e2e5e9;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.db-article-share-options a{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#30343a;text-decoration:none;font:600 14px var(--db-system-font,Arial,sans-serif)}
+.db-article-share-options a:hover{background:#f4f5f7}
+.db-article-share-options a span{font-weight:500}
+.db-copy-article-link{width:42px;padding:0;font-size:20px}
+.db-copy-feedback{font:12px var(--db-system-font,Arial,sans-serif);color:#24834b}
+html[data-deshbrief-theme="dark"] .db-article-share-menu summary,
+html[data-deshbrief-theme="dark"] .db-copy-article-link{background:#171a1f;color:#f1f3f4;border-color:#454b55}
+html[data-deshbrief-theme="dark"] .db-article-share-options{background:#171a1f;border-color:#454b55}
+html[data-deshbrief-theme="dark"] .db-article-share-options a{color:#f1f3f4}
+html[data-deshbrief-theme="dark"] .db-article-share-options a:hover{background:#252b33}
+@media(max-width:600px){.db-article-action-row{justify-content:flex-start;gap:8px}.db-google-favorites{max-width:100%}}
 
+.db-home-market-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.db-home-market-item{background:#fff;border:1px solid #e2e4e7;border-radius:7px;padding:10px 12px;min-width:0;color:#111;text-decoration:none}.db-home-market-item strong{display:block;font-size:11px}.db-home-market-item b{display:block;font-size:16px;margin:4px 0}.db-home-market-item small{font-size:10px}.db-home-market-item .up{color:#16834b}.db-home-market-item .down{color:#c62828}@media(max-width:760px){.db-home-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 (function(){
@@ -364,29 +374,9 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 @media(prefers-reduced-motion:reduce){
   .nav + .db-latest-ticker .db-latest-track{animation:none!important}
 }
-
-/* DeshBrief article action sizing refinement */
-.db-article-action-row{align-items:center;gap:12px}
-.db-favorite-button,.db-article-share-menu summary,.db-copy-article-link{
-  box-sizing:border-box!important;height:48px!important;min-height:48px!important;
-  max-height:48px!important;border-radius:26px!important;padding:0 18px!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  font-size:15px!important;line-height:1!important;
-}
-.db-article-share-menu summary{min-width:108px}
-.db-copy-article-link{width:48px!important;min-width:48px!important;padding:0!important}
-.db-favorite-button{min-width:0}
-.db-article-share-menu{display:inline-flex;align-items:center}
-@media(max-width:640px){
- .db-article-meta-actions{align-items:flex-start}
- .db-article-action-row{width:100%;justify-content:flex-start;flex-wrap:wrap}
- .db-favorite-button,.db-article-share-menu summary,.db-copy-article-link{height:44px!important;min-height:44px!important;max-height:44px!important}
- .db-copy-article-link{width:44px!important;min-width:44px!important}
-}
-
 </style>
 
-<script async src="https://news.google.com/swg/js/v1/publisher.js"></script>
+<script async preferred-sources-control="manual" src="https://news.google.com/swg/js/v1/publisher.js"></script>
 </head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
 <form class="db-header-search" id="db-header-search" role="search" autocomplete="off">
   <input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2">
@@ -397,7 +387,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 <nav class="nav" aria-label="News categories">
 <a href="/">Home</a><a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
@@ -408,30 +398,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 
 
 
-<section class="market-watch" aria-label="Market Watch">
-  <div class="market-inner">
-    <div class="market-heading"><div><span class="market-kicker">MARKETS AT A GLANCE</span><h2>Market Watch</h2></div><span class="market-source">Market data by TradingView</span></div>
-    <div class="tradingview-widget-container" id="deshbrief-market-ticker">
-      <div class="tradingview-widget-container__widget"></div><div class="market-fallback">Loading market quotes…</div>
-      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-      {
-        "symbols":[
-          {"proName":"NSE:NIFTY","title":"NIFTY 50"},
-          {"proName":"BSE:SENSEX","title":"SENSEX"},
-          {"proName":"FX_IDC:USDINR","title":"USD / INR"},
-          {"proName":"TVC:GOLD","title":"GOLD"},
-          {"proName":"TVC:USOIL","title":"CRUDE OIL"},
-          {"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},
-          {"proName":"NASDAQ:NDX","title":"NASDAQ 100"},
-          {"proName":"BINANCE:BTCUSDT","title":"BITCOIN"}
-        ],
-        "showSymbolLogo":false,"colorTheme":"light","isTransparent":false,"displayMode":"regular","locale":"en"
-      }
-      </script>
-    </div>
-    <p class="market-disclaimer">Quotes are supplied by TradingView and may be delayed depending on exchange and data entitlement. DeshBrief does not provide investment advice.</p>
-  </div>
-</section>
+<section class="market-watch" aria-label="Market Watch"><div class="market-inner"><div class="market-heading"><div><span class="market-kicker">MARKETS AT A GLANCE</span><h2>Market Watch</h2></div><a class="market-source" href="/markets">Full Markets Dashboard →</a></div><div id="deshbrief-market-ticker" class="db-home-market-grid"><span class="market-fallback">Loading market quotes…</span></div><p class="market-disclaimer">Financial data by EODHD; coverage and delays depend on provider entitlements. <a href="/markets">View full market data and disclosures.</a></p></div></section>
 <main class="wrap" id="article">Loading article…</main><footer class="footer db-footer">
   <div class="db-footer-top">
     <div class="db-footer-brand"><a href="/" style="font-size:26px;font-weight:bold;text-decoration:none">Desh<span style="color:#d92730">Brief</span></a><p class="db-footer-tagline">Independent journalism. Clear context. A wider view.</p>
@@ -439,7 +406,6 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
   <a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4z"/></svg></a>
   <a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20z"/></svg></a>
   <a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4H7.2zm4.8 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></a>
-  <a href="https://www.linkedin.com/company/deshbrief" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM3.4 9.3H7v11.3H3.4V9.3Zm5.8 0h3.4v1.5h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5v6.2H17v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9v5.6H9.2V9.3Z"/></svg></a>
 </div>
 </div>
     <nav class="db-footer-group" aria-label="Explore DeshBrief">
@@ -485,11 +451,21 @@ function renderBlocks(blocks,body){
 async function loadAds(){try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const client=c.client;if(!document.querySelector('script[data-adsense]')){const sc=document.createElement('script');sc.async=true;sc.dataset.adsense='1';sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(client);document.head.appendChild(sc)}document.querySelectorAll('[data-ad-position]').forEach(el=>{const key=el.dataset.adPosition==='article-top'?'articleTop':'articleMiddle';const slot=c.slots?.[key];if(!slot)return;el.classList.remove('ad-slot');el.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}catch(e){console.warn('Ads not configured')}}
 function renderComments(slug){const list=document.getElementById('commentList');fetch('/api/articles/'+encodeURIComponent(slug)+'/comments').then(r=>r.json()).then(d=>{list.innerHTML='';if(!d.comments?.length){list.textContent='No comments yet. Be the first to comment.';return}d.comments.forEach(c=>{const box=document.createElement('div');box.className='comment';const name=document.createElement('strong');name.textContent=c.name;const date=document.createElement('small');date.className='meta';date.textContent=' · '+new Date(c.created_at).toLocaleDateString();const text=document.createElement('p');text.textContent=c.comment;box.append(name,date,text);list.appendChild(box)})}).catch(()=>{list.textContent='Comments could not be loaded.'})}
 fetch('/api/articles/'+encodeURIComponent(slug)).then(r=>r.json().then(d=>{if(!r.ok)throw Error(d.error);return d.article})).then(a=>{document.title=a.title+' | DeshBrief';try{const key='deshbrief-view-'+a.slug;const last=Number(localStorage.getItem(key)||0);if(Date.now()-last>24*60*60*1000){localStorage.setItem(key,String(Date.now()));fetch('/api/articles/'+encodeURIComponent(a.slug)+'/view',{method:'POST',keepalive:true}).catch(()=>{});}}catch(e){}
-const root=document.getElementById('article');root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><div class="db-article-meta-actions"><div class="db-article-meta"><div class="db-article-byline"><strong>Author:</strong> ${esc(a.author||'DeshBrief')}<span class="meta-sep">|</span>${esc(a.category||'News')}<span class="meta-sep">|</span>${new Date(a.published_at||a.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} IST</div><div class="db-read-time"><strong>Read Time:</strong> <span id="dbReadTime">1 min</span></div></div><div class="db-article-action-row">
-  <button class="db-favorite-button" id="dbFavoriteButton" type="button" aria-pressed="false" title="Save this article to your DeshBrief favourites"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M24 4a20 20 0 0 0 0 40c5.5 0 10.2-2.2 13.6-5.8l-6.1-4.8A11.8 11.8 0 0 1 24 37a13 13 0 0 1 0-26c3.2 0 6.1 1.2 8.3 3.2l5.5-5.5A19.8 19.8 0 0 0 24 4z"/><path fill="#34A853" d="M44 24c0-1.3-.1-2.7-.4-4H24v8h11.2a12 12 0 0 1-3.7 5.4l6.1 4.8C41.2 34.6 44 29.8 44 24z"/><path fill="#FBBC05" d="M11.1 28.7 4.3 34A20 20 0 0 0 24 44c5.5 0 10.2-1.8 13.6-5.8l-6.1-4.8A11.8 11.8 0 0 1 24 37c-5.9 0-10.8-3.8-12.9-8.3z"/><path fill="#EA4335" d="M11.1 19.3 4.3 14A20 20 0 0 0 4.3 34l6.8-5.3a12 12 0 0 1 0-9.4z"/></svg><span>Add to favourites</span></button>
-  <details class="db-article-share-menu"><summary aria-label="Share this article"><span aria-hidden="true">↗</span> Share</summary><div class="db-article-share-options"><a id="dbShareX" target="_blank" rel="noopener noreferrer">𝕏 <span>X</span></a><a id="dbShareWhatsApp" target="_blank" rel="noopener noreferrer">◉ <span>WhatsApp</span></a><a id="dbShareFacebook" target="_blank" rel="noopener noreferrer">f <span>Facebook</span></a><a id="dbShareReddit" target="_blank" rel="noopener noreferrer">● <span>Reddit</span></a><a id="dbShareEmail">✉ <span>Email</span></a></div></details>
-  <button class="db-copy-article-link" id="dbCopyArticleLink" type="button" aria-label="Copy article link" title="Copy article link">▢</button><span class="db-copy-feedback" id="dbCopyFeedback" aria-live="polite"></span>
-</div></div>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="ad-slot" data-ad-position="article-top">Advertisement</div><section class="db-quick-read" id="dbQuickRead"><button class="db-quick-read-toggle" id="dbQuickReadToggle" type="button" aria-expanded="false"><span><span class="db-quick-spark" aria-hidden="true">✣</span><span class="db-quick-title">Quick Read<small>AI-generated summary · DeshBrief newsroom</small></span></span><span class="db-quick-chevron" aria-hidden="true">⌃</span></button><div class="db-quick-read-panel" id="dbQuickReadPanel" hidden><p class="db-quick-status" id="dbQuickStatus" aria-live="polite">Generating an AI summary…</p><div id="dbQuickContent"></div><p class="db-quick-note">Summary is AI-generated and has not been independently verified. Please read the full report for context.</p></div><a class="db-quick-footer" href="#articleContent"><span><strong>DESHBRIEF</strong><span>Continue reading the full report</span></span><i aria-hidden="true">→</i></a></section><div id="articleContent"></div><div class="ad-slot" data-ad-position="article-middle">Advertisement</div><div id="articleTags" class="tags"></div><p class="meta">DeshBrief · Please refer to original sources linked by the author.</p><section class="comments"><h2>Comments</h2><p class="meta">Share your thoughts. Your email address is kept private. Comments appear after editorial approval.</p><div id="commentList">Loading comments…</div><form id="commentForm"><label for="commentName">Name</label><input id="commentName" name="name" required maxlength="80" autocomplete="name"><label for="commentEmail">Email address</label><input id="commentEmail" name="email" type="email" required maxlength="254" autocomplete="email"><label for="commentText">Your comment</label><textarea id="commentText" name="comment" required maxlength="3000" rows="4"></textarea><button type="submit">Submit comment</button><p id="commentMessage" class="meta" aria-live="polite"></p></form></section>`;
+const root=document.getElementById('article');root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p><div class="db-article-action-row">
+  <button class="db-google-favorites" id="dbGoogleFavorites" type="button" aria-label="Add DeshBrief to Google favorites"><span class="db-google-g" aria-hidden="true">G</span><span>Add to favorites</span></button>
+  <details class="db-article-share-menu">
+    <summary aria-label="Share this article"><span aria-hidden="true">↗</span> Share</summary>
+    <div class="db-article-share-options">
+      <a id="dbShareX" target="_blank" rel="noopener noreferrer">𝕏 <span>X</span></a>
+      <a id="dbShareWhatsApp" target="_blank" rel="noopener noreferrer">◉ <span>WhatsApp</span></a>
+      <a id="dbShareFacebook" target="_blank" rel="noopener noreferrer">f <span>Facebook</span></a>
+      <a id="dbShareReddit" target="_blank" rel="noopener noreferrer">● <span>Reddit</span></a>
+      <a id="dbShareEmail">✉ <span>Email</span></a>
+    </div>
+  </details>
+  <button class="db-copy-article-link" id="dbCopyArticleLink" type="button" aria-label="Copy article link" title="Copy article link">▢</button>
+  <span class="db-copy-feedback" id="dbCopyFeedback" aria-live="polite"></span>
+</div>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="ad-slot" data-ad-position="article-top">Advertisement</div><section class="db-quick-read" id="dbQuickRead"><button class="db-quick-read-toggle" id="dbQuickReadToggle" type="button" aria-expanded="false"><span><span aria-hidden="true">✨</span> Quick Read <small>AI summary</small></span><span class="db-quick-chevron" aria-hidden="true">⌄</span></button><div class="db-quick-read-panel" id="dbQuickReadPanel" hidden><p class="db-quick-status" id="dbQuickStatus" aria-live="polite">Preparing an AI summary…</p><div id="dbQuickContent"></div><p class="db-quick-note">AI-generated overview based on this article. Please read the full report for context.</p></div></section><div id="articleContent"></div><div class="ad-slot" data-ad-position="article-middle">Advertisement</div><div id="articleTags" class="tags"></div><p class="meta">DeshBrief · Please refer to original sources linked by the author. · <a href="https://www.linkedin.com/company/deshbrief" target="_blank" rel="noopener noreferrer">LinkedIn</a></p><section class="comments"><h2>Comments</h2><p class="meta">Share your thoughts. Your email address is kept private. Comments appear after editorial approval.</p><div id="commentList">Loading comments…</div><form id="commentForm"><label for="commentName">Name</label><input id="commentName" name="name" required maxlength="80" autocomplete="name"><label for="commentEmail">Email address</label><input id="commentEmail" name="email" type="email" required maxlength="254" autocomplete="email"><label for="commentText">Your comment</label><textarea id="commentText" name="comment" required maxlength="3000" rows="4"></textarea><button type="submit">Submit comment</button><p id="commentMessage" class="meta" aria-live="polite"></p></form></section>`;
 const content=document.getElementById('articleContent');content.appendChild(renderBlocks(a.content_blocks,a.body||''));
 const quickToggle=document.getElementById('dbQuickReadToggle');
 const quickPanel=document.getElementById('dbQuickReadPanel');
@@ -543,15 +519,25 @@ const setShare=(id,url)=>{const el=document.getElementById(id);if(el)el.href=url
 setShare('dbShareX','https://x.com/intent/post?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(articleUrl));
 setShare('dbShareWhatsApp','https://api.whatsapp.com/send?text='+encodeURIComponent(shareText+' '+articleUrl));
 setShare('dbShareFacebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(articleUrl));
-setShare('dbShareReddit','https://www.reddit.com/submit?url='+encodeURIComponent(articleUrl)+'&title='+encodeURIComponent(a.title||''));
-const emailShare=document.getElementById('dbShareEmail');emailShare.href='mailto:?subject='+encodeURIComponent(a.title||'DeshBrief article')+'&body='+encodeURIComponent(shareText+' '+articleUrl);
-const copyButton=document.getElementById('dbCopyArticleLink');copyButton.addEventListener('click',async()=>{const feedback=document.getElementById('dbCopyFeedback');try{await navigator.clipboard.writeText(articleUrl);feedback.textContent='Link copied';}catch(e){const field=document.createElement('textarea');field.value=articleUrl;document.body.appendChild(field);field.select();try{document.execCommand('copy');feedback.textContent='Link copied';}catch(_){feedback.textContent='Copy unavailable';}field.remove();}setTimeout(()=>feedback.textContent='',2200)});
-const favoriteButton=document.getElementById('dbFavoriteButton');const favoriteKey='deshbrief-favourites-v1';const getFavorites=()=>{try{return JSON.parse(localStorage.getItem(favoriteKey)||'[]')}catch(e){return []}};const syncFavorite=()=>{const saved=getFavorites().some(item=>item.url===articleUrl);favoriteButton.classList.toggle('is-saved',saved);favoriteButton.setAttribute('aria-pressed',String(saved));favoriteButton.querySelector('span').textContent=saved?'Added to favourites':'Add to favourites'};favoriteButton.addEventListener('click',()=>{let items=getFavorites();const exists=items.some(item=>item.url===articleUrl);items=exists?items.filter(item=>item.url!==articleUrl):[{url:articleUrl,title:a.title||'DeshBrief article',savedAt:new Date().toISOString()},...items].slice(0,100);try{localStorage.setItem(favoriteKey,JSON.stringify(items));syncFavorite()}catch(e){favoriteButton.querySelector('span').textContent='Storage unavailable'}});syncFavorite();
-const articleText=[a.summary||'',a.body||'',...(Array.isArray(a.content_blocks)?a.content_blocks.map(b=>b.text||b.html||''):[])].join(' ').replace(/<[^>]*>/g,' ');const wordCount=(articleText.match(/\b[\w’'-]+\b/g)||[]).length;document.getElementById('dbReadTime').textContent=Math.max(1,Math.ceil(wordCount/200))+' mins';
+setShare('dbShareReddit','https://www.reddit.com/submit?url='+encodeURIComponent(articleUrl)+'&title='+encodeURIComponent(a.title||'DeshBrief article'));
+const emailShare=document.getElementById('dbShareEmail');emailShare.href='mailto:?subject='+encodeURIComponent(a.title||'DeshBrief article')+'&body='+encodeURIComponent(shareText+'\n'+articleUrl);
+document.getElementById('dbCopyArticleLink').onclick=async()=>{const feedback=document.getElementById('dbCopyFeedback');try{await navigator.clipboard.writeText(articleUrl);feedback.textContent='Link copied';}catch(e){window.prompt('Copy article link:',articleUrl);feedback.textContent='Copy the link above';}setTimeout(()=>feedback.textContent='',2500)};
+// Official Google Search Favorites SDK, manually bound to the DeshBrief-styled button.
+let dbGooglePreferredSource=null;
+const dbGoogleFavoriteButton=document.getElementById('dbGoogleFavorites');
+if(dbGoogleFavoriteButton){dbGoogleFavoriteButton.addEventListener('click',function(){
+  if(dbGooglePreferredSource){try{dbGooglePreferredSource.addPreferredSource();return;}catch(error){console.warn('Google Favorites flow failed:',error);}}
+  window.open('https://www.google.com/preferences/favorites?q='+encodeURIComponent('https://deshbriefnews.com'),'_blank','noopener');
+});}
+(self.PREFERRED_SOURCE=self.PREFERRED_SOURCE||[]).push(function(preferredSource){
+  try{preferredSource.init({theme:document.documentElement.getAttribute('data-deshbrief-theme')==='dark'?'dark':'light',lang:'en',label:'default'});dbGooglePreferredSource=preferredSource;}
+  catch(error){console.warn('Google Favorites initialization failed:',error);}
+});
 document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const payload=Object.fromEntries(f);const m=document.getElementById('commentMessage');m.textContent='Sending…';try{const r=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not submit comment');m.textContent=d.message;e.target.reset()}catch(err){m.textContent=err.message}};
 
 }).catch(e=>document.getElementById('article').textContent=e.message);
 </script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script>
+<script id="db-article-market-api">(async()=>{const el=document.getElementById('deshbrief-market-ticker');if(!el)return;try{const r=await fetch('/api/markets/overview');const d=await r.json();if(!r.ok)throw Error(d.error||'Market data unavailable');el.innerHTML=(d.indices||[]).slice(0,5).map(x=>`<a class="db-home-market-item" href="/markets"><strong>${String(x.name||'').replace(/[&<>]/g,'')}</strong><b>${Number(x.price).toLocaleString('en-IN',{maximumFractionDigits:2})}</b><small class="${Number(x.changePct)>=0?'up':'down'}">${Number(x.changePct)>0?'+':''}${Number(x.changePct).toFixed(2)}%</small></a>`).join('')||'<span class="market-fallback">No index quotes available. <a href="/markets">Open Markets</a></span>'}catch(e){el.innerHTML=`<span class="market-fallback">${String(e.message||'Market data unavailable').replace(/[&<>]/g,'')} · <a href="/markets">Open Markets</a></span>`}})();</script>
 <script id="db-search-latest-script">
 (()=>{
   const api='/api/articles';
