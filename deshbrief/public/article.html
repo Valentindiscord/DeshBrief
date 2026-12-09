@@ -364,6 +364,26 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 @media(prefers-reduced-motion:reduce){
   .nav + .db-latest-ticker .db-latest-track{animation:none!important}
 }
+
+/* DeshBrief article action sizing refinement */
+.db-article-action-row{align-items:center;gap:12px}
+.db-favorite-button,.db-article-share-menu summary,.db-copy-article-link{
+  box-sizing:border-box!important;height:48px!important;min-height:48px!important;
+  max-height:48px!important;border-radius:26px!important;padding:0 18px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  font-size:15px!important;line-height:1!important;
+}
+.db-article-share-menu summary{min-width:108px}
+.db-copy-article-link{width:48px!important;min-width:48px!important;padding:0!important}
+.db-favorite-button{min-width:0}
+.db-article-share-menu{display:inline-flex;align-items:center}
+@media(max-width:640px){
+ .db-article-meta-actions{align-items:flex-start}
+ .db-article-action-row{width:100%;justify-content:flex-start;flex-wrap:wrap}
+ .db-favorite-button,.db-article-share-menu summary,.db-copy-article-link{height:44px!important;min-height:44px!important;max-height:44px!important}
+ .db-copy-article-link{width:44px!important;min-width:44px!important}
+}
+
 </style>
 
 <script async src="https://news.google.com/swg/js/v1/publisher.js"></script>
@@ -419,6 +439,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
   <a href="https://www.facebook.com/deshbriefnews/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21h3.4z"/></svg></a>
   <a href="https://x.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20z"/></svg></a>
   <a href="https://instagram.com/deshbriefnews" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4H7.2zm4.8 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></a>
+  <a href="https://www.linkedin.com/company/deshbrief" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM3.4 9.3H7v11.3H3.4V9.3Zm5.8 0h3.4v1.5h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.5v6.2H17v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9v5.6H9.2V9.3Z"/></svg></a>
 </div>
 </div>
     <nav class="db-footer-group" aria-label="Explore DeshBrief">
