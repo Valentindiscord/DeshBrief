@@ -210,6 +210,7 @@ html[data-deshbrief-theme="dark"] .db-global-market-title{color:#f2f4f7}
 html[data-deshbrief-theme="dark"] .db-global-market-card{background:#20262e;border-color:#3a424d;color:#f2f4f7}
 html[data-deshbrief-theme="dark"] .db-global-market-head a,html[data-deshbrief-theme="dark"] .db-global-market-disclaimer{color:#aeb7c2}
 
+
 </style>
 <script>
 (function(){
@@ -556,6 +557,174 @@ html,body{max-width:100%;overflow-x:hidden!important}
 }
 @media(prefers-reduced-motion:reduce){.nav+.db-latest-ticker .db-latest-track{animation:none!important}}
 </style>
+<style id="db-final-homepage-stability-fix">
+
+/* FINAL HOMEPAGE STABILITY FIX — keep the publication at normal scale */
+html, body {
+  width:100% !important;
+  max-width:100% !important;
+  min-height:100% !important;
+  height:auto !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
+body {
+  position:static !important;
+  margin:0 !important;
+}
+.db-info-bar {
+  height:46px !important;
+  min-height:46px !important;
+  max-height:46px !important;
+  padding:0 !important;
+}
+.db-info-inner {
+  height:46px !important;
+  min-height:46px !important;
+  padding:0 24px !important;
+  max-width:1320px !important;
+  margin:0 auto !important;
+}
+.mast {
+  width:100% !important;
+  height:100px !important;
+  min-height:100px !important;
+  max-height:100px !important;
+  padding:10px max(24px, calc((100vw - 1320px)/2)) !important;
+  gap:clamp(10px, 1.5vw, 22px) !important;
+}
+.mast .logo {
+  font-size:44px !important;
+  letter-spacing:-2.8px !important;
+  padding-right:18px !important;
+  border-right:1px solid #ddd !important;
+}
+.mast .db-header-search {
+  flex:1 1 460px !important;
+  min-width:160px !important;
+  max-width:620px !important;
+  height:54px !important;
+}
+.mast .db-header-search input,
+.mast .db-header-search button { height:50px !important; }
+.mast .db-header-search input { font-size:15px !important; }
+.mast .db-header-search button { flex-basis:54px !important; width:54px !important; }
+.mast .support-button {
+  min-height:48px !important;
+  padding:0 18px !important;
+  font-size:14px !important;
+  border-radius:9px !important;
+}
+.mast .tools a {
+  min-height:48px !important;
+  padding:0 14px 0 38px !important;
+  font-size:13px !important;
+  border-radius:9px !important;
+}
+.nav {
+  height:52px !important;
+  min-height:52px !important;
+  max-height:52px !important;
+  padding:0 max(12px, calc((100vw - 1320px)/2)) !important;
+}
+.nav > a {
+  min-height:52px !important;
+  padding:0 clamp(12px, 1.35vw, 21px) !important;
+  font-size:14px !important;
+}
+/* Keep the red Latest News strip, then the original TradingView tape. */
+.nav + .db-latest-ticker {
+  display:flex !important;
+  width:calc(100% - 48px) !important;
+  max-width:1320px !important;
+  height:48px !important;
+  min-height:48px !important;
+  margin:10px auto 0 !important;
+  border:2px solid #d92730 !important;
+  border-radius:9px !important;
+}
+.nav + .db-latest-ticker .db-latest-label {
+  flex-basis:112px !important;
+  font-size:16px !important;
+}
+.db-tradingview-ticker {
+  display:block !important;
+  width:100% !important;
+  height:48px !important;
+  min-height:48px !important;
+  max-height:48px !important;
+  margin:8px 0 0 !important;
+  overflow:hidden !important;
+}
+.db-tradingview-ticker .tradingview-widget-container,
+.db-tradingview-ticker .tradingview-widget-container__widget {
+  width:100% !important;
+  height:46px !important;
+  min-height:46px !important;
+}
+/* The requested old scrolling tape replaces the newer Market Watch card section. */
+.market-watch,
+.db-global-market-watch,
+.db-home-market-grid,
+.db-home-market-track {
+  display:none !important;
+}
+/* Date is already shown once in the top utility bar. */
+main.wrap > .date,
+.wrap > .date {
+  display:none !important;
+}
+/* Restore the full natural document flow; never trap the reader in the header. */
+.trending-section,
+main.wrap,
+.newsletter-section,
+.db-footer {
+  position:relative !important;
+  height:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+#trendingArticles, #allArticles {
+  min-height:0 !important;
+  height:auto !important;
+  overflow:visible !important;
+}
+@media(max-width:1100px) {
+  .mast { gap:10px !important; padding-left:18px !important; padding-right:18px !important; }
+  .mast .logo { font-size:39px !important; padding-right:10px !important; }
+  .mast .db-header-search { flex-basis:300px !important; }
+  .mast .support-button { padding:0 12px !important; }
+  .nav { justify-content:flex-start !important; }
+}
+@media(max-width:760px) {
+  .db-info-inner { padding:0 12px !important; gap:8px !important; }
+  .db-info-date, .db-info-weather { font-size:12px !important; }
+  .db-info-calendar { width:17px !important; height:17px !important; flex-basis:17px !important; }
+  .mast {
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    display:grid !important; grid-template-columns:auto 1fr !important;
+    gap:10px !important; padding:12px !important;
+  }
+  .mast .logo { font-size:34px !important; padding-right:8px !important; }
+  .mast .db-header-search {
+    grid-column:1/-1 !important; grid-row:2 !important;
+    width:100% !important; max-width:none !important; min-width:0 !important; height:44px !important;
+  }
+  .mast .db-header-search input, .mast .db-header-search button { height:40px !important; }
+  .mast .support-button {
+    grid-column:1 !important; grid-row:3 !important;
+    min-height:40px !important; padding:0 10px !important; font-size:12px !important;
+  }
+  .mast .tools { grid-column:2 !important; grid-row:3 !important; justify-self:end !important; }
+  .mast .tools a { min-height:40px !important; padding:0 9px 0 31px !important; font-size:10px !important; }
+  .nav { height:46px !important; min-height:46px !important; max-height:46px !important; justify-content:flex-start !important; padding:0 6px !important; }
+  .nav > a { min-height:46px !important; padding:0 12px !important; font-size:11px !important; }
+  .nav + .db-latest-ticker { width:calc(100% - 24px) !important; height:42px !important; min-height:42px !important; margin:9px 12px 0 !important; }
+  .nav + .db-latest-ticker .db-latest-label { flex-basis:84px !important; padding:0 8px !important; font-size:12px !important; }
+  .nav + .db-latest-ticker .db-latest-track a { padding:0 10px !important; font-size:10px !important; }
+}
+
+</style>
 </head><body>
 
 <div class="db-info-bar" role="region" aria-label="Date and New Delhi weather">
@@ -593,8 +762,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 
 
 <section class="trending-section"><div class="trending-inner"><div class="heading"><h2>Trending News</h2><span class="trending-note">Most-read stories · Last 7 days</span></div><div id="trendingArticles" class="articles"><div class="empty">Loading trending stories…</div></div></div></section>
-<main class="wrap"><div class="ad-slot" data-ad-position="home">Advertisement</div><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div>
-<div class="heading"><h2>Latest news · All categories</h2><a href="/admin">PUBLISH A STORY ↗</a></div>
+<main class="wrap"><div class="ad-slot" data-ad-position="home">Advertisement</div><div class="date"><span id="date"></span><span>INDEPENDENT JOURNALISM · INDIA & THE WORLD</span></div><div class="heading"><h2>Latest news · All categories</h2><a href="/admin">PUBLISH A STORY ↗</a></div>
 <div id="allArticles" class="articles"><div class="empty">Loading the latest published articles…</div></div>
 </main>
 <section class="newsletter-section" aria-labelledby="newsletter-title">
