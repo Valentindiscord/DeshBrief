@@ -157,6 +157,27 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 .db-quick-status{margin:13px 0;font:14px/1.5 Arial,sans-serif;color:#59636f}.db-quick-overview{font:15px/1.65 Arial,sans-serif;margin:14px 0 10px}.db-quick-read-panel h3{font:700 14px Arial,sans-serif;margin:14px 0 8px}.db-quick-read-panel ul{margin:0;padding-left:21px}.db-quick-read-panel li{margin:7px 0;font:14px/1.55 Arial,sans-serif}.db-quick-note{font:11px/1.5 Arial,sans-serif;color:#68717d;margin:13px 0 0}
 body.dark-mode .db-quick-read,html.dark .db-quick-read,body[data-theme="dark"] .db-quick-read{background:#1b2027;color:#e8eaed;border-color:#343b45}body.dark-mode .db-quick-read-panel,html.dark .db-quick-read-panel,body[data-theme="dark"] .db-quick-read-panel{border-color:#343b45}
 @media(max-width:600px){.db-quick-read-toggle{padding:13px}.db-quick-read-panel{padding:0 14px 14px}}
+
+.db-quick-retry{margin:4px 0 12px;padding:7px 13px;border:1px solid #c8cdd4;border-radius:18px;background:#fff;color:#202124;font:600 13px var(--db-system-font,Arial,sans-serif);cursor:pointer}
+/* Article header actions: Google Favorites, share menu and copy link */
+.db-article-action-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:12px 0 18px;min-height:42px}
+.db-google-favorites{display:inline-flex;align-items:center;min-height:40px}
+.db-article-share-menu{position:relative}
+.db-article-share-menu summary,.db-copy-article-link{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:8px 16px;border:1px solid #d4d8dd;border-radius:24px;background:#fff;color:#202124;font:500 15px/1.2 var(--db-system-font,Arial,sans-serif);cursor:pointer}
+.db-article-share-menu summary::-webkit-details-marker{display:none}
+.db-article-share-options{position:absolute;z-index:20;right:0;top:calc(100% + 8px);width:174px;padding:4px 0;background:#fff;border:1px solid #e2e5e9;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.db-article-share-options a{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#30343a;text-decoration:none;font:600 14px var(--db-system-font,Arial,sans-serif)}
+.db-article-share-options a:hover{background:#f4f5f7}
+.db-article-share-options a span{font-weight:500}
+.db-copy-article-link{width:42px;padding:0;font-size:20px}
+.db-copy-feedback{font:12px var(--db-system-font,Arial,sans-serif);color:#24834b}
+html[data-deshbrief-theme="dark"] .db-article-share-menu summary,
+html[data-deshbrief-theme="dark"] .db-copy-article-link{background:#171a1f;color:#f1f3f4;border-color:#454b55}
+html[data-deshbrief-theme="dark"] .db-article-share-options{background:#171a1f;border-color:#454b55}
+html[data-deshbrief-theme="dark"] .db-article-share-options a{color:#f1f3f4}
+html[data-deshbrief-theme="dark"] .db-article-share-options a:hover{background:#252b33}
+@media(max-width:600px){.db-article-action-row{justify-content:flex-start;gap:8px}.db-google-favorites{max-width:100%}}
+
 </style>
 <script>
 (function(){
@@ -360,6 +381,7 @@ body *:not(svg):not(path){font-family:var(--db-system-font)!important}
 }
 </style>
 
+<script async src="https://news.google.com/swg/js/v1/publisher.js"></script>
 </head><body><header class="mast"><a class="logo" href="/">Desh<span>Brief</span></a>
 <form class="db-header-search" id="db-header-search" role="search" autocomplete="off">
   <input id="db-search-input" type="search" placeholder="Search news, stocks, topics..." aria-label="Search news, stocks and topics" minlength="2">
@@ -457,27 +479,64 @@ function renderBlocks(blocks,body){
 async function loadAds(){try{const r=await fetch('/api/public/ads');const c=await r.json();if(!c.client)return;const client=c.client;if(!document.querySelector('script[data-adsense]')){const sc=document.createElement('script');sc.async=true;sc.dataset.adsense='1';sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(client);document.head.appendChild(sc)}document.querySelectorAll('[data-ad-position]').forEach(el=>{const key=el.dataset.adPosition==='article-top'?'articleTop':'articleMiddle';const slot=c.slots?.[key];if(!slot)return;el.classList.remove('ad-slot');el.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${client.replace(/[^a-zA-Z0-9-]/g,'')}" data-ad-slot="${String(slot).replace(/[^0-9]/g,'')}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}catch(e){console.warn('Ads not configured')}}
 function renderComments(slug){const list=document.getElementById('commentList');fetch('/api/articles/'+encodeURIComponent(slug)+'/comments').then(r=>r.json()).then(d=>{list.innerHTML='';if(!d.comments?.length){list.textContent='No comments yet. Be the first to comment.';return}d.comments.forEach(c=>{const box=document.createElement('div');box.className='comment';const name=document.createElement('strong');name.textContent=c.name;const date=document.createElement('small');date.className='meta';date.textContent=' · '+new Date(c.created_at).toLocaleDateString();const text=document.createElement('p');text.textContent=c.comment;box.append(name,date,text);list.appendChild(box)})}).catch(()=>{list.textContent='Comments could not be loaded.'})}
 fetch('/api/articles/'+encodeURIComponent(slug)).then(r=>r.json().then(d=>{if(!r.ok)throw Error(d.error);return d.article})).then(a=>{document.title=a.title+' | DeshBrief';try{const key='deshbrief-view-'+a.slug;const last=Number(localStorage.getItem(key)||0);if(Date.now()-last>24*60*60*1000){localStorage.setItem(key,String(Date.now()));fetch('/api/articles/'+encodeURIComponent(a.slug)+'/view',{method:'POST',keepalive:true}).catch(()=>{});}}catch(e){}
-const root=document.getElementById('article');root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="ad-slot" data-ad-position="article-top">Advertisement</div><section class="db-quick-read" id="dbQuickRead"><button class="db-quick-read-toggle" id="dbQuickReadToggle" type="button" aria-expanded="false"><span><span aria-hidden="true">✨</span> Quick Read <small>AI summary</small></span><span class="db-quick-chevron" aria-hidden="true">⌄</span></button><div class="db-quick-read-panel" id="dbQuickReadPanel" hidden><p class="db-quick-status" id="dbQuickStatus" aria-live="polite">Preparing an AI summary…</p><div id="dbQuickContent"></div><p class="db-quick-note">AI-generated overview based on this article. Please read the full report for context.</p></div></section><div id="articleContent"></div><div class="ad-slot" data-ad-position="article-middle">Advertisement</div><div id="articleTags" class="tags"></div><div id="articleShare" class="share-row" aria-label="Share this article"><strong>Share:</strong><a id="shareX" target="_blank" rel="noopener noreferrer">Share on X</a><a id="shareTwitter" target="_blank" rel="noopener noreferrer">Share on Twitter</a><a id="shareFacebook" target="_blank" rel="noopener noreferrer">Share on Facebook</a><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a><button id="shareGeneral" type="button">Share</button></div><p class="meta">DeshBrief · Please refer to original sources linked by the author.</p><section class="comments"><h2>Comments</h2><p class="meta">Share your thoughts. Your email address is kept private. Comments appear after editorial approval.</p><div id="commentList">Loading comments…</div><form id="commentForm"><label for="commentName">Name</label><input id="commentName" name="name" required maxlength="80" autocomplete="name"><label for="commentEmail">Email address</label><input id="commentEmail" name="email" type="email" required maxlength="254" autocomplete="email"><label for="commentText">Your comment</label><textarea id="commentText" name="comment" required maxlength="3000" rows="4"></textarea><button type="submit">Submit comment</button><p id="commentMessage" class="meta" aria-live="polite"></p></form></section>`;
+const root=document.getElementById('article');root.innerHTML=`<p class="tag">${esc(a.category)}</p><h1 class="title">${esc(a.title)}</h1><p class="meta">${esc(a.author)} · ${new Date(a.published_at||a.created_at).toLocaleString()}</p><div class="db-article-action-row">
+  <div class="db-google-favorites" google-favorites-btn data-label="default" aria-label="Add DeshBrief to Google favorites"></div>
+  <details class="db-article-share-menu">
+    <summary aria-label="Share this article"><span aria-hidden="true">↗</span> Share</summary>
+    <div class="db-article-share-options">
+      <a id="dbShareX" target="_blank" rel="noopener noreferrer">𝕏 <span>X</span></a>
+      <a id="dbShareWhatsApp" target="_blank" rel="noopener noreferrer">◉ <span>WhatsApp</span></a>
+      <a id="dbShareFacebook" target="_blank" rel="noopener noreferrer">f <span>Facebook</span></a>
+      <a id="dbShareReddit" target="_blank" rel="noopener noreferrer">● <span>Reddit</span></a>
+      <a id="dbShareEmail">✉ <span>Email</span></a>
+    </div>
+  </details>
+  <button class="db-copy-article-link" id="dbCopyArticleLink" type="button" aria-label="Copy article link" title="Copy article link">▢</button>
+  <span class="db-copy-feedback" id="dbCopyFeedback" aria-live="polite"></span>
+</div>${a.image_url?`<img class="hero" src="${esc(a.image_url)}" alt="">`:''}<p style="font:bold 19px/1.5 Arial">${esc(a.summary)}</p><div class="ad-slot" data-ad-position="article-top">Advertisement</div><section class="db-quick-read" id="dbQuickRead"><button class="db-quick-read-toggle" id="dbQuickReadToggle" type="button" aria-expanded="false"><span><span aria-hidden="true">✨</span> Quick Read <small>AI summary</small></span><span class="db-quick-chevron" aria-hidden="true">⌄</span></button><div class="db-quick-read-panel" id="dbQuickReadPanel" hidden><p class="db-quick-status" id="dbQuickStatus" aria-live="polite">Preparing an AI summary…</p><div id="dbQuickContent"></div><p class="db-quick-note">AI-generated overview based on this article. Please read the full report for context.</p></div></section><div id="articleContent"></div><div class="ad-slot" data-ad-position="article-middle">Advertisement</div><div id="articleTags" class="tags"></div><div id="articleShare" class="share-row" aria-label="Share this article"><strong>Share:</strong><a id="shareX" target="_blank" rel="noopener noreferrer">Share on X</a><a id="shareTwitter" target="_blank" rel="noopener noreferrer">Share on Twitter</a><a id="shareFacebook" target="_blank" rel="noopener noreferrer">Share on Facebook</a><a id="shareWhatsApp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a><button id="shareGeneral" type="button">Share</button></div><p class="meta">DeshBrief · Please refer to original sources linked by the author.</p><section class="comments"><h2>Comments</h2><p class="meta">Share your thoughts. Your email address is kept private. Comments appear after editorial approval.</p><div id="commentList">Loading comments…</div><form id="commentForm"><label for="commentName">Name</label><input id="commentName" name="name" required maxlength="80" autocomplete="name"><label for="commentEmail">Email address</label><input id="commentEmail" name="email" type="email" required maxlength="254" autocomplete="email"><label for="commentText">Your comment</label><textarea id="commentText" name="comment" required maxlength="3000" rows="4"></textarea><button type="submit">Submit comment</button><p id="commentMessage" class="meta" aria-live="polite"></p></form></section>`;
 const content=document.getElementById('articleContent');content.appendChild(renderBlocks(a.content_blocks,a.body||''));
 const quickToggle=document.getElementById('dbQuickReadToggle');
 const quickPanel=document.getElementById('dbQuickReadPanel');
 const quickStatus=document.getElementById('dbQuickStatus');
 const quickContent=document.getElementById('dbQuickContent');
 let quickLoaded=false,quickLoading=false;
-quickToggle.addEventListener('click',async()=>{
+async function loadQuickRead(){
+ if(quickLoaded||quickLoading)return;
+ quickLoading=true;
+ quickStatus.textContent='Generating an AI summary…';
+ const oldRetry=document.getElementById('dbQuickRetry');
+ if(oldRetry)oldRetry.remove();
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),40000);
+ try{
+  const response=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/quick-read',{
+   method:'POST',headers:{'Accept':'application/json'},signal:controller.signal
+  });
+  const raw=await response.text();
+  let data={};
+  try{data=raw?JSON.parse(raw):{};}catch(e){throw new Error('The summary service returned an unexpected response. Please try again.');}
+  if(!response.ok)throw new Error(data.error||'The summary could not be generated. Please try again.');
+  if(!data.overview||!Array.isArray(data.keyPoints)||!data.keyPoints.length)
+   throw new Error('The AI returned an incomplete summary. Please try again.');
+  const overview=document.createElement('p');overview.className='db-quick-overview';overview.textContent=data.overview;quickContent.appendChild(overview);
+  const heading=document.createElement('h3');heading.textContent='Key points';quickContent.appendChild(heading);
+  const list=document.createElement('ul');
+  data.keyPoints.slice(0,5).forEach(point=>{const li=document.createElement('li');li.textContent=String(point);list.appendChild(li)});
+  quickContent.appendChild(list);
+  quickStatus.remove();quickLoaded=true;
+ }catch(error){
+  quickStatus.textContent=error.name==='AbortError'?'The AI summary request timed out. Please try again.':(error.message||'Could not generate the AI summary. Please try again.');
+  const retry=document.createElement('button');retry.type='button';retry.id='dbQuickRetry';retry.className='db-quick-retry';retry.textContent='Try again';
+  retry.addEventListener('click',loadQuickRead);quickStatus.insertAdjacentElement('afterend',retry);
+ }finally{
+  clearTimeout(timeout);quickLoading=false;
+ }
+}
+quickToggle.addEventListener('click',()=>{
  const open=quickPanel.hidden;
  quickPanel.hidden=!open;quickToggle.setAttribute('aria-expanded',String(open));
  document.getElementById('dbQuickRead').classList.toggle('is-open',open);
- if(!open||quickLoaded||quickLoading)return;
- quickLoading=true;quickStatus.textContent='Generating an AI summary…';
- try{
-  const response=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/quick-read',{method:'POST',headers:{'Content-Type':'application/json'}});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not generate the summary.');
-  const overview=document.createElement('p');overview.className='db-quick-overview';overview.textContent=data.overview||'';quickContent.appendChild(overview);
-  if(Array.isArray(data.keyPoints)&&data.keyPoints.length){const heading=document.createElement('h3');heading.textContent='Key points';quickContent.appendChild(heading);const list=document.createElement('ul');data.keyPoints.slice(0,5).forEach(point=>{const li=document.createElement('li');li.textContent=point;list.appendChild(li)});quickContent.appendChild(list)}
-  quickStatus.remove();quickLoaded=true;
- }catch(error){quickStatus.textContent=error.message;}
- finally{quickLoading=false;}
+ if(open)loadQuickRead();
 });
 
 const tags=document.getElementById('articleTags');String(a.hashtags||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t.startsWith('#')?t:'#'+t;tags.appendChild(span)});
