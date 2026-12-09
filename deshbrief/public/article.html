@@ -667,7 +667,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 <a href="/">Home</a>
 <a href="/category/india">India</a><a href="/category/world">World</a>
 <a href="/category/sports">Sports</a><a href="/category/cricket">Cricket</a>
-<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a><a href="/markets">Markets</a>
+<a href="/category/tech-ai">Tech/AI</a><a href="/category/business">Business</a>
 <a href="/category/health">Health</a><a href="/category/politics">Politics</a>
 <a href="/category/auto">Auto</a><a href="/weather">Weather</a>
 </nav>
@@ -706,7 +706,7 @@ html,body{max-width:100%;overflow-x:hidden!important}
 </div>
     <nav class="db-footer-group" aria-label="Explore DeshBrief">
       <h3>Explore</h3><ul>
-        <li><a href="/">Home</a></li><li><a href="/markets">Markets</a></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
+        <li><a href="/">Home</a></li><li></li><li><a href="/weather">Weather</a></li><li><a href="/sitemap.xml">Sitemap</a></li>
       </ul>
     </nav>
     <nav class="db-footer-group" aria-label="About DeshBrief">
@@ -849,7 +849,11 @@ if(dbGoogleFavoriteButton){dbGoogleFavoriteButton.addEventListener('click',funct
 });
 document.getElementById('commentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const payload=Object.fromEntries(f);const m=document.getElementById('commentMessage');m.textContent='Sending…';try{const r=await fetch('/api/articles/'+encodeURIComponent(a.slug)+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not submit comment');m.textContent=d.message;e.target.reset()}catch(err){m.textContent=err.message}};
 
-}).catch(e=>{const root=document.getElementById('article');root.innerHTML='';const box=document.createElement('section');box.className='db-article-load-error';const heading=document.createElement('h1');heading.textContent='This article could not be loaded';const message=document.createElement('p');message.textContent=e.message||'Please try again in a moment.';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>location.reload();box.append(heading,message,retry);root.appendChild(box)});
+}).catch(e=>{const root=document.getElementById('article');
+ // The Express article route renders a complete server-side fallback first.
+ // Do not erase that readable story if a non-essential browser enhancement fails.
+ if(root&&root.querySelector('.title, .body')){console.warn('Article enhancement failed; keeping server-rendered story visible:',e);return;}
+ if(!root)return;root.innerHTML='';const box=document.createElement('section');box.className='db-article-load-error';const heading=document.createElement('h1');heading.textContent='This article could not be loaded';const message=document.createElement('p');message.textContent=e.message||'Please try again in a moment.';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>location.reload();box.append(heading,message,retry);root.appendChild(box)});
 })();
 </script><script>(function(){function updateDeshBriefDate(){var d=document.getElementById('db-current-date');if(d)d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date())}updateDeshBriefDate();})();</script>
 
