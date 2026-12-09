@@ -19,8 +19,6 @@ services:
         generateValue: true
       - key: AZURE_TRANSLATOR_KEY
         sync: false
-      - key: EODHD_API_TOKEN
-        sync: false
       - key: AZURE_TRANSLATOR_REGION
         value: centralindia
       - key: AZURE_TRANSLATOR_ENDPOINT

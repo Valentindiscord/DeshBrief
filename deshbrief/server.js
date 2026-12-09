@@ -29,32 +29,7 @@ function categorySlug(value) {
 
 
 app.use(express.json({limit:'1mb'}));
-// Serve editorial and reader-support pages explicitly before static/SPA fallback.
-// no-store prevents an older cached homepage response from masking these routes.
-function sendPublicPage(file) {
-  return (_req, res) => {
-    res.set('Cache-Control', 'no-store, max-age=0');
-    res.set('Pragma', 'no-cache');
-    res.sendFile(path.join(__dirname, 'public', file), err => {
-      if (err && !res.headersSent) {
-        console.error(`Unable to serve ${file}:`, err.message);
-        res.status(err.statusCode || 500).type('text').send('This DeshBrief page is temporarily unavailable.');
-      }
-    });
-  };
-}
-app.get(['/about', '/about/'], sendPublicPage('about.html'));
-app.get(['/contact', '/contact/'], sendPublicPage('contact.html'));
-app.get(['/privacy', '/privacy/'], sendPublicPage('privacy.html'));
-app.get(['/cookie-policy', '/cookie-policy/'], sendPublicPage('cookie-policy.html'));
-app.get(['/terms', '/terms/'], sendPublicPage('terms.html'));
-app.get(['/refund-policy', '/refund-policy/'], sendPublicPage('refund-policy.html'));
-app.get(['/pricing', '/pricing/'], sendPublicPage('pricing.html'));
-app.get(['/support', '/support/'], sendPublicPage('support.html'));
-app.get(['/markets', '/markets/'], sendPublicPage('markets.html'));
-
 app.use(express.static(path.join(__dirname,'public')));
-
 
 // Lightweight per-process rate limits. Use a shared store (e.g. Redis) before
 // running multiple instances or relying on this for high-volume production.
@@ -669,8 +644,7 @@ app.get('/article/:slug',async(req,res)=>{
         `<meta name="twitter:description" content="${escapeAttr(description)}">`,
         imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
       ].filter(Boolean).join('\n');
-      const bootstrap=article ? `<script>window.__DESHBRIEF_ARTICLE__=${JSON.stringify(article).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026')};</script>` : '';
-      page=page.replace('</head>',`${meta}\n${bootstrap}\n</head>`);
+      page=page.replace('</head>',`${meta}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
     } catch(error) {
@@ -680,7 +654,7 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    const {rows}=await pool.query("SELECT * FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    const {rows}=await pool.query("SELECT title,summary,image_url FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
     return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
@@ -689,6 +663,9 @@ app.get('/article/:slug',async(req,res)=>{
 });
 app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
 app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weather.html')));
+app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
+app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
+app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
