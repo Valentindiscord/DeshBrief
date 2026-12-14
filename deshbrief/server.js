@@ -678,18 +678,42 @@ function renderArticleCards(rows, categoryPage=false) {
   }).join('');
 }
 function setPageSeo(page, {title, description, canonical}) {
-  const tags = `<meta name="description" content="${htmlEscape(description)}"><link rel="canonical" href="${htmlEscape(canonical)}"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(canonical)}">`;
+  const cleanDescription = String(description || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  const tags = `<meta name="description" content="${htmlEscape(cleanDescription)}"><link rel="canonical" href="${htmlEscape(canonical)}"><meta property="og:site_name" content="DeshBrief"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(cleanDescription)}"><meta property="og:url" content="${htmlEscape(canonical)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${htmlEscape(title)}"><meta name="twitter:description" content="${htmlEscape(cleanDescription)}">`;
   page = page.replace(/<title>[\s\S]*?<\/title>/i, `<title>${htmlEscape(title)}</title>`);
   page = page.replace(/<meta\s+name=["']description["'][^>]*>/i, '');
   page = page.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '');
+  page = page.replace(/<meta\s+property=["']og:(?:site_name|title|description|url)["'][^>]*>/gi, '');
+  page = page.replace(/<meta\s+name=["']twitter:(?:card|title|description)["'][^>]*>/gi, '');
   return page.replace('</head>', `${tags}\n</head>`);
+}
+function seoTitle(text, maxLength = 70) {
+  const suffix = ' | DeshBrief';
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  const available = maxLength - suffix.length;
+  return (clean.length > available ? clean.slice(0, available - 1).trimEnd() + '…' : clean) + suffix;
+}
+function categorySeo(category) {
+  const entries = {
+    'India': ['India News – Latest National News & Updates', 'Latest India news, national headlines, government updates and important developments from across the country.'],
+    'World': ['World News – Latest International News & Updates', 'Latest world news, international headlines, diplomacy and major developments from around the globe.'],
+    'Sports': ['Sports News – Latest Sports Updates & Results', 'Latest sports news, match results, tournaments, athlete updates and analysis from India and around the world.'],
+    'Cricket': ['Cricket News – Latest Scores, Updates & Analysis', 'Latest cricket news, live score updates, match reports, series coverage and expert analysis.'],
+    'Tech/AI': ['Technology & AI News – Latest Tech Updates', 'Latest technology and artificial intelligence news, product updates, innovations and digital trends.'],
+    'Business': ['Business News – Markets, Economy & Finance', 'Latest business news, Indian markets, global economy, companies, finance and corporate developments.'],
+    'Health': ['Health News – Latest Health & Wellness Updates', 'Latest health news, medical developments, wellness information and public health updates.'],
+    'Politics': ['Politics News – Latest Political Updates', 'Latest political news, policy decisions, elections, parliament and government developments.'],
+    'Auto': ['Automobile News – Latest Cars, Bikes & EV Updates', 'Latest automobile news, car and bike launches, electric vehicles, reviews and industry updates.']
+  };
+  const [title, description] = entries[category] || [`${category} News – Latest Updates`, `Latest ${category.toLowerCase()} news, reporting and analysis from DeshBrief.`];
+  return { title: seoTitle(title), description };
 }
 app.get('/', async (req,res) => {
   try {
     let page = await require('fs').promises.readFile(path.join(__dirname,'public','index.html'),'utf8');
     const articles = await getPublicArticles();
     page = page.replace('<div id="allArticles" class="articles"><div class="empty">Loading the latest published articles…</div></div>', `<div id="allArticles" class="articles">${renderArticleCards(articles)}</div>`);
-    page = setPageSeo(page, {title:'DeshBrief | Latest News, India & World', description:'Independent journalism covering the latest news from India and around the world, including business, technology, sports, health and politics.', canonical:'https://deshbriefnews.com/'});
+    page = setPageSeo(page, {title:'DeshBrief – Latest India News, World News, Business, Sports & Tech', description:'DeshBrief brings you the latest India news, world headlines, business, markets, sports, cricket, technology, AI, health and politics, with independent reporting and analysis.', canonical:'https://deshbriefnews.com/'});
     res.set('Cache-Control','public, max-age=60').type('html').send(page);
   } catch (error) {
     console.error('Homepage server rendering failed:', error.message);
@@ -707,7 +731,8 @@ app.get('/category/:category', async (req,res) => {
     page = page.replace('<div id="feed" class="feed"><div class="empty">Loading articles…</div></div>', `<div id="feed" class="feed">${renderArticleCards(articles,true)}</div>`);
     page = page.replace('<h1 id="heading">Latest news</h1>', `<h1 id="heading">${htmlEscape(category)} News</h1>`);
     page = page.replace('<span id="crumb">CATEGORY</span>', `<span id="crumb">${htmlEscape(category.toUpperCase())}</span>`);
-    page = setPageSeo(page, {title:`${category} News | DeshBrief`, description:`Latest ${category} news, reporting and analysis from DeshBrief.`, canonical:`https://deshbriefnews.com/category/${slug}`});
+    const seo = categorySeo(category);
+    page = setPageSeo(page, {...seo, canonical:`https://deshbriefnews.com/category/${slug}`});
     res.set('Cache-Control','public, max-age=60').type('html').send(page);
   } catch (error) {
     console.error('Category server rendering failed:', error.message);
@@ -721,8 +746,9 @@ app.get('/article/:slug',async(req,res)=>{
       let page=await fs.promises.readFile(path.join(__dirname,'public','article.html'),'utf8');
       const escapeHtml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
       const escapeAttr=escapeHtml;
-      const title=article?.title||'DeshBrief — Latest News and Updates';
-      const description=article?.summary||'Read the latest news and updates on DeshBrief.';
+      const articleHeadline=article?.title||'Latest News and Updates';
+      const title=seoTitle(articleHeadline, 70);
+      const description=String(article?.summary||`Read ${articleHeadline} and the latest news and updates on DeshBrief.`).replace(/\s+/g,' ').trim().slice(0,160);
       const canonical=`https://deshbriefnews.com/article/${encodeURIComponent(req.params.slug)}`;
       // Render readable article text in the initial HTML response. The existing
       // client-side reader still hydrates the page with its full formatting and tools.
@@ -781,7 +807,7 @@ app.get('/article/:slug',async(req,res)=>{
       const articleSchema=article?{
         '@context':'https://schema.org',
         '@type':'NewsArticle',
-        headline:title,
+        headline:articleHeadline,
         description,
         mainEntityOfPage:{'@type':'WebPage','@id':canonical},
         url:canonical,
