@@ -680,7 +680,13 @@ app.get('/article/:slug',async(req,res)=>{
         ...(imageUrl?{image:[imageUrl]}:{}),
         ...(article.published_at?{datePublished:new Date(article.published_at).toISOString()}:{}),
         ...(article.updated_at?{dateModified:new Date(article.updated_at).toISOString()}:{}),
-        author:{'@type':'Person','name':article.author||'DeshBrief Editorial Desk'},
+        author:(()=>{
+          const authorName=String(article.author||'DeshBrief Editorial Desk').trim();
+          const isEditorialDesk=['DeshBrief Editorial Desk','DeshBrief Desk'].includes(authorName);
+          return isEditorialDesk
+            ? {'@type':'Organization','name':authorName,'url':'https://deshbriefnews.com/about/'}
+            : {'@type':'Person','name':authorName};
+        })(),
         publisher:{
           '@type':'Organization',
           name:'DeshBrief',
