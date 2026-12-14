@@ -235,7 +235,7 @@ app.get('/sitemap.xml', async (_req, res) => {
   try {
     const today=new Date().toISOString().slice(0,10);
     const urls = [
-      '/', '/weather', '/about', '/contact', '/privacy',
+      '/', '/weather', '/about', '/contact', '/privacy', '/editorial-policy', '/disclaimer',
       ...CATEGORIES.map(category=>'/category/'+categorySlug(category))
     ].map(route=>({loc:siteUrl+route,lastmod:today}));
     if (pool) {
@@ -713,6 +713,8 @@ app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weathe
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
 app.get('/privacy',(_req,res)=>res.sendFile(path.join(__dirname,'public','privacy.html')));
+app.get('/editorial-policy',(_req,res)=>res.sendFile(path.join(__dirname,'public','editorial-policy.html')));
+app.get('/disclaimer',(_req,res)=>res.sendFile(path.join(__dirname,'public','disclaimer.html')));
 app.get('*',(_req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 
 dbReady().then(()=>app.listen(PORT,()=>console.log(`DeshBrief listening on ${PORT}`)))
