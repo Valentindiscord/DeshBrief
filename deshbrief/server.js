@@ -233,14 +233,17 @@ function articleUrl(slug) {
 app.get('/sitemap.xml', async (_req, res) => {
   const siteUrl = (process.env.SITE_URL || 'https://deshbriefnews.com').replace(/\/$/, '');
   try {
-    const today=new Date().toISOString().slice(0,10);
-    const urls = [
+    // Do not claim that static pages changed on every sitemap request.
+    // Omit lastmod for pages without a reliable per-page modification timestamp.
+    const staticRoutes = [
       '/', '/weather', '/about', '/contact', '/privacy', '/editorial-policy', '/disclaimer',
+      '/cookie-policy.html', '/support.html', '/pricing.html', '/terms.html', '/refund-policy.html',
       ...CATEGORIES.map(category=>'/category/'+categorySlug(category))
-    ].map(route=>({loc:siteUrl+route,lastmod:today}));
+    ];
+    const urls = staticRoutes.map(route=>({loc:siteUrl+route,lastmod:null}));
     if (pool) {
       const { rows } = await pool.query(`
-        SELECT slug, COALESCE(published_at, updated_at, created_at) AS modified_at
+        SELECT slug, COALESCE(updated_at, published_at, created_at) AS modified_at
         FROM articles
         WHERE status = 'published'
         ORDER BY COALESCE(published_at, created_at) DESC
@@ -650,10 +653,49 @@ app.get('/article/:slug',async(req,res)=>{
   const sendReader=async(article)=>{
     try {
       let page=await fs.promises.readFile(path.join(__dirname,'public','article.html'),'utf8');
-      const escapeAttr=value=>String(value??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const escapeHtml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const escapeAttr=escapeHtml;
       const title=article?.title||'DeshBrief — Latest News and Updates';
       const description=article?.summary||'Read the latest news and updates on DeshBrief.';
-      const canonical=`https://${req.get('host')}/article/${encodeURIComponent(req.params.slug)}`;
+      const canonical=`https://deshbriefnews.com/article/${encodeURIComponent(req.params.slug)}`;
+      // Render readable article text in the initial HTML response. The existing
+      // client-side reader still hydrates the page with its full formatting and tools.
+      const safeHttpUrl=value=>{try{const u=new URL(String(value||''));return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
+      const richTextToPlain=value=>String(value||'')
+        .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,' ')
+        .replace(/<\/(p|div|h[1-6]|li|blockquote|br)\s*>/gi,'\n')
+        .replace(/<[^>]*>/g,' ')
+        .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'")
+        .replace(/[\t\r ]+/g,' ').replace(/ *\n */g,'\n').trim();
+      const renderIndexableBody=()=>{
+        const blocks=Array.isArray(article?.content_blocks)?article.content_blocks:[];
+        let bodyHtml='';
+        if(blocks.length){
+          bodyHtml=blocks.map(block=>{
+            const type=String(block?.type||'paragraph').toLowerCase();
+            const text=richTextToPlain(block?.text||block?.html||'');
+            if(type==='heading') return text?`<h2>${escapeHtml(text)}</h2>`:'';
+            if(type==='image'){
+              const url=safeHttpUrl(block?.url); if(!url)return '';
+              return `<figure><img src="${escapeAttr(url)}" alt="${escapeAttr(block?.text||title)}" loading="lazy">${text?`<figcaption>${escapeHtml(text)}</figcaption>`:''}</figure>`;
+            }
+            if(type==='link'){
+              const url=safeHttpUrl(block?.url); return url?`<p><a href="${escapeAttr(url)}" rel="noopener noreferrer">${escapeHtml(text||url)}</a></p>`:'';
+            }
+            if(type==='youtube'){
+              const raw=String(block?.url||''); let videoId='';
+              try{const u=new URL(raw);if(u.hostname==='youtu.be')videoId=u.pathname.slice(1);else if(u.hostname.endsWith('youtube.com'))videoId=u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop()||'';}catch{}
+              return /^[\w-]{11}$/.test(videoId)?`<p><a href="https://www.youtube.com/watch?v=${videoId}">${escapeHtml(text||'Watch the related video')}</a></p>`:'';
+            }
+            const paragraphs=(text||'').split(/\n+/).map(line=>line.trim()).filter(Boolean);
+            return paragraphs.map(line=>`<p>${escapeHtml(line)}</p>`).join('');
+          }).join('');
+        } else {
+          const plain=richTextToPlain(article?.body||'');
+          bodyHtml=plain.split(/\n+/).map(line=>line.trim()).filter(Boolean).map(line=>`<p>${escapeHtml(line)}</p>`).join('');
+        }
+        return bodyHtml;
+      };
       let imageUrl=String(article?.image_url||'').trim();
       if(imageUrl && imageUrl.startsWith('/')) imageUrl=`https://${req.get('host')}${imageUrl}`;
       const meta=[
@@ -698,6 +740,14 @@ app.get('/article/:slug',async(req,res)=>{
         ?`<script type="application/ld+json">${JSON.stringify(articleSchema).replace(/</g,'\\u003c')}</script>`
         :'';
       page=page.replace('</head>',`${meta}\n${schemaScript}\n</head>`);
+      if(article){
+        const bodyHtml=renderIndexableBody();
+        const published=article.published_at?new Date(article.published_at):null;
+        const publishedLabel=published&&!Number.isNaN(published.getTime())?published.toISOString().slice(0,10):'';
+        const imageHtml=imageUrl?`<img class="hero" src="${escapeAttr(imageUrl)}" alt="${escapeAttr(title)}">`:'';
+        const initialArticle=`<p class="tag">${escapeHtml(article.category||'News')}</p><h1 class="title">${escapeHtml(title)}</h1><p class="meta">${escapeHtml(article.author||'DeshBrief Editorial Desk')}${publishedLabel?` · ${escapeHtml(publishedLabel)}`:''}</p>${imageHtml}<p class="article-summary">${escapeHtml(description)}</p><div id="articleContent" class="body">${bodyHtml}</div>`;
+        page=page.replace('<main class="wrap" id="article">Loading article…</main>',`<main class="wrap" id="article">${initialArticle}</main>`);
+      }
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
     } catch(error) {
@@ -707,7 +757,7 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    const {rows}=await pool.query("SELECT title,summary,image_url,author,category,published_at,updated_at FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    const {rows}=await pool.query("SELECT title,summary,body,content_blocks,keywords,hashtags,image_url,author,category,published_at,updated_at,created_at FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
     return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
