@@ -29,6 +29,19 @@ function categorySlug(value) {
 
 
 app.use(express.json({limit:'1mb'}));
+
+// Baseline browser security headers. CSP is intentionally not forced here because
+// the current site relies on inline scripts and approved third-party widgets.
+app.use((req,res,next)=>{
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options','SAMEORIGIN');
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(req.secure || req.headers['x-forwarded-proto']==='https'){
+    res.setHeader('Strict-Transport-Security','max-age=31536000');
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname,'public')));
 
 // Lightweight per-process rate limits. Use a shared store (e.g. Redis) before
@@ -657,7 +670,28 @@ app.get('/article/:slug',async(req,res)=>{
         `<meta name="twitter:description" content="${escapeAttr(description)}">`,
         imageUrl?`<meta name="twitter:image" content="${escapeAttr(imageUrl)}">`:''
       ].filter(Boolean).join('\n');
-      page=page.replace('</head>',`${meta}\n</head>`);
+      const articleSchema=article?{
+        '@context':'https://schema.org',
+        '@type':'NewsArticle',
+        headline:title,
+        description,
+        mainEntityOfPage:{'@type':'WebPage','@id':canonical},
+        url:canonical,
+        ...(imageUrl?{image:[imageUrl]}:{}),
+        ...(article.published_at?{datePublished:new Date(article.published_at).toISOString()}:{}),
+        ...(article.updated_at?{dateModified:new Date(article.updated_at).toISOString()}:{}),
+        author:{'@type':'Person','name':article.author||'DeshBrief Editorial Desk'},
+        publisher:{
+          '@type':'Organization',
+          name:'DeshBrief',
+          logo:{'@type':'ImageObject','url':'https://deshbriefnews.com/android-chrome-512x512.png'}
+        },
+        ...(article.category?{articleSection:article.category}:{})
+      }:null;
+      const schemaScript=articleSchema
+        ?`<script type="application/ld+json">${JSON.stringify(articleSchema).replace(/</g,'\\u003c')}</script>`
+        :'';
+      page=page.replace('</head>',`${meta}\n${schemaScript}\n</head>`);
       res.set('Cache-Control','public, max-age=60');
       res.type('html').send(page);
     } catch(error) {
@@ -667,7 +701,7 @@ app.get('/article/:slug',async(req,res)=>{
   };
   if(!pool) return sendReader(null);
   try {
-    const {rows}=await pool.query("SELECT title,summary,image_url FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
+    const {rows}=await pool.query("SELECT title,summary,image_url,author,category,published_at,updated_at FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
     return sendReader(rows[0]||null);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
