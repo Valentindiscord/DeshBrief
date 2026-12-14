@@ -42,7 +42,8 @@ app.use((req,res,next)=>{
   }
   next();
 });
-app.use(express.static(path.join(__dirname,'public')));
+// Keep static assets available, but let the server render the homepage route below.
+app.use(express.static(path.join(__dirname,'public'), { index: false }));
 
 // Lightweight per-process rate limits. Use a shared store (e.g. Redis) before
 // running multiple instances or relying on this for high-volume production.
@@ -648,6 +649,71 @@ app.get('/newsletter/unsubscribe',async(req,res)=>{
 });
 
 app.get('/admin',(_req,res)=>res.sendFile(path.join(__dirname,'public','admin.html')));
+
+// Server-render public story links so search crawlers can discover articles from
+// the homepage and category pages without depending on client-side JavaScript.
+const htmlEscape = value => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
+const publicArticleSelect = `SELECT id,slug,title,summary,category,author,image_url,created_at,published_at
+  FROM articles WHERE status='published'`;
+async function getPublicArticles(category='') {
+  if (!pool) return [];
+  const params = category ? [normalizeCategory(category)] : [];
+  const filter = category ? ` AND LOWER(TRIM(category))=LOWER(TRIM($1))` : '';
+  const { rows } = await pool.query(`${publicArticleSelect}${filter} ORDER BY COALESCE(published_at,created_at) DESC LIMIT 100`, params);
+  return rows;
+}
+function renderArticleCards(rows, categoryPage=false) {
+  if (!rows.length) return `<div class="empty">${categoryPage ? 'There are no published stories in this section yet.' : 'No published articles yet. New stories will appear here when the newsroom publishes them.'}</div>`;
+  return rows.map(article => {
+    const href = `/article/${encodeURIComponent(article.slug)}`;
+    const title = htmlEscape(article.title);
+    const summary = htmlEscape(article.summary || '');
+    const category = htmlEscape(article.category || 'News');
+    const author = htmlEscape(article.author || 'DeshBrief Editorial Desk');
+    const dateValue = article.published_at || article.created_at;
+    const date = dateValue && !Number.isNaN(new Date(dateValue).getTime()) ? new Date(dateValue).toISOString().slice(0,10) : '';
+    const image = article.image_url && /^https?:\/\//i.test(article.image_url)
+      ? `<a href="${href}"><img src="${htmlEscape(article.image_url)}" loading="lazy" alt="${title}"></a>` : '';
+    return `<article class="${categoryPage ? 'item' : 'article'}">${image}<div class="tag">${category}</div><${categoryPage ? 'h2' : 'h3'}><a href="${href}">${title}</a></${categoryPage ? 'h2' : 'h3'}><p>${summary}</p><div class="meta">${author}${date ? ` · ${date}` : ''}</div></article>`;
+  }).join('');
+}
+function setPageSeo(page, {title, description, canonical}) {
+  const tags = `<meta name="description" content="${htmlEscape(description)}"><link rel="canonical" href="${htmlEscape(canonical)}"><meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}"><meta property="og:url" content="${htmlEscape(canonical)}">`;
+  page = page.replace(/<title>[\s\S]*?<\/title>/i, `<title>${htmlEscape(title)}</title>`);
+  page = page.replace(/<meta\s+name=["']description["'][^>]*>/i, '');
+  page = page.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '');
+  return page.replace('</head>', `${tags}\n</head>`);
+}
+app.get('/', async (req,res) => {
+  try {
+    let page = await require('fs').promises.readFile(path.join(__dirname,'public','index.html'),'utf8');
+    const articles = await getPublicArticles();
+    page = page.replace('<div id="allArticles" class="articles"><div class="empty">Loading the latest published articles…</div></div>', `<div id="allArticles" class="articles">${renderArticleCards(articles)}</div>`);
+    page = setPageSeo(page, {title:'DeshBrief | Latest News, India & World', description:'Independent journalism covering the latest news from India and around the world, including business, technology, sports, health and politics.', canonical:'https://deshbriefnews.com/'});
+    res.set('Cache-Control','public, max-age=60').type('html').send(page);
+  } catch (error) {
+    console.error('Homepage server rendering failed:', error.message);
+    res.status(503).send('DeshBrief is temporarily unavailable. Please try again shortly.');
+  }
+});
+app.get('/category/:category', async (req,res) => {
+  try {
+    const requestedSlug = String(req.params.category || '').toLowerCase();
+    const category = CATEGORIES.find(item => categorySlug(item) === requestedSlug);
+    if (!category) return res.status(404).type('text').send('Category not found');
+    const slug = categorySlug(category);
+    let page = await require('fs').promises.readFile(path.join(__dirname,'public','category.html'),'utf8');
+    const articles = await getPublicArticles(category);
+    page = page.replace('<div id="feed" class="feed"><div class="empty">Loading articles…</div></div>', `<div id="feed" class="feed">${renderArticleCards(articles,true)}</div>`);
+    page = page.replace('<h1 id="heading">Latest news</h1>', `<h1 id="heading">${htmlEscape(category)} News</h1>`);
+    page = page.replace('<span id="crumb">CATEGORY</span>', `<span id="crumb">${htmlEscape(category.toUpperCase())}</span>`);
+    page = setPageSeo(page, {title:`${category} News | DeshBrief`, description:`Latest ${category} news, reporting and analysis from DeshBrief.`, canonical:`https://deshbriefnews.com/category/${slug}`});
+    res.set('Cache-Control','public, max-age=60').type('html').send(page);
+  } catch (error) {
+    console.error('Category server rendering failed:', error.message);
+    res.status(503).send('This category is temporarily unavailable. Please try again shortly.');
+  }
+});
 app.get('/article/:slug',async(req,res)=>{
   const fs=require('fs');
   const sendReader=async(article)=>{
@@ -752,19 +818,19 @@ app.get('/article/:slug',async(req,res)=>{
       res.type('html').send(page);
     } catch(error) {
       console.error('Article metadata rendering failed:',error.message);
-      res.sendFile(path.join(__dirname,'public','article.html'));
+      res.status(500).type('text').send('Article could not be rendered. Please try again shortly.');
     }
   };
-  if(!pool) return sendReader(null);
+  if(!pool) return res.status(404).type('text').send('Article not found');
   try {
     const {rows}=await pool.query("SELECT title,summary,body,content_blocks,keywords,hashtags,image_url,author,category,published_at,updated_at,created_at FROM articles WHERE slug=$1 AND status='published' LIMIT 1",[req.params.slug]);
-    return sendReader(rows[0]||null);
+    if(!rows[0]) return res.status(404).type('text').send('Article not found');
+    return sendReader(rows[0]);
   } catch(error) {
     console.error('Article metadata lookup failed:',error.message);
-    return sendReader(null);
+    return res.status(503).type('text').send('Article temporarily unavailable. Please try again shortly.');
   }
 });
-app.get('/category/:category',(_req,res)=>res.sendFile(path.join(__dirname,'public','category.html')));
 app.get('/weather',(_req,res)=>res.sendFile(path.join(__dirname,'public','weather.html')));
 app.get('/about',(_req,res)=>res.sendFile(path.join(__dirname,'public','about.html')));
 app.get('/contact',(_req,res)=>res.sendFile(path.join(__dirname,'public','contact.html')));
