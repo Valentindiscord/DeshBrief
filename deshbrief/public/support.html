@@ -185,7 +185,7 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
       <input type="search" name="q" placeholder="Search news, stocks, topics…" aria-label="Search news, stocks and topics">
       <button type="submit" aria-label="Search">⌕</button>
     </form>
-    <a class="db-support-button" href="/contact?topic=support">Support Us <span aria-hidden="true">→</span></a>
+    <a class="db-support-button" href="/support.html">Support Us <span aria-hidden="true">→</span></a>
     <a class="db-login-button" href="/admin"><span aria-hidden="true">●</span> NEWSROOM LOGIN</a>
   </header>
   <nav class="db-nav" aria-label="News categories">
@@ -204,7 +204,145 @@ html,body,button,input,select,textarea,body *:not(svg):not(path){font-family:var
 <div class="note"><strong>Reader support is optional.</strong> It is intended as a one-time payment to help with journalism and website operating costs. You can continue reading DeshBrief without making a payment.</div>
 <h2>What your support helps with</h2><ul><li>Website hosting, maintenance and security</li><li>News research, reporting and editorial operations</li><li>Tools and services used to publish and distribute content</li></ul>
 <h2>What support does not provide</h2><p>A payment does not buy editorial influence, favourable coverage, guaranteed publication, or special access. It is not a charitable donation, and DeshBrief does not claim that it qualifies for a tax deduction.</p>
-<h2>Payment information</h2><p>If an approved payment option is made available on this page, it will clearly show the amount and payment details before you confirm. Support is intended to be one-time only; no recurring charge should be made. Do not send payment credentials, OTPs or UPI PINs to us by email or message.</p>
+
+<section class="db-payment-panel" aria-labelledby="db-support-payment-title">
+  <h2 id="db-support-payment-title">Choose your one-time support amount</h2>
+  <p class="muted">Your support is voluntary. There are no subscriptions or recurring payments.</p>
+  <div class="db-amount-options" role="group" aria-label="Suggested support amounts">
+    <button type="button" class="db-amount-option" data-amount="100" aria-pressed="true">₹100</button>
+    <button type="button" class="db-amount-option" data-amount="250" aria-pressed="false">₹250</button>
+    <button type="button" class="db-amount-option" data-amount="500" aria-pressed="false">₹500</button>
+    <button type="button" class="db-amount-option" data-amount="1000" aria-pressed="false">₹1,000</button>
+  </div>
+  <label class="db-custom-label" for="db-custom-amount">Or enter another amount (₹50–₹1,00,000)</label>
+  <input id="db-custom-amount" class="db-custom-amount" type="number" min="50" max="100000" step="1" inputmode="numeric" placeholder="Enter amount in INR">
+  <button id="db-pay-support" class="db-pay-button" type="button" disabled>Continue to secure payment</button>
+  <p id="db-payment-status" class="db-payment-status" role="status" aria-live="polite">Loading secure payment options…</p>
+  <p class="muted db-payment-small">Payments are processed securely by Razorpay. DeshBrief does not collect or store your card, UPI PIN or banking credentials.</p>
+</section>
+<style>
+.db-payment-panel{margin:28px 0;padding:24px;border:1px solid #dedede;border-radius:8px;background:#fafafa}
+.db-payment-panel h2{margin:0 0 6px}
+.db-amount-options{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.db-amount-option{border:1px solid #bbb;background:#fff;color:#171717;border-radius:6px;padding:12px 20px;font-weight:700;cursor:pointer}
+.db-amount-option[aria-pressed="true"]{border-color:#d92730;background:#fff1f1;color:#b91f27}
+.db-custom-label{display:block;font-weight:600;margin:14px 0 7px}
+.db-custom-amount{display:block;width:100%;max-width:360px;padding:13px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#171717;font:inherit}
+.db-pay-button{display:block;width:100%;max-width:360px;margin-top:16px;padding:14px 18px;border:0;border-radius:6px;background:#d92730;color:#fff;font:700 15px inherit;cursor:pointer}
+.db-pay-button:disabled{opacity:.55;cursor:not-allowed}
+.db-payment-status{min-height:22px;font-size:14px;font-weight:600;margin:14px 0 0;color:#333}
+.db-payment-status[data-state="success"]{color:#14743b}
+.db-payment-status[data-state="error"]{color:#b42318}
+.db-payment-small{font-size:12px;margin-top:12px}
+html[data-deshbrief-theme="dark"] .db-payment-panel{background:#1b2027;border-color:#343b45}
+html[data-deshbrief-theme="dark"] .db-amount-option,html[data-deshbrief-theme="dark"] .db-custom-amount{background:#20262e;color:#f2f4f7;border-color:#46505d}
+html[data-deshbrief-theme="dark"] .db-amount-option[aria-pressed="true"]{background:#3b2024;border-color:#d92730;color:#ffb5b8}
+html[data-deshbrief-theme="dark"] .db-payment-status{color:#e0e4e9}
+@media(max-width:600px){.db-payment-panel{padding:18px}.db-amount-options{gap:8px}.db-amount-option{flex:1 1 calc(50% - 8px)}}
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function(){
+  const amountButtons = Array.from(document.querySelectorAll('.db-amount-option'));
+  const customAmount = document.getElementById('db-custom-amount');
+  const payButton = document.getElementById('db-pay-support');
+  const status = document.getElementById('db-payment-status');
+  let selectedAmount = 100;
+  let paymentReady = false;
+
+  function showStatus(message, state) {
+    status.textContent = message;
+    status.dataset.state = state || '';
+  }
+  function setAmount(value) {
+    selectedAmount = Number(value);
+    customAmount.value = '';
+    amountButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.amount) === selectedAmount)));
+  }
+  amountButtons.forEach(button => button.addEventListener('click', () => setAmount(button.dataset.amount)));
+  customAmount.addEventListener('input', () => {
+    selectedAmount = Number(customAmount.value);
+    amountButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+  });
+
+  fetch('/api/support/config', {headers:{'Accept':'application/json'}})
+    .then(async response => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.configured || !data.keyId) throw new Error(data.error || 'Secure payments are not available yet.');
+      if (typeof window.Razorpay !== 'function') throw new Error('The secure checkout could not load. Please refresh the page.');
+      paymentReady = true;
+      payButton.disabled = false;
+      showStatus('Secure checkout is ready. Choose an amount to continue.');
+    })
+    .catch(error => showStatus(error.message, 'error'));
+
+  payButton.addEventListener('click', async () => {
+    const amount = Number(selectedAmount);
+    if (!paymentReady) return;
+    if (!Number.isSafeInteger(amount) || amount < 50 || amount > 100000) {
+      showStatus('Enter an amount between ₹50 and ₹1,00,000.', 'error');
+      return;
+    }
+    payButton.disabled = true;
+    showStatus('Preparing your secure checkout…');
+    try {
+      const orderResponse = await fetch('/api/support/create-order', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({amount})
+      });
+      const order = await orderResponse.json().catch(() => ({}));
+      if (!orderResponse.ok || !order.orderId) throw new Error(order.error || 'Could not start payment. Please try again.');
+      const checkout = new Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'DeshBrief',
+        description: 'Voluntary one-time reader support',
+        image: 'https://deshbriefnews.com/android-chrome-512x512.png',
+        order_id: order.orderId,
+        prefill: {email:'contact@deshbriefnews.com'},
+        notes: {purpose:'Voluntary one-time reader support for DeshBrief'},
+        theme: {color:'#d92730'},
+        modal: {ondismiss:function(){payButton.disabled=false;showStatus('Checkout closed. No payment confirmation was received.');}},
+        handler: async function(response) {
+          showStatus('Verifying your payment securely…');
+          try {
+            const verifyResponse = await fetch('/api/support/verify-payment', {
+              method:'POST',
+              headers:{'Content-Type':'application/json','Accept':'application/json'},
+              body:JSON.stringify(response)
+            });
+            const result = await verifyResponse.json().catch(() => ({}));
+            if (!verifyResponse.ok) throw new Error(result.error || 'Payment verification is pending.');
+            if (result.status === 'captured') {
+              showStatus('Thank you! Your support payment has been verified. Reference: ' + result.paymentId, 'success');
+            } else {
+              showStatus('Your payment is authorised and awaiting capture confirmation. Reference: ' + result.paymentId);
+            }
+          } catch(error) {
+            showStatus(error.message + ' If money was deducted, please email contact@deshbriefnews.com with your Razorpay payment reference.', 'error');
+          } finally {
+            payButton.disabled=false;
+          }
+        }
+      });
+      checkout.on('payment.failed', function(response) {
+        const reason = response.error && response.error.description ? response.error.description : 'Payment was not completed.';
+        showStatus(reason + ' You can try again.', 'error');
+        payButton.disabled=false;
+      });
+      checkout.open();
+      showStatus('Complete your payment in the secure Razorpay window.');
+    } catch(error) {
+      showStatus(error.message, 'error');
+      payButton.disabled=false;
+    }
+  });
+})();
+</script>
+
+<h2>Payment information</h2><p>Choose your amount above and complete a one-time payment through Razorpay. No recurring payment is created. Never share your OTP or UPI PIN with anyone.</p>
 <h2>Publisher</h2><p><strong>Jeevan Kumar</strong><br>Founder &amp; Editor-in-Chief, DeshBrief<br>Email: <a href="mailto:contact@deshbriefnews.com">contact@deshbriefnews.com</a></p>
 <p>For payment questions, please see our <a href="/refund-policy">Refund &amp; Cancellation Policy</a> or contact us.</p></main><footer class="footer db-footer">
   <div class="db-footer-top">
