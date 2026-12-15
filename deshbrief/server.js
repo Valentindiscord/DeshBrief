@@ -30,6 +30,103 @@ function categorySlug(value) {
 
 app.use(express.json({limit:'1mb'}));
 
+// Razorpay reader-support checkout. Keep the Key Secret exclusively in Render
+// environment variables; it is never sent to the browser.
+function razorpayConfigured() {
+  return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+}
+function razorpayAuthHeader() {
+  return 'Basic ' + Buffer.from(
+    process.env.RAZORPAY_KEY_ID + ':' + process.env.RAZORPAY_KEY_SECRET
+  ).toString('base64');
+}
+app.get('/api/support/config', (_req, res) => {
+  if (!razorpayConfigured()) {
+    return res.status(503).json({ configured: false, error: 'Payments are being configured. Please try again later.' });
+  }
+  res.json({ configured: true, keyId: process.env.RAZORPAY_KEY_ID });
+});
+app.post('/api/support/create-order', rateLimit({windowMs:60*1000,max:12}), async (req, res) => {
+  if (!razorpayConfigured()) {
+    return res.status(503).json({ error: 'Payments are not configured yet. Please try again later.' });
+  }
+  const amount = Number(req.body && req.body.amount);
+  if (!Number.isSafeInteger(amount) || amount < 50 || amount > 100000) {
+    return res.status(400).json({ error: 'Choose an amount between ₹50 and ₹1,00,000.' });
+  }
+  try {
+    const receipt = 'db_support_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex');
+    const response = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        'Authorization': razorpayAuthHeader(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        amount: amount * 100,
+        currency: 'INR',
+        receipt,
+        notes: { purpose: 'Voluntary one-time reader support for DeshBrief' }
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const order = await response.json().catch(() => ({}));
+    if (!response.ok || !order.id) {
+      console.error('Razorpay order creation failed:', response.status, order.error?.description || 'Unknown error');
+      return res.status(502).json({ error: 'We could not start checkout. Please try again.' });
+    }
+    res.json({ orderId: order.id, amount: order.amount, currency: order.currency, keyId: process.env.RAZORPAY_KEY_ID });
+  } catch (error) {
+    console.error('Razorpay order creation error:', error.message);
+    res.status(502).json({ error: 'Payment service is temporarily unavailable. Please try again.' });
+  }
+});
+app.post('/api/support/verify-payment', rateLimit({windowMs:60*1000,max:20}), async (req, res) => {
+  if (!razorpayConfigured()) {
+    return res.status(503).json({ error: 'Payments are not configured.' });
+  }
+  const paymentId = String(req.body?.razorpay_payment_id || '');
+  const orderId = String(req.body?.razorpay_order_id || '');
+  const signature = String(req.body?.razorpay_signature || '');
+  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId) || !/^order_[A-Za-z0-9]+$/.test(orderId) || !/^[a-f0-9]{64}$/i.test(signature)) {
+    return res.status(400).json({ error: 'The payment response was incomplete. Please contact support if money was deducted.' });
+  }
+  try {
+    const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .update(orderId + '|' + paymentId).digest();
+    const received = Buffer.from(signature, 'hex');
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
+      return res.status(400).json({ error: 'Payment verification failed. Please contact support if money was deducted.' });
+    }
+    const auth = razorpayAuthHeader();
+    const [paymentResponse, orderResponse] = await Promise.all([
+      fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(paymentId), {
+        headers: { 'Authorization': auth }, signal: AbortSignal.timeout(12000)
+      }),
+      fetch('https://api.razorpay.com/v1/orders/' + encodeURIComponent(orderId), {
+        headers: { 'Authorization': auth }, signal: AbortSignal.timeout(12000)
+      })
+    ]);
+    const payment = await paymentResponse.json().catch(() => ({}));
+    const order = await orderResponse.json().catch(() => ({}));
+    if (!paymentResponse.ok || !orderResponse.ok ||
+        payment.order_id !== orderId || order.id !== orderId ||
+        payment.amount !== order.amount || payment.currency !== order.currency) {
+      return res.status(400).json({ error: 'We could not confirm the payment details. Please contact support before trying again.' });
+    }
+    if (payment.status === 'captured') {
+      return res.json({ verified: true, status: 'captured', paymentId });
+    }
+    if (payment.status === 'authorized') {
+      return res.json({ verified: true, status: 'authorized', paymentId, message: 'Your payment is authorised and awaiting capture confirmation.' });
+    }
+    return res.status(402).json({ error: 'The payment has not been captured. If money was deducted, please contact support with your payment reference.' });
+  } catch (error) {
+    console.error('Razorpay verification error:', error.message);
+    res.status(502).json({ error: 'We could not confirm the payment status right now. Please contact support with your payment reference.' });
+  }
+});
+
 // Baseline browser security headers. CSP is intentionally not forced here because
 // the current site relies on inline scripts and approved third-party widgets.
 app.use((req,res,next)=>{
